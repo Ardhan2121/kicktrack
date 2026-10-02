@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth.ts",
-    "./customers": "./src/customers.ts"
+    "./customers": "./src/customers.ts",
+    "./transactions": "./src/transactions.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

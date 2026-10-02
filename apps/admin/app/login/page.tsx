@@ -40,7 +40,7 @@ export default async function LoginPage() {
   return (
     <main className="grid min-h-svh lg:grid-cols-2">
       <section className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="animate-in fade-in slide-in-from-top-2 flex justify-center gap-2 duration-500 fill-mode-both motion-reduce:animate-none md:justify-start">
+        <div className="animate-in fade-in slide-in-from-top-2 fill-mode-both flex justify-center gap-2 duration-500 motion-reduce:animate-none md:justify-start">
           <div className="flex items-center gap-2 font-medium">
             <Image
               src="/logo.svg"
@@ -53,7 +53,7 @@ export default async function LoginPage() {
         </div>
 
         <div className="flex flex-1 items-center justify-center">
-          <div className="animate-in fade-in slide-in-from-bottom-4 w-full max-w-xs delay-150 duration-700 fill-mode-both motion-reduce:animate-none">
+          <div className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both w-full max-w-xs delay-150 duration-700 motion-reduce:animate-none">
             <LoginForm />
           </div>
         </div>
@@ -66,10 +66,10 @@ export default async function LoginPage() {
           fill
           priority
           unoptimized
-          className="animate-in zoom-in-105 mask-b-from-70% mask-b-to-100% object-cover duration-1000 fill-mode-both motion-reduce:animate-none"
+          className="animate-in zoom-in-105 fill-mode-both mask-b-from-70% mask-b-to-100% object-cover duration-1000 motion-reduce:animate-none"
         />
 
-        <blockquote className="animate-in fade-in slide-in-from-bottom-4 absolute right-12 bottom-12 left-12 z-10 delay-300 duration-700 fill-mode-both text-white motion-reduce:animate-none">
+        <blockquote className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both absolute right-12 bottom-12 left-12 z-10 text-white delay-300 duration-700 motion-reduce:animate-none">
           <p className="max-w-lg text-2xl leading-snug font-medium text-balance">
             &ldquo;{quote.text}&rdquo;
           </p>

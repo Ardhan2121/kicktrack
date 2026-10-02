@@ -55,6 +55,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
 
+import {
+  TransactionStatusBadge,
+  TransactionTypeBadge,
+} from "@/features/transactions/components/transaction-badges";
+
 import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
 import { CustomerFormSheet } from "./customer-form-sheet";
 const bookingLabels = {
@@ -62,13 +67,6 @@ const bookingLabels = {
   "checked-in": "Checked-in",
   completed: "Completed",
   "no-show": "No-show",
-} as const;
-
-const transactionLabels = { payment: "Payment", refund: "Refund" } as const;
-const transactionStatusLabels = {
-  pending: "Pending",
-  verified: "Verified",
-  void: "Void",
 } as const;
 
 interface CustomerDetailProps {
@@ -398,15 +396,11 @@ function TransactionsTable({ customer }: { customer: Customer }) {
             <TableCell className="font-medium">{transaction.id}</TableCell>
             <TableCell>{transaction.bookingId}</TableCell>
             <TableCell>{formatDateTime(transaction.createdAt)}</TableCell>
-            <TableCell>{transactionLabels[transaction.type]}</TableCell>
             <TableCell>
-              <Badge
-                variant={
-                  transaction.status === "verified" ? "outline" : "secondary"
-                }
-              >
-                {transactionStatusLabels[transaction.status]}
-              </Badge>
+              <TransactionTypeBadge type={transaction.type} />
+            </TableCell>
+            <TableCell>
+              <TransactionStatusBadge status={transaction.status} />
             </TableCell>
             <TableCell>{formatCurrency(transaction.amount)}</TableCell>
           </TableRow>

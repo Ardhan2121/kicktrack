@@ -20,7 +20,7 @@ Dokumen ini memuat daftar halaman frontend MVP KickTrack berdasarkan `docs/PRD.m
 |  [ ]   | Reschedule Booking | `/bookings/[id]/reschedule` | Owner dan karyawan | Memilih jadwal baru, melihat perubahan harga, dan mencatat alasan reschedule.                           |
 |  [x]   | Daftar Pelanggan   | `/customers`                | Owner dan karyawan | Pencarian pelanggan, filter segmen dan status, serta penambahan pelanggan.                              |
 |  [x]   | Detail Pelanggan   | `/customers/[id]`           | Owner dan karyawan | Profil, statistik kunjungan, segmen, riwayat booking, pembayaran, preferensi, dan catatan internal.     |
-|  [ ]   | Transaksi          | `/transactions`             | Owner dan karyawan | Daftar Payment dan Refund beserta status Pending, Verified, atau Void.                                  |
+|  [x]   | Transaksi          | `/transactions`             | Owner dan karyawan | Daftar Payment dan Refund beserta status Pending, Verified, atau Void.                                  |
 |  [ ]   | Laporan            | `/reports`                  | Owner              | Analitik periode, nilai booking, pembayaran bersih, sisa tagihan, performa lapangan, dan pelanggan.     |
 |  [ ]   | Riwayat Aktivitas  | `/activity`                 | Owner              | Audit perubahan status, reschedule, verifikasi transaksi, Refund, dan Void.                             |
 
@@ -82,7 +82,7 @@ Pembuatan booking dan reschedule tetap menggunakan halaman tersendiri karena mem
 - [ ] Membuat alur Buat Booking.
 - [ ] Membuat Daftar dan Detail Booking.
 - [x] Membuat Daftar dan Detail Pelanggan.
-- [ ] Membuat halaman Transaksi.
+- [x] Membuat halaman Transaksi.
 - [ ] Membuat Dashboard owner.
 - [ ] Membuat pengaturan lapangan, tarif, jam operasional, dan minimal DP.
 - [ ] Membuat pengelolaan karyawan.

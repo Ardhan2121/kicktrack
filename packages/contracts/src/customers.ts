@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { transactionBaseSchema } from "@repo/contracts/transactions";
+
 export const customerSegmentSchema = z.enum([
   "new",
   "active",
@@ -12,9 +14,6 @@ export const bookingStatusSchema = z.enum([
   "completed",
   "no-show",
 ]);
-export const transactionTypeSchema = z.enum(["payment", "refund"]);
-export const transactionStatusSchema = z.enum(["pending", "verified", "void"]);
-
 export const customerFormSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter."),
   phone: z.string().trim().min(9, "Nomor telepon tidak valid."),
@@ -32,15 +31,6 @@ const customerBookingSchema = z.object({
   total: z.number().nonnegative(),
   netPaid: z.number().nonnegative(),
   outstanding: z.number().nonnegative(),
-});
-
-const customerTransactionSchema = z.object({
-  id: z.string().min(1),
-  bookingId: z.string().min(1),
-  createdAt: z.iso.datetime({ offset: true }),
-  type: transactionTypeSchema,
-  status: transactionStatusSchema,
-  amount: z.number().positive(),
 });
 
 export const customerSchema = z.object({
@@ -66,7 +56,7 @@ export const customerSchema = z.object({
     time: z.string(),
   }),
   bookings: z.array(customerBookingSchema),
-  transactions: z.array(customerTransactionSchema),
+  transactions: z.array(transactionBaseSchema),
 });
 
 export const customersSchema = z.array(customerSchema);
@@ -75,4 +65,4 @@ export type CustomerSegment = z.infer<typeof customerSegmentSchema>;
 export type CustomerFormValues = z.infer<typeof customerFormSchema>;
 export type Customer = z.infer<typeof customerSchema>;
 export type CustomerBooking = z.infer<typeof customerBookingSchema>;
-export type CustomerTransaction = z.infer<typeof customerTransactionSchema>;
+export type CustomerTransaction = z.infer<typeof transactionBaseSchema>;

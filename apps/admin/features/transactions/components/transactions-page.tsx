@@ -1,0 +1,183 @@
+"use client";
+
+import type { Transaction } from "@repo/contracts/transactions";
+import { DataTable, type DataTableProps } from "@repo/ui/components/data-table";
+import { DataTableColumnHeader } from "@repo/ui/components/data-table-column-header";
+import { DataTableSelectFilter } from "@repo/ui/components/data-table-select-filter";
+import { DataTableToolbar } from "@repo/ui/components/data-table-toolbar";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@repo/ui/components/empty";
+import { ReceiptText } from "lucide-react";
+import Link from "next/link";
+
+import { formatCurrency, formatDateTime } from "@/lib/utils";
+
+import {
+  TransactionStatusBadge,
+  TransactionTypeBadge,
+} from "./transaction-badges";
+
+interface TransactionsPageProps {
+  transactions: Transaction[];
+}
+
+const transactionTypeOptions = [
+  { label: "Payment", value: "payment" },
+  { label: "Refund", value: "refund" },
+] as const;
+
+const transactionStatusOptions = [
+  { label: "Pending", value: "pending" },
+  { label: "Verified", value: "verified" },
+  { label: "Void", value: "void" },
+] as const;
+
+const columns: DataTableProps<Transaction>["columns"] = [
+  {
+    id: "search",
+    accessorFn: (transaction) =>
+      `${transaction.id} ${transaction.bookingId} ${transaction.customer.name} ${transaction.customer.teamName}`,
+    enableHiding: false,
+    enableSorting: false,
+  },
+  {
+    id: "createdAt",
+    accessorFn: (transaction) => new Date(transaction.createdAt).getTime(),
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Waktu" />
+    ),
+    cell: ({ row }) => formatDateTime(row.original.createdAt),
+  },
+  {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="ID transaksi" />
+    ),
+    cell: ({ row }) => <span className="font-medium">{row.original.id}</span>,
+  },
+  {
+    accessorKey: "bookingId",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Booking" />
+    ),
+  },
+  {
+    id: "customer",
+    accessorFn: (transaction) => transaction.customer.name,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Pelanggan" />
+    ),
+    cell: ({ row }) => (
+      <div className="flex min-w-0 flex-col">
+        <Link
+          className="font-medium hover:underline"
+          href={`/customers/${row.original.customer.id}`}
+        >
+          {row.original.customer.name}
+        </Link>
+        <span className="text-muted-foreground truncate text-xs">
+          {row.original.customer.teamName || "Tanpa nama tim"}
+        </span>
+      </div>
+    ),
+  },
+  {
+    accessorKey: "type",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Jenis" />
+    ),
+    filterFn: "equalsString",
+    cell: ({ row }) => <TransactionTypeBadge type={row.original.type} />,
+  },
+  {
+    accessorKey: "status",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Status" />
+    ),
+    filterFn: "equalsString",
+    cell: ({ row }) => <TransactionStatusBadge status={row.original.status} />,
+  },
+  {
+    accessorKey: "amount",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Nominal" />
+    ),
+    cell: ({ row }) => formatCurrency(row.original.amount),
+  },
+];
+
+export function TransactionsPage({ transactions }: TransactionsPageProps) {
+  return (
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
+      <section className="flex flex-col gap-1">
+        <p className="text-primary text-sm font-medium">Keuangan operasional</p>
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+          Transaksi
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          Pantau seluruh Payment dan Refund beserta status verifikasinya.
+        </p>
+      </section>
+
+      <DataTable
+        columns={columns}
+        data={transactions}
+        getRowId={(row) => row.id}
+        initialState={{
+          columnVisibility: { search: false },
+          pagination: { pageIndex: 0, pageSize: 10 },
+          sorting: [{ id: "createdAt", desc: true }],
+        }}
+        toolbar={(table) => (
+          <DataTableToolbar
+            table={table}
+            searchColumn="search"
+            searchPlaceholder="Cari transaksi, booking, pelanggan, atau tim..."
+            columnLabels={{
+              createdAt: "Waktu",
+              id: "ID transaksi",
+              bookingId: "Booking",
+              customer: "Pelanggan",
+              type: "Jenis",
+              status: "Status",
+              amount: "Nominal",
+            }}
+          >
+            <DataTableSelectFilter
+              table={table}
+              columnId="type"
+              options={transactionTypeOptions}
+              allLabel="Semua jenis"
+              ariaLabel="Filter jenis transaksi"
+            />
+            <DataTableSelectFilter
+              table={table}
+              columnId="status"
+              options={transactionStatusOptions}
+              allLabel="Semua status"
+              ariaLabel="Filter status transaksi"
+            />
+          </DataTableToolbar>
+        )}
+        emptyState={
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ReceiptText />
+              </EmptyMedia>
+              <EmptyTitle>Transaksi tidak ditemukan</EmptyTitle>
+              <EmptyDescription>
+                Belum ada transaksi atau data tidak sesuai dengan filter aktif.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        }
+      />
+    </div>
+  );
+}
