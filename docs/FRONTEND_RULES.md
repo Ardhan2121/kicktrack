@@ -216,6 +216,24 @@ if (!result.success) {
 - Feature dan server layer boleh mengimpor schema serta hasil infer dari `packages/contracts`.
 - Business rule tetap di service atau domain layer. Zod memvalidasi bentuk dan constraint input, bukan menggantikan seluruh business rule.
 
+### 6.4 Batas validasi frontend (UI-only)
+
+- Fokus frontend adalah membangun UI dan interaksi tampilan.
+- Mock data hanya untuk tampilan dan demo interaksi lokal.
+- Validasi frontend hanya boleh untuk constraint yang dapat diputuskan tanpa data server, misalnya:
+  - Field wajib diisi.
+  - Panjang minimal atau maksimal karakter.
+  - Format email, nomor telepon, URL, tanggal, atau pola input.
+  - Rentang angka yang murni kebutuhan input lokal.
+  - Kecocokan antar field dalam form yang sama, misalnya konfirmasi password.
+- Dilarang melakukan validasi yang membutuhkan sumber kebenaran server, antara lain:
+  - Pengecekan uniqueness seperti email atau nomor telepon sudah digunakan.
+  - Authorization, role, ownership, session, atau pembatasan akses.
+  - Stok, kuota, saldo, status mutasi, concurrency, atau business rule backend lain.
+  - Mengarang kebijakan baru yang tidak ada di requirement, misalnya batas minimal password.
+- Dilarang meneruskan koleksi data existing ke form hanya untuk pengecekan duplikat, misalnya `existingEmails` atau `existingPhones`.
+- Error milik server seperti `409 conflict` ditampilkan dari response backend saat integrasi tersedia, bukan diprediksi di frontend.
+
 ## 7. TypeScript
 
 - Dilarang menggunakan `any` pada kode aplikasi.
@@ -336,6 +354,7 @@ Verifikasi manual wajib mencakup perilaku utama, state loading dan empty, naviga
 - [ ] Kontrak lintas boundary menggunakan Zod?
 - [ ] Tipe kontrak diturunkan melalui `z.infer`?
 - [ ] Tidak ada duplikasi tipe kontrak atau penggunaan `any`?
+- [ ] Validasi frontend hanya memakai constraint lokal tanpa cek uniqueness atau business rule server?
 - [ ] Loading, empty, error, dan disabled state sudah dipertimbangkan?
 - [ ] UI dapat digunakan dengan keyboard dan memiliki accessible name?
 - [ ] UI berfungsi pada mobile dan desktop?

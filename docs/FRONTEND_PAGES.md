@@ -28,7 +28,7 @@ Dokumen ini memuat daftar halaman frontend MVP KickTrack berdasarkan `docs/PRD.m
 
 | Status | Halaman          | Route                 | Isi Utama                                                               |
 | :----: | ---------------- | --------------------- | ----------------------------------------------------------------------- |
-|  [ ]   | Pengaturan Venue | `/settings/venue`     | Jam operasional setiap hari dan persentase minimal DP.                  |
+|  [x]   | Pengaturan Venue | `/settings/venue`     | Jam operasional setiap hari dan persentase minimal DP.                  |
 |  [ ]   | Lapangan         | `/settings/fields`    | Pengelolaan tipe dan unit lapangan, termasuk status aktif.              |
 |  [ ]   | Tarif            | `/settings/pricing`   | Tarif berdasarkan tipe lapangan, hari, rentang jam, dan harga per sesi. |
 |  [x]   | Karyawan         | `/settings/employees` | Penambahan, perubahan, serta aktivasi atau penonaktifan akun karyawan.  |
