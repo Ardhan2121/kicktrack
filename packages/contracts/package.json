@@ -8,6 +8,7 @@
     "./auth": "./src/auth.ts",
     "./customers": "./src/customers.ts",
     "./employees": "./src/employees.ts",
+    "./fields": "./src/fields.ts",
     "./transactions": "./src/transactions.ts",
     "./venue": "./src/venue.ts"
   },
