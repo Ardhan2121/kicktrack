@@ -11,6 +11,7 @@
     "./fields": "./src/fields.ts",
     "./pricing": "./src/pricing.ts",
     "./transactions": "./src/transactions.ts",
+    "./schedule": "./src/schedule.ts",
     "./venue": "./src/venue.ts",
     "./weekdays": "./src/weekdays.ts"
   },

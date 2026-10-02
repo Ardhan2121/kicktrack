@@ -1,0 +1,90 @@
+"use client";
+
+import type { FieldType } from "@repo/contracts/fields";
+import { Button } from "@repo/ui/components/button";
+import { Input } from "@repo/ui/components/input";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import { CalendarSearch, ChevronLeft, ChevronRight } from "lucide-react";
+
+import { addDays } from "../lib/schedule";
+
+interface ScheduleToolbarProps {
+  date: string;
+  fieldTypeId: string;
+  fieldTypes: FieldType[];
+  onDateChange: (date: string) => void;
+  onFieldTypeChange: (fieldTypeId: string) => void;
+  onCheckAvailability: () => void;
+}
+
+export function ScheduleToolbar({
+  date,
+  fieldTypeId,
+  fieldTypes,
+  onDateChange,
+  onFieldTypeChange,
+  onCheckAvailability,
+}: ScheduleToolbarProps) {
+  return (
+    <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label="Hari sebelumnya"
+          onClick={() => onDateChange(addDays(date, -1))}
+        >
+          <ChevronLeft />
+        </Button>
+        <Input
+          type="date"
+          value={date}
+          aria-label="Tanggal jadwal"
+          className="w-auto"
+          onChange={(event) => {
+            if (event.target.value) onDateChange(event.target.value);
+          }}
+        />
+        <Button
+          type="button"
+          variant="outline"
+          size="icon"
+          aria-label="Hari berikutnya"
+          onClick={() => onDateChange(addDays(date, 1))}
+        >
+          <ChevronRight />
+        </Button>
+      </div>
+
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <Select value={fieldTypeId} onValueChange={onFieldTypeChange}>
+          <SelectTrigger className="w-full sm:w-48" aria-label="Filter tipe">
+            <SelectValue placeholder="Semua tipe" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="all">Semua tipe</SelectItem>
+              {fieldTypes.map((fieldType) => (
+                <SelectItem key={fieldType.id} value={fieldType.id}>
+                  {fieldType.name}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <Button type="button" onClick={onCheckAvailability}>
+          <CalendarSearch data-icon="inline-start" />
+          Cek slot
+        </Button>
+      </div>
+    </div>
+  );
+}

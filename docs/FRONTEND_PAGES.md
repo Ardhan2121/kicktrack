@@ -13,7 +13,7 @@ Dokumen ini memuat daftar halaman frontend MVP KickTrack berdasarkan `docs/PRD.m
 | :----: | ------------------ | --------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
 |  [x]   | Login              | `/login`                    | Publik             | Form email dan kata sandi untuk owner dan karyawan aktif.                                               |
 |  [ ]   | Dashboard          | `/dashboard`                | Owner              | Ringkasan booking, penggunaan sesi, pendapatan, tagihan, performa lapangan, dan segmen pelanggan.       |
-|  [ ]   | Jadwal Lapangan    | `/schedule`                 | Owner dan karyawan | Kalender atau timeline per unit, filter tanggal dan tipe lapangan, serta pengecekan slot dan harga.     |
+|  [x]   | Jadwal Lapangan    | `/schedule`                 | Owner dan karyawan | Kalender atau timeline per unit, filter tanggal dan tipe lapangan, serta pengecekan slot dan harga.     |
 |  [ ]   | Daftar Booking     | `/bookings`                 | Owner dan karyawan | Daftar booking dengan pencarian dan filter berdasarkan tanggal, status booking, dan status pembayaran.  |
 |  [ ]   | Buat Booking       | `/bookings/new`             | Owner dan karyawan | Memilih pelanggan, sumber booking, jadwal, melihat harga dan minimal DP, lalu mencatat pembayaran awal. |
 |  [ ]   | Detail Booking     | `/bookings/[id]`            | Owner dan karyawan | Jadwal, rincian sesi dan harga, pembayaran, status, serta riwayat perubahan booking.                    |
@@ -78,13 +78,13 @@ Pembuatan booking dan reschedule tetap menggunakan halaman tersendiri karena mem
 
 - [x] Membuat base app shell: sidebar, header, navigasi mobile, dan area konten.
 - [ ] Menghubungkan pembatasan menu berdasarkan role setelah autentikasi tersedia.
-- [ ] Membuat halaman Jadwal Lapangan.
+- [x] Membuat halaman Jadwal Lapangan.
 - [ ] Membuat alur Buat Booking.
 - [ ] Membuat Daftar dan Detail Booking.
 - [x] Membuat Daftar dan Detail Pelanggan.
 - [x] Membuat halaman Transaksi.
 - [ ] Membuat Dashboard owner.
-- [ ] Membuat pengaturan lapangan, tarif, jam operasional, dan minimal DP.
+- [x] Membuat pengaturan lapangan, tarif, jam operasional, dan minimal DP.
 - [x] Membuat pengelolaan karyawan.
 - [ ] Membuat Laporan dan Riwayat Aktivitas.
 
