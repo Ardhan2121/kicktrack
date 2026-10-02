@@ -1,14 +1,6 @@
 import { z } from "zod";
 
-export const venueWeekdaySchema = z.enum([
-  "senin",
-  "selasa",
-  "rabu",
-  "kamis",
-  "jumat",
-  "sabtu",
-  "minggu",
-]);
+import { weekdaySchema } from "@repo/contracts/weekdays";
 
 const venueTimeSchema = z.iso.time({
   precision: -1,
@@ -17,7 +9,7 @@ const venueTimeSchema = z.iso.time({
 
 export const venueOperatingHourSchema = z
   .object({
-    day: venueWeekdaySchema,
+    day: weekdaySchema,
     isOpen: z.boolean(),
     openTime: venueTimeSchema,
     closeTime: venueTimeSchema,
@@ -42,7 +34,6 @@ export const venueSettingsSchema = z.object({
 
 export const updateVenueSettingsSchema = venueSettingsSchema;
 
-export type VenueWeekday = z.infer<typeof venueWeekdaySchema>;
 export type VenueOperatingHour = z.infer<typeof venueOperatingHourSchema>;
 export type VenueSettings = z.infer<typeof venueSettingsSchema>;
 export type UpdateVenueSettingsInput = z.infer<

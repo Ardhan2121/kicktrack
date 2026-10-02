@@ -9,8 +9,10 @@
     "./customers": "./src/customers.ts",
     "./employees": "./src/employees.ts",
     "./fields": "./src/fields.ts",
+    "./pricing": "./src/pricing.ts",
     "./transactions": "./src/transactions.ts",
-    "./venue": "./src/venue.ts"
+    "./venue": "./src/venue.ts",
+    "./weekdays": "./src/weekdays.ts"
   },
   "scripts": {
     "check-types": "tsc --noEmit"

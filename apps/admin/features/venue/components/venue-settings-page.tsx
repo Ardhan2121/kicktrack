@@ -5,8 +5,8 @@ import {
   updateVenueSettingsSchema,
   type UpdateVenueSettingsFormValues,
   type VenueSettings,
-  type VenueWeekday,
 } from "@repo/contracts/venue";
+import { weekdayLabels } from "@repo/contracts/weekdays";
 import { Button } from "@repo/ui/components/button";
 import {
   Card,
@@ -30,16 +30,6 @@ import { Controller, useForm } from "react-hook-form";
 interface VenueSettingsPageProps {
   initialSettings: VenueSettings;
 }
-
-const weekdayLabels: Record<VenueWeekday, string> = {
-  senin: "Senin",
-  selasa: "Selasa",
-  rabu: "Rabu",
-  kamis: "Kamis",
-  jumat: "Jumat",
-  sabtu: "Sabtu",
-  minggu: "Minggu",
-};
 
 export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
   const [saved, setSaved] = useState(false);
@@ -116,7 +106,7 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
                   >
                     <div className="flex items-center justify-between gap-4 sm:w-44 sm:justify-start">
                       <span className="text-sm font-medium">
-                        {weekdayLabels[hour.day]}
+                        {weekdayLabels[hour.day].long}
                       </span>
                       <Controller
                         control={control}
@@ -126,7 +116,7 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
                             id={`venue-${hour.day}-open`}
                             checked={field.value}
                             onCheckedChange={field.onChange}
-                            aria-label={`${weekdayLabels[hour.day]} buka`}
+                            aria-label={`${weekdayLabels[hour.day].long} buka`}
                           />
                         )}
                       />
@@ -143,7 +133,7 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
                         htmlFor={`venue-${hour.day}-open-time`}
                         className="sr-only"
                       >
-                        Jam buka {weekdayLabels[hour.day]}
+                        Jam buka {weekdayLabels[hour.day].long}
                       </FieldLabel>
                       <Input
                         id={`venue-${hour.day}-open-time`}
@@ -159,7 +149,7 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
                         htmlFor={`venue-${hour.day}-close-time`}
                         className="sr-only"
                       >
-                        Jam tutup {weekdayLabels[hour.day]}
+                        Jam tutup {weekdayLabels[hour.day].long}
                       </FieldLabel>
                       <Input
                         id={`venue-${hour.day}-close-time`}
