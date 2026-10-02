@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth.ts",
+    "./bookings": "./src/bookings.ts",
     "./customers": "./src/customers.ts",
     "./employees": "./src/employees.ts",
     "./fields": "./src/fields.ts",

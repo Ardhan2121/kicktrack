@@ -21,6 +21,7 @@ import {
   ReceiptText,
   Users,
 } from "lucide-react";
+import Link from "next/link";
 
 const bookings = [
   {
@@ -91,9 +92,11 @@ export default function Home() {
             Pantau jadwal, pembayaran, dan aktivitas KickTrack hari ini.
           </p>
         </div>
-        <Button>
-          <Plus data-icon="inline-start" />
-          Buat Booking
+        <Button asChild>
+          <Link href="/bookings/new">
+            <Plus data-icon="inline-start" />
+            Buat Booking
+          </Link>
         </Button>
       </section>
 

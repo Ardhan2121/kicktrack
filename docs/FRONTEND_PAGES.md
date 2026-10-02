@@ -15,8 +15,8 @@ Dokumen ini memuat daftar halaman frontend MVP KickTrack berdasarkan `docs/PRD.m
 |  [ ]   | Dashboard          | `/dashboard`                | Owner              | Ringkasan booking, penggunaan sesi, pendapatan, tagihan, performa lapangan, dan segmen pelanggan.       |
 |  [x]   | Jadwal Lapangan    | `/schedule`                 | Owner dan karyawan | Kalender atau timeline per unit, filter tanggal dan tipe lapangan, serta pengecekan slot dan harga.     |
 |  [ ]   | Daftar Booking     | `/bookings`                 | Owner dan karyawan | Daftar booking dengan pencarian dan filter berdasarkan tanggal, status booking, dan status pembayaran.  |
-|  [ ]   | Buat Booking       | `/bookings/new`             | Owner dan karyawan | Memilih pelanggan, sumber booking, jadwal, melihat harga dan minimal DP, lalu mencatat pembayaran awal. |
-|  [ ]   | Detail Booking     | `/bookings/[id]`            | Owner dan karyawan | Jadwal, rincian sesi dan harga, pembayaran, status, serta riwayat perubahan booking.                    |
+|  [x]   | Buat Booking       | `/bookings/new`             | Owner dan karyawan | Memilih pelanggan, sumber booking, jadwal, melihat harga dan minimal DP, lalu mencatat pembayaran awal. |
+|  [x]   | Detail Booking     | `/bookings/[id]`            | Owner dan karyawan | Jadwal, rincian sesi dan harga, pembayaran, status, serta riwayat perubahan booking.                    |
 |  [ ]   | Reschedule Booking | `/bookings/[id]/reschedule` | Owner dan karyawan | Memilih jadwal baru, melihat perubahan harga, dan mencatat alasan reschedule.                           |
 |  [x]   | Daftar Pelanggan   | `/customers`                | Owner dan karyawan | Pencarian pelanggan, filter segmen dan status, serta penambahan pelanggan.                              |
 |  [x]   | Detail Pelanggan   | `/customers/[id]`           | Owner dan karyawan | Profil, statistik kunjungan, segmen, riwayat booking, pembayaran, preferensi, dan catatan internal.     |
@@ -79,7 +79,7 @@ Pembuatan booking dan reschedule tetap menggunakan halaman tersendiri karena mem
 - [x] Membuat base app shell: sidebar, header, navigasi mobile, dan area konten.
 - [ ] Menghubungkan pembatasan menu berdasarkan role setelah autentikasi tersedia.
 - [x] Membuat halaman Jadwal Lapangan.
-- [ ] Membuat alur Buat Booking.
+- [x] Membuat alur Buat Booking.
 - [ ] Membuat Daftar dan Detail Booking.
 - [x] Membuat Daftar dan Detail Pelanggan.
 - [x] Membuat halaman Transaksi.

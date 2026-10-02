@@ -13,6 +13,7 @@ import {
 
 export interface AvailabilityRequest {
   fieldTypeId: string;
+  fieldUnitId?: string;
   date: string;
   startTime: string;
   sessionCount: number;
@@ -135,6 +136,7 @@ export function calculateAvailabilityQuote(
     (unit) =>
       unit.isActive &&
       unit.fieldTypeId === request.fieldTypeId &&
+      (!request.fieldUnitId || unit.id === request.fieldUnitId) &&
       !dependencies.entries.some(
         (entry) =>
           entry.date === request.date &&

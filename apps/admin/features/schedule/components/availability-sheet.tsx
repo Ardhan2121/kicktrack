@@ -29,6 +29,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@repo/ui/components/sheet";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import {
@@ -103,6 +104,14 @@ export function AvailabilitySheet({
     pricing,
     venue,
   ]);
+
+  const createBookingHref = `/bookings/new?${new URLSearchParams({
+    fieldTypeId,
+    ...(quote?.fieldUnit ? { fieldUnitId: quote.fieldUnit.id } : {}),
+    date,
+    startTime,
+    sessionCount: String(sessionCount),
+  }).toString()}`;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -247,6 +256,11 @@ export function AvailabilitySheet({
           </FieldGroup>
         </div>
         <div className="flex flex-col gap-2 p-6">
+          {quote?.isAvailable ? (
+            <Button asChild>
+              <Link href={createBookingHref}>Lanjut buat booking</Link>
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="outline"
