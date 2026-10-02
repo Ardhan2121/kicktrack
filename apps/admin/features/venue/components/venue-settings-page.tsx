@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   updateVenueSettingsSchema,
-  type UpdateVenueSettingsInput,
+  type UpdateVenueSettingsFormValues,
   type VenueSettings,
   type VenueWeekday,
 } from "@repo/contracts/venue";
@@ -51,14 +51,14 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
     watch,
     reset,
     formState: { errors, isDirty },
-  } = useForm<UpdateVenueSettingsInput>({
+  } = useForm<UpdateVenueSettingsFormValues>({
     resolver: zodResolver(updateVenueSettingsSchema),
     defaultValues: initialSettings,
   });
 
   const operatingHours = watch("operatingHours");
 
-  function saveSettings(values: UpdateVenueSettingsInput) {
+  function saveSettings(values: UpdateVenueSettingsFormValues) {
     setSaved(true);
     reset(values);
   }
@@ -105,16 +105,14 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
           <CardContent>
             <div className="flex flex-col gap-2">
               {operatingHours.map((hour, index) => {
-                const openError =
-                  errors.operatingHours?.[index]?.openTime;
-                const closeError =
-                  errors.operatingHours?.[index]?.closeTime;
+                const openError = errors.operatingHours?.[index]?.openTime;
+                const closeError = errors.operatingHours?.[index]?.closeTime;
                 const hasError = Boolean(openError ?? closeError);
 
                 return (
                   <div
                     key={hour.day}
-                    className="flex flex-col gap-3 border-b py-3 last:border-b-0 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 border-b py-3 first:pt-0 last:border-b-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="flex items-center justify-between gap-4 sm:w-44 sm:justify-start">
                       <span className="text-sm font-medium">
@@ -203,7 +201,12 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
                       max={100}
                       inputMode="decimal"
                       aria-invalid={Boolean(errors.minDownPaymentPercent)}
-                      value={Number.isNaN(field.value) ? "" : field.value}
+                      value={
+                        typeof field.value === "number" &&
+                        !Number.isNaN(field.value)
+                          ? field.value
+                          : ""
+                      }
                       onChange={(event) =>
                         field.onChange(event.target.valueAsNumber)
                       }
