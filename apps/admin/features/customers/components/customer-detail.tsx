@@ -71,13 +71,9 @@ const bookingLabels = {
 
 interface CustomerDetailProps {
   initialCustomer: Customer;
-  existingPhones: readonly string[];
 }
 
-export function CustomerDetail({
-  initialCustomer,
-  existingPhones,
-}: CustomerDetailProps) {
+export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
   const [customer, setCustomer] = useState(initialCustomer);
   const [formOpen, setFormOpen] = useState(false);
 
@@ -282,7 +278,6 @@ export function CustomerDetail({
       <CustomerFormSheet
         key={customer.phone}
         customer={customer}
-        existingPhones={existingPhones}
         open={formOpen}
         onOpenChange={setFormOpen}
         onSave={saveCustomer}

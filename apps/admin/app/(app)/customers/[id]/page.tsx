@@ -1,8 +1,5 @@
 import { CustomerDetail } from "@/features/customers/components/customer-detail";
-import {
-  getCustomerById,
-  getCustomers,
-} from "@/features/customers/data/customers";
+import { getCustomerById } from "@/features/customers/data/customers";
 import { notFound } from "next/navigation";
 
 export default async function CustomerDetailRoute({
@@ -15,13 +12,5 @@ export default async function CustomerDetailRoute({
 
   if (!customer) notFound();
 
-  const existingPhones = getCustomers()
-    .filter((item) => item.id !== id)
-    .map((item) => item.phone);
-  return (
-    <CustomerDetail
-      initialCustomer={customer}
-      existingPhones={existingPhones}
-    />
-  );
+  return <CustomerDetail initialCustomer={customer} />;
 }

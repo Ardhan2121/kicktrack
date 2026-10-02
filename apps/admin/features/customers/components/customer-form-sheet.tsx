@@ -31,7 +31,6 @@ import { isPossiblePhoneNumber } from "react-phone-number-input";
 
 interface CustomerFormSheetProps {
   customer?: Customer;
-  existingPhones: readonly string[];
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (values: CustomerFormValues) => void;
@@ -39,7 +38,6 @@ interface CustomerFormSheetProps {
 
 export function CustomerFormSheet({
   customer,
-  existingPhones,
   open,
   onOpenChange,
   onSave,
@@ -64,11 +62,6 @@ export function CustomerFormSheet({
   function submit(values: CustomerFormValues) {
     if (!values.phone || !isPossiblePhoneNumber(values.phone)) {
       setError("phone", { message: "Gunakan nomor Indonesia yang valid." });
-      return;
-    }
-
-    if (existingPhones.includes(values.phone)) {
-      setError("phone", { message: "Nomor telepon sudah digunakan." });
       return;
     }
 

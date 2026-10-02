@@ -256,9 +256,6 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
       <CustomerFormSheet
         key={selectedCustomer?.id ?? "new-customer"}
         customer={selectedCustomer}
-        existingPhones={customers
-          .filter((customer) => customer.id !== selectedCustomer?.id)
-          .map((customer) => customer.phone)}
         open={formOpen}
         onOpenChange={changeFormOpen}
         onSave={saveCustomer}
