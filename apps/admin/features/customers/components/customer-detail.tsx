@@ -62,23 +62,18 @@ import {
 
 import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
 import { CustomerFormSheet } from "./customer-form-sheet";
-const bookingLabels = {
-  booked: "Booked",
-  "checked-in": "Checked-in",
-  completed: "Completed",
-  "no-show": "No-show",
-} as const;
+import { CUSTOMER_BOOKING_LABELS } from "../constants/customer-labels";
 
 interface CustomerDetailProps {
   initialCustomer: Customer;
 }
 
 export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
-  const [customer, setCustomer] = useState(initialCustomer);
+  const [customer] = useState(initialCustomer);
   const [formOpen, setFormOpen] = useState(false);
 
-  function saveCustomer(values: CustomerFormValues) {
-    setCustomer((current) => ({ ...current, ...values }));
+  function saveCustomer(_values: CustomerFormValues) {
+    alert("TODO: simpan pelanggan ke backend");
   }
 
   return (
@@ -143,10 +138,7 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
                 <AlertDialogAction
                   variant={customer.isActive ? "destructive" : "default"}
                   onClick={() =>
-                    setCustomer((current) => ({
-                      ...current,
-                      isActive: !current.isActive,
-                    }))
+                    alert("TODO: ubah status aktif pelanggan ke backend")
                   }
                 >
                   Konfirmasi
@@ -353,7 +345,7 @@ function BookingsTable({ customer }: { customer: Customer }) {
                   booking.status === "completed" ? "default" : "secondary"
                 }
               >
-                {bookingLabels[booking.status]}
+                {CUSTOMER_BOOKING_LABELS[booking.status]}
               </Badge>
             </TableCell>
             <TableCell>{formatCurrency(booking.total)}</TableCell>

@@ -15,61 +15,23 @@ import { formatPhoneNumberIntl } from "react-phone-number-input";
 
 import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
 import { CustomerFormSheet } from "./customer-form-sheet";
+import {
+  CUSTOMER_SEGMENT_OPTIONS,
+  CUSTOMER_STATUS_OPTIONS,
+  CUSTOMER_TABLE_COLUMN_LABELS,
+} from "../constants/customer-labels";
+
 interface CustomersPageProps {
   initialCustomers: Customer[];
 }
 
-const customerSegmentOptions = [
-  { label: "Baru", value: "new" },
-  { label: "Aktif", value: "active" },
-  { label: "Loyal", value: "loyal" },
-  { label: "Pasif", value: "passive" },
-] as const;
-
-const customerStatusOptions = [
-  { label: "Aktif", value: "active" },
-  { label: "Nonaktif", value: "inactive" },
-] as const;
-
 export function CustomersPage({ initialCustomers }: CustomersPageProps) {
-  const [customers, setCustomers] = useState(initialCustomers);
+  const [customers] = useState(initialCustomers);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer>();
   const [formOpen, setFormOpen] = useState(false);
 
-  function saveCustomer(values: CustomerFormValues) {
-    if (selectedCustomer) {
-      setCustomers((current) =>
-        current.map((customer) =>
-          customer.id === selectedCustomer.id
-            ? { ...customer, ...values }
-            : customer,
-        ),
-      );
-      return;
-    }
-
-    const customer: Customer = {
-      id: `cus-${Date.now()}`,
-      ...values,
-      isActive: true,
-      registeredAt: new Date().toISOString(),
-      segment: "new",
-      statistics: {
-        completedBookings: 0,
-        netPayments: 0,
-        lastCompletedAt: null,
-        noShows: 0,
-      },
-      preferences: {
-        fieldType: "Belum tersedia",
-        fieldUnit: "Belum tersedia",
-        day: "Belum tersedia",
-        time: "Belum tersedia",
-      },
-      bookings: [],
-      transactions: [],
-    };
-    setCustomers((current) => [customer, ...current]);
+  function saveCustomer(_values: CustomerFormValues) {
+    alert("TODO: simpan pelanggan ke backend");
   }
 
   function editCustomer(customer: Customer) {
@@ -218,25 +180,25 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
             searchColumn="search"
             searchPlaceholder="Cari nama, telepon, atau tim..."
             columnLabels={{
-              customer: "Pelanggan",
-              segment: "Segmen",
-              visits: "Kunjungan",
-              payments: "Pembayaran",
-              lastVisit: "Kunjungan terakhir",
-              status: "Status",
+              customer: CUSTOMER_TABLE_COLUMN_LABELS.customer,
+              segment: CUSTOMER_TABLE_COLUMN_LABELS.segment,
+              visits: CUSTOMER_TABLE_COLUMN_LABELS.visits,
+              payments: CUSTOMER_TABLE_COLUMN_LABELS.payments,
+              lastVisit: CUSTOMER_TABLE_COLUMN_LABELS.lastVisit,
+              status: CUSTOMER_TABLE_COLUMN_LABELS.status,
             }}
           >
             <DataTableSelectFilter
               table={table}
               columnId="segment"
-              options={customerSegmentOptions}
+              options={CUSTOMER_SEGMENT_OPTIONS}
               allLabel="Semua segmen"
               ariaLabel="Filter segmen"
             />
             <DataTableSelectFilter
               table={table}
               columnId="status"
-              options={customerStatusOptions}
+              options={CUSTOMER_STATUS_OPTIONS}
               allLabel="Semua status"
               ariaLabel="Filter status"
             />

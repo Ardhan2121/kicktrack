@@ -1,12 +1,7 @@
 import type { CustomerSegment } from "@repo/contracts/customers";
 import { Badge } from "@repo/ui/components/badge";
 
-const segmentLabels: Record<CustomerSegment, string> = {
-  new: "Baru",
-  active: "Aktif",
-  loyal: "Loyal",
-  passive: "Pasif",
-};
+import { CUSTOMER_SEGMENT_LABELS } from "../constants/customer-labels";
 
 export function CustomerSegmentBadge({
   segment,
@@ -15,7 +10,7 @@ export function CustomerSegmentBadge({
 }) {
   return (
     <Badge variant={segment === "loyal" ? "default" : "secondary"}>
-      {segmentLabels[segment]}
+      {CUSTOMER_SEGMENT_LABELS[segment]}
     </Badge>
   );
 }
