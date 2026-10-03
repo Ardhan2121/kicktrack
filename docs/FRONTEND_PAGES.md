@@ -14,7 +14,7 @@ Dokumen ini memuat daftar halaman frontend MVP KickTrack berdasarkan `docs/PRD.m
 |  [x]   | Login              | `/login`                    | Publik             | Form email dan kata sandi untuk owner dan karyawan aktif.                                               |
 |  [ ]   | Dashboard          | `/dashboard`                | Owner              | Ringkasan booking, penggunaan sesi, pendapatan, tagihan, performa lapangan, dan segmen pelanggan.       |
 |  [x]   | Jadwal Lapangan    | `/schedule`                 | Owner dan karyawan | Kalender atau timeline per unit, filter tanggal dan tipe lapangan, serta pengecekan slot dan harga.     |
-|  [ ]   | Daftar Booking     | `/bookings`                 | Owner dan karyawan | Daftar booking dengan pencarian dan filter berdasarkan tanggal, status booking, dan status pembayaran.  |
+|  [x]   | Daftar Booking     | `/bookings`                 | Owner dan karyawan | Daftar booking dengan pencarian dan filter berdasarkan tanggal, status booking, dan status pembayaran.  |
 |  [x]   | Buat Booking       | `/bookings/new`             | Owner dan karyawan | Memilih pelanggan, sumber booking, jadwal, melihat harga dan minimal DP, lalu mencatat pembayaran awal. |
 |  [x]   | Detail Booking     | `/bookings/[id]`            | Owner dan karyawan | Jadwal, rincian sesi dan harga, pembayaran, status, serta riwayat perubahan booking.                    |
 |  [ ]   | Reschedule Booking | `/bookings/[id]/reschedule` | Owner dan karyawan | Memilih jadwal baru, melihat perubahan harga, dan mencatat alasan reschedule.                           |
@@ -80,7 +80,7 @@ Pembuatan booking dan reschedule tetap menggunakan halaman tersendiri karena mem
 - [ ] Menghubungkan pembatasan menu berdasarkan role setelah autentikasi tersedia.
 - [x] Membuat halaman Jadwal Lapangan.
 - [x] Membuat alur Buat Booking.
-- [ ] Membuat Daftar dan Detail Booking.
+- [x] Membuat Daftar dan Detail Booking.
 - [x] Membuat Daftar dan Detail Pelanggan.
 - [x] Membuat halaman Transaksi.
 - [ ] Membuat Dashboard owner.

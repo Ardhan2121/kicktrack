@@ -1,5 +1,6 @@
-import { redirect } from "next/navigation";
+import { BookingsPage } from "@/features/bookings/components/bookings-page";
+import { getBookings } from "@/features/bookings/data/bookings";
 
 export default function BookingsRoute() {
-  redirect("/bookings/new");
+  return <BookingsPage bookings={getBookings()} />;
 }

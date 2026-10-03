@@ -1,0 +1,265 @@
+"use client";
+
+import type { Booking } from "@repo/contracts/bookings";
+import { DataTable, type DataTableProps } from "@repo/ui/components/data-table";
+import { DataTableColumnHeader } from "@repo/ui/components/data-table-column-header";
+import { DataTableSelectFilter } from "@repo/ui/components/data-table-select-filter";
+import { DataTableToolbar } from "@repo/ui/components/data-table-toolbar";
+import { Button } from "@repo/ui/components/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@repo/ui/components/empty";
+import { Input } from "@repo/ui/components/input";
+import { CalendarSearch, Plus } from "lucide-react";
+import Link from "next/link";
+
+import { formatCurrency, formatDate } from "@/lib/utils";
+
+import { BookingStatusBadge } from "./booking-status-badge";
+import { PaymentStatusBadge } from "./payment-status-badge";
+import {
+  getNetPayments,
+  getPaymentStatus,
+  paymentStatusLabels,
+} from "../lib/payment-status";
+
+interface BookingsPageProps {
+  bookings: Booking[];
+}
+
+const bookingStatusOptions = [
+  { label: "Booked", value: "booked" },
+  { label: "Check-in", value: "checked-in" },
+  { label: "Selesai", value: "completed" },
+  { label: "No-show", value: "no-show" },
+] as const;
+
+const paymentStatusOptions = (
+  Object.entries(paymentStatusLabels) as Array<
+    [keyof typeof paymentStatusLabels, string]
+  >
+).map(([value, label]) => ({ label, value }));
+
+const columns: DataTableProps<Booking>["columns"] = [
+  {
+    id: "search",
+    accessorFn: (booking) =>
+      `${booking.id} ${booking.customer.name} ${booking.customer.teamName} ${booking.customer.phone}`,
+    enableHiding: false,
+    enableSorting: false,
+  },
+  {
+    id: "date",
+    accessorFn: (booking) => booking.date,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Tanggal" />
+    ),
+    filterFn: "equalsString",
+    cell: ({ row }) => {
+      const booking = row.original;
+      const startTime = booking.sessions[0]?.startTime ?? "-";
+      const endTime = booking.sessions.at(-1)?.endTime ?? "-";
+      return (
+        <div className="flex min-w-0 flex-col">
+          <span className="font-medium">{formatDate(booking.date)}</span>
+          <span className="text-muted-foreground text-xs">
+            {startTime}-{endTime}
+          </span>
+        </div>
+      );
+    },
+  },
+  {
+    accessorKey: "id",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="ID booking" />
+    ),
+    cell: ({ row }) => (
+      <Link
+        className="font-medium hover:underline"
+        href={`/bookings/${row.original.id}`}
+      >
+        {row.original.id}
+      </Link>
+    ),
+  },
+  {
+    id: "customer",
+    accessorFn: (booking) => booking.customer.name,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Pelanggan" />
+    ),
+    cell: ({ row }) => (
+      <div className="flex min-w-0 flex-col">
+        <Link
+          className="font-medium hover:underline"
+          href={`/customers/${row.original.customer.id}`}
+        >
+          {row.original.customer.name}
+        </Link>
+        <span className="text-muted-foreground truncate text-xs">
+          {row.original.customer.teamName || row.original.customer.phone}
+        </span>
+      </div>
+    ),
+  },
+  {
+    id: "field",
+    accessorFn: (booking) => booking.fieldUnit.name,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Lapangan" />
+    ),
+    cell: ({ row }) => (
+      <div className="flex min-w-0 flex-col">
+        <span className="font-medium">
+          Lapangan {row.original.fieldUnit.name}
+        </span>
+        <span className="text-muted-foreground truncate text-xs">
+          {row.original.fieldType.name} · {row.original.sessions.length} sesi
+        </span>
+      </div>
+    ),
+  },
+  {
+    accessorKey: "totalPrice",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Total" />
+    ),
+    cell: ({ row }) => formatCurrency(row.original.totalPrice),
+  },
+  {
+    accessorKey: "status",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Status" />
+    ),
+    filterFn: "equalsString",
+    cell: ({ row }) => <BookingStatusBadge status={row.original.status} />,
+  },
+  {
+    id: "paymentStatus",
+    accessorFn: (booking) => getPaymentStatus(booking),
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Pembayaran" />
+    ),
+    filterFn: "equalsString",
+    sortFn: (rowA, rowB) =>
+      getNetPayments(rowA.original) - getNetPayments(rowB.original),
+    cell: ({ row }) => (
+      <PaymentStatusBadge status={getPaymentStatus(row.original)} />
+    ),
+  },
+  {
+    id: "actions",
+    header: "",
+    enableHiding: false,
+    enableSorting: false,
+    cell: ({ row }) => (
+      <div className="flex justify-end">
+        <Button variant="outline" size="sm" asChild>
+          <Link href={`/bookings/${row.original.id}`}>Detail</Link>
+        </Button>
+      </div>
+    ),
+  },
+];
+
+export function BookingsPage({ bookings }: BookingsPageProps) {
+  return (
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
+      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-1">
+          <p className="text-primary text-sm font-medium">
+            Operasional booking
+          </p>
+          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+            Booking
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            Cari booking berdasarkan pelanggan, filter tanggal dan status
+            pembayaran.
+          </p>
+        </div>
+        <Button asChild>
+          <Link href="/bookings/new">
+            <Plus data-icon="inline-start" />
+            Buat booking
+          </Link>
+        </Button>
+      </section>
+
+      <DataTable
+        columns={columns}
+        data={bookings}
+        getRowId={(row) => row.id}
+        initialState={{
+          columnVisibility: { search: false },
+          pagination: { pageIndex: 0, pageSize: 10 },
+          sorting: [{ id: "date", desc: true }],
+        }}
+        toolbar={(table) => {
+          const dateColumn = table.getColumn("date");
+          const dateValue = dateColumn?.getFilterValue();
+          return (
+            <DataTableToolbar
+              table={table}
+              searchColumn="search"
+              searchPlaceholder="Cari ID, pelanggan, tim, atau telepon..."
+              columnLabels={{
+                date: "Tanggal",
+                id: "ID booking",
+                customer: "Pelanggan",
+                field: "Lapangan",
+                totalPrice: "Total",
+                status: "Status",
+                paymentStatus: "Pembayaran",
+              }}
+            >
+              <Input
+                type="date"
+                aria-label="Filter tanggal bermain"
+                value={typeof dateValue === "string" ? dateValue : ""}
+                onChange={(event) =>
+                  dateColumn?.setFilterValue(
+                    event.target.value ? event.target.value : undefined,
+                  )
+                }
+                className="sm:max-w-44"
+              />
+              <DataTableSelectFilter
+                table={table}
+                columnId="status"
+                options={bookingStatusOptions}
+                allLabel="Semua status"
+                ariaLabel="Filter status booking"
+              />
+              <DataTableSelectFilter
+                table={table}
+                columnId="paymentStatus"
+                options={paymentStatusOptions}
+                allLabel="Semua pembayaran"
+                ariaLabel="Filter status pembayaran"
+              />
+            </DataTableToolbar>
+          );
+        }}
+        emptyState={
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <CalendarSearch />
+              </EmptyMedia>
+              <EmptyTitle>Booking tidak ditemukan</EmptyTitle>
+              <EmptyDescription>
+                Belum ada booking atau data tidak sesuai dengan filter aktif.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        }
+      />
+    </div>
+  );
+}
