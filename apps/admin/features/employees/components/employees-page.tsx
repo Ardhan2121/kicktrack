@@ -39,54 +39,32 @@ import { useState } from "react";
 import { EmployeeFormSheet } from "./employee-form-sheet";
 import { EmployeeStatusBadge } from "./employee-status-badge";
 import { EmployeeStatusDialog } from "./employee-status-dialog";
+import {
+  EMPLOYEE_STATUS_OPTIONS,
+  EMPLOYEE_TABLE_COLUMN_LABELS,
+} from "../constants/employee-labels";
 
 interface EmployeesPageProps {
   initialEmployees: Employee[];
 }
 
-const employeeStatusOptions = [
-  { label: "Aktif", value: "active" },
-  { label: "Nonaktif", value: "inactive" },
-] as const;
-
 export function EmployeesPage({ initialEmployees }: EmployeesPageProps) {
-  const [employees, setEmployees] = useState(initialEmployees);
+  const [employees] = useState(initialEmployees);
   const [selectedEmployee, setSelectedEmployee] = useState<Employee>();
   const [statusEmployee, setStatusEmployee] = useState<Employee>();
   const [formOpen, setFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function createEmployee(values: CreateEmployeeInput) {
-    const employee: Employee = {
-      id: `emp-${Date.now()}`,
-      name: values.name,
-      email: values.email,
-      role: "employee",
-      isActive: true,
-      createdAt: new Date().toISOString(),
-    };
-
-    setEmployees((current) => [employee, ...current]);
+  function createEmployee(_values: CreateEmployeeInput) {
+    alert("TODO: simpan karyawan ke backend");
   }
 
-  function updateEmployee(values: UpdateEmployeeInput) {
-    if (!selectedEmployee) return;
-
-    setEmployees((current) =>
-      current.map((employee) =>
-        employee.id === selectedEmployee.id
-          ? { ...employee, ...values }
-          : employee,
-      ),
-    );
+  function updateEmployee(_values: UpdateEmployeeInput) {
+    alert("TODO: simpan karyawan ke backend");
   }
 
-  function confirmStatusChange(employee: Employee) {
-    setEmployees((current) =>
-      current.map((item) =>
-        item.id === employee.id ? { ...item, isActive: !item.isActive } : item,
-      ),
-    );
+  function confirmStatusChange(_employee: Employee) {
+    alert("TODO: ubah status aktif karyawan ke backend");
     setStatusOpen(false);
     setStatusEmployee(undefined);
   }
@@ -233,15 +211,15 @@ export function EmployeesPage({ initialEmployees }: EmployeesPageProps) {
             searchColumn="search"
             searchPlaceholder="Cari nama atau email..."
             columnLabels={{
-              employee: "Karyawan",
-              createdAt: "Tanggal dibuat",
-              status: "Status",
+              employee: EMPLOYEE_TABLE_COLUMN_LABELS.employee,
+              createdAt: EMPLOYEE_TABLE_COLUMN_LABELS.createdAt,
+              status: EMPLOYEE_TABLE_COLUMN_LABELS.status,
             }}
           >
             <DataTableSelectFilter
               table={table}
               columnId="status"
-              options={employeeStatusOptions}
+              options={EMPLOYEE_STATUS_OPTIONS}
               allLabel="Semua status"
               ariaLabel="Filter status karyawan"
             />
