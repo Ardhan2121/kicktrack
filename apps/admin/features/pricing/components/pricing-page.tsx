@@ -37,6 +37,7 @@ import { PricingRuleFormSheet } from "./pricing-rule-form-sheet";
 import { PricingRuleStatusDialog } from "./pricing-rule-status-dialog";
 import { PricingTypeCard } from "./pricing-type-card";
 import { findOverlappingPricingRule } from "../lib/pricing";
+import { PRICING_STATUS_FILTER_OPTIONS } from "../constants/pricing-labels";
 
 interface PricingPageProps {
   initialPricing: PricingData;
@@ -46,7 +47,7 @@ interface PricingPageProps {
 type PricingStatusFilter = "all" | "active" | "inactive";
 
 export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
-  const [rules, setRules] = useState(initialPricing.rules);
+  const [rules] = useState(initialPricing.rules);
   const [fieldTypeFilter, setFieldTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<PricingStatusFilter>("all");
   const [selectedRule, setSelectedRule] = useState<PricingRule>();
@@ -55,22 +56,8 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function saveRule(values: CreatePricingRuleInput) {
-    if (selectedRule) {
-      setRules((current) =>
-        current.map((rule) =>
-          rule.id === selectedRule.id ? { ...rule, ...values } : rule,
-        ),
-      );
-      return;
-    }
-
-    const rule: PricingRule = {
-      id: `pricing-rule-${Date.now()}`,
-      ...values,
-      isActive: true,
-    };
-    setRules((current) => [...current, rule]);
+  function saveRule(_values: CreatePricingRuleInput) {
+    alert("TODO: simpan tarif ke backend");
   }
 
   function addRule(fieldType?: FieldType) {
@@ -97,13 +84,7 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
     });
     if (!rule.isActive && conflict) return;
 
-    setRules((current) =>
-      current.map((currentRule) =>
-        currentRule.id === rule.id
-          ? { ...currentRule, isActive: !currentRule.isActive }
-          : currentRule,
-      ),
-    );
+    alert("TODO: ubah status tarif ke backend");
     setStatusOpen(false);
     setStatusTarget(undefined);
   }
@@ -227,9 +208,11 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectGroup>
-                <SelectItem value="all">Semua status</SelectItem>
-                <SelectItem value="active">Aktif</SelectItem>
-                <SelectItem value="inactive">Nonaktif</SelectItem>
+                {PRICING_STATUS_FILTER_OPTIONS.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
               </SelectGroup>
             </SelectContent>
           </Select>
