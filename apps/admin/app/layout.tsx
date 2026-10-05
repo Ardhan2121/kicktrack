@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={cn("font-sans", sans.variable)}>
+    <html lang="id" className={cn("dark font-sans", sans.variable)}>
       <body className="antialiased">{children}</body>
     </html>
   );

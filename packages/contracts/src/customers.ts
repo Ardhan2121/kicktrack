@@ -1,3 +1,4 @@
+import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { z } from "zod";
 
 import { transactionBaseSchema } from "@repo/contracts/transactions";
@@ -14,9 +15,27 @@ export const bookingStatusSchema = z.enum([
   "completed",
   "no-show",
 ]);
+
+export const customerPhoneSchema = z
+  .string()
+  .trim()
+  .min(1, "Nomor telepon wajib diisi.")
+  .refine(
+    (value) => {
+      const parsed = parsePhoneNumberFromString(value.trim());
+      return (
+        parsed?.isValid() === true &&
+        parsed.country === "ID" &&
+        parsed.nationalNumber.length >= 8 &&
+        parsed.nationalNumber.length <= 13
+      );
+    },
+    { message: "Gunakan nomor telepon Indonesia yang valid." },
+  );
+
 export const customerFormSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter."),
-  phone: z.string().trim().min(9, "Nomor telepon tidak valid."),
+  phone: customerPhoneSchema,
   email: z.union([z.literal(""), z.email("Masukkan alamat email yang valid.")]),
   teamName: z.string().trim(),
   notes: z.string().trim().max(500, "Catatan maksimal 500 karakter."),
@@ -36,7 +55,7 @@ const customerBookingSchema = z.object({
 export const customerSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  phone: z.string().regex(/^\+62\d{8,13}$/),
+  phone: customerPhoneSchema,
   email: z.union([z.literal(""), z.email()]),
   teamName: z.string(),
   notes: z.string(),

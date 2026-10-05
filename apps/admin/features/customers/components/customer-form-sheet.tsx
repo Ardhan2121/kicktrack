@@ -27,7 +27,6 @@ import {
 import { Textarea } from "@repo/ui/components/textarea";
 import { Save } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
-import { isPossiblePhoneNumber } from "react-phone-number-input";
 
 interface CustomerFormSheetProps {
   customer?: Customer;
@@ -46,7 +45,6 @@ export function CustomerFormSheet({
     control,
     register,
     handleSubmit,
-    setError,
     formState: { errors },
   } = useForm<CustomerFormValues>({
     resolver: zodResolver(customerFormSchema),
@@ -60,11 +58,6 @@ export function CustomerFormSheet({
   });
 
   function submit(values: CustomerFormValues) {
-    if (!values.phone || !isPossiblePhoneNumber(values.phone)) {
-      setError("phone", { message: "Gunakan nomor Indonesia yang valid." });
-      return;
-    }
-
     onSave(values);
     onOpenChange(false);
   }
