@@ -38,8 +38,8 @@ interface FieldsPageProps {
 }
 
 export function FieldsPage({ initialFields }: FieldsPageProps) {
-  const [fieldTypes, setFieldTypes] = useState(initialFields.types);
-  const [fieldUnits, setFieldUnits] = useState(initialFields.units);
+  const [fieldTypes] = useState(initialFields.types);
+  const [fieldUnits] = useState(initialFields.units);
   const [selectedFieldType, setSelectedFieldType] = useState<FieldType>();
   const [selectedFieldUnit, setSelectedFieldUnit] = useState<FieldUnit>();
   const [initialFieldTypeId, setInitialFieldTypeId] = useState<string>();
@@ -48,65 +48,16 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
   const [unitFormOpen, setUnitFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function saveFieldType(values: CreateFieldTypeInput) {
-    if (selectedFieldType) {
-      setFieldTypes((current) =>
-        current.map((fieldType) =>
-          fieldType.id === selectedFieldType.id
-            ? { ...fieldType, ...values }
-            : fieldType,
-        ),
-      );
-      return;
-    }
-
-    const fieldType: FieldType = {
-      id: `field-type-${Date.now()}`,
-      name: values.name,
-      isActive: true,
-    };
-    setFieldTypes((current) => [...current, fieldType]);
+  function saveFieldType(_values: CreateFieldTypeInput) {
+    alert("TODO: simpan tipe lapangan ke backend");
   }
 
-  function saveFieldUnit(values: CreateFieldUnitInput) {
-    if (selectedFieldUnit) {
-      setFieldUnits((current) =>
-        current.map((fieldUnit) =>
-          fieldUnit.id === selectedFieldUnit.id
-            ? { ...fieldUnit, ...values }
-            : fieldUnit,
-        ),
-      );
-      return;
-    }
-
-    const fieldUnit: FieldUnit = {
-      id: `field-unit-${Date.now()}`,
-      name: values.name,
-      fieldTypeId: values.fieldTypeId,
-      isActive: true,
-    };
-    setFieldUnits((current) => [...current, fieldUnit]);
+  function saveFieldUnit(_values: CreateFieldUnitInput) {
+    alert("TODO: simpan unit lapangan ke backend");
   }
 
-  function confirmStatusChange(target: FieldStatusTarget) {
-    if (target.kind === "type") {
-      setFieldTypes((current) =>
-        current.map((fieldType) =>
-          fieldType.id === target.value.id
-            ? { ...fieldType, isActive: !fieldType.isActive }
-            : fieldType,
-        ),
-      );
-    } else {
-      setFieldUnits((current) =>
-        current.map((fieldUnit) =>
-          fieldUnit.id === target.value.id
-            ? { ...fieldUnit, isActive: !fieldUnit.isActive }
-            : fieldUnit,
-        ),
-      );
-    }
+  function confirmStatusChange(_target: FieldStatusTarget) {
+    alert("TODO: ubah status lapangan ke backend");
 
     setStatusOpen(false);
     setStatusTarget(undefined);
