@@ -72,17 +72,18 @@ Pengecualian ini hanya berlaku untuk implementasi internal komponen hasil regist
 
 ## 4. Penempatan Komponen
 
-| Jenis kode                                      | Lokasi                                    |
-| ----------------------------------------------- | ----------------------------------------- |
-| Primitive dan komponen reusable domain-agnostic | `packages/ui/src/components`              |
-| Hook UI reusable domain-agnostic                | `packages/ui/src/hooks`                   |
-| Utility presentasional reusable                 | `packages/ui/src/lib`                     |
-| Komponen khusus domain                          | `apps/<app>/features/<domain>/components` |
-| Hook khusus domain                              | `apps/<app>/features/<domain>/hooks`      |
-| Transformasi dan helper khusus domain           | `apps/<app>/features/<domain>/lib`        |
-| Mock data khusus domain                         | `apps/<app>/features/<domain>/data`       |
-| Route dan page orchestration                    | `apps/<app>/app`                          |
-| Schema dan tipe kontrak                         | `packages/contracts`                      |
+| Jenis kode                                            | Lokasi                                    |
+| ----------------------------------------------------- | ----------------------------------------- |
+| Primitive dan komponen reusable domain-agnostic       | `packages/ui/src/components`              |
+| Hook UI reusable domain-agnostic                      | `packages/ui/src/hooks`                   |
+| Utility presentasional reusable                       | `packages/ui/src/lib`                     |
+| Komponen khusus domain                                | `apps/<app>/features/<domain>/components` |
+| Hook khusus domain                                    | `apps/<app>/features/<domain>/hooks`      |
+| Transformasi dan helper khusus domain                 | `apps/<app>/features/<domain>/lib`        |
+| Label, options filter, dan column tabel khusus domain | `apps/<app>/features/<domain>/constants`  |
+| Mock data khusus domain                               | `apps/<app>/features/<domain>/data`       |
+| Route dan page orchestration                          | `apps/<app>/app`                          |
+| Schema dan tipe kontrak                               | `packages/contracts`                      |
 
 ### 4.1 Shared UI
 
@@ -127,6 +128,34 @@ File page bertanggung jawab atas:
 - Penyediaan boundary loading dan error jika diperlukan.
 
 Page tidak boleh menjadi tempat implementasi detail komponen domain yang besar.
+
+### 4.4 Constants feature
+
+- Setiap feature menyimpan label, options filter, dan column tabel di satu file: `apps/<app>/features/<domain>/constants/<domain>-labels.ts`.
+- Nama export memakai `UPPER_SNAKE_CASE`, misalnya `BOOKING_STATUS_LABELS`, `BOOKING_STATUS_OPTIONS`, dan `BOOKING_TABLE_COLUMN_LABELS`.
+- Options filter memakai bentuk `{ label, value }[]` dengan `as const`.
+- Label yang dipakai di dua tempat atau lebih (badge, filter, tabel) wajib diambil dari constants. Dilarang mendefinisikan ulang label yang sama secara inline di komponen.
+- Feature boleh mengimpor constants milik feature lain jika labelnya identik (contoh: schedule memakai `BOOKING_STATUS_LABELS`). Dilarang menyalin isi yang sama ke file baru.
+
+Contoh struktur:
+
+```text
+apps/admin/features/bookings/constants/booking-labels.ts
+apps/admin/features/customers/constants/customer-labels.ts
+apps/admin/features/employees/constants/employee-labels.ts
+apps/admin/features/fields/constants/field-labels.ts
+apps/admin/features/pricing/constants/pricing-labels.ts
+apps/admin/features/transactions/constants/transaction-labels.ts
+```
+
+### 4.5 Mock backend
+
+Selama backend belum tersedia, mutasi data dilarang dipalsukan:
+
+- State list dan detail bersifat read-only: `const [items] = useState(initialItems)`. Dilarang memakai `setState` untuk berpura-pura menyimpan, mengubah, atau menghapus data, termasuk membuat ID berbasis `Date.now()`.
+- Handler simpan, ubah, hapus, dan ubah status wajib memakai `alert("TODO: ... backend")`, misalnya `alert("TODO: simpan tarif ke backend")`.
+- State murni tampilan tetap diperbolehkan, misalnya buka-tutup sheet dan dialog, tabs, serta filter lokal.
+- Validasi lokal yang tidak membutuhkan server tetap berjalan, misalnya pengecekan tarif bertumpuk di pricing.
 
 ## 5. API Komponen
 
@@ -350,6 +379,8 @@ Verifikasi manual wajib mencakup perilaku utama, state loading dan empty, naviga
 - [ ] Tidak ada arbitrary utility, important modifier, atau warna hardcoded baru?
 - [ ] `className` hanya digunakan untuk kebutuhan layout yang diperlukan?
 - [ ] Komponen domain ditempatkan di feature, bukan `packages/ui`?
+- [ ] Label, options, dan column tabel diambil dari `constants` feature, bukan definisi inline ganda?
+- [ ] Tidak ada mock penyimpanan (`setState` palsu / ID `Date.now()`), handler mutasi memakai `alert("TODO ...")`?
 - [ ] Shared UI bebas dari business rule dan dependency domain?
 - [ ] Kontrak lintas boundary menggunakan Zod?
 - [ ] Tipe kontrak diturunkan melalui `z.infer`?
