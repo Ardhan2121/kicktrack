@@ -23,8 +23,7 @@ import {
   InputGroupInput,
 } from "@repo/ui/components/input-group";
 import { Switch } from "@repo/ui/components/switch";
-import { Check, Save } from "lucide-react";
-import { useState } from "react";
+import { Save } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 
 interface VenueSettingsPageProps {
@@ -32,14 +31,11 @@ interface VenueSettingsPageProps {
 }
 
 export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
-  const [saved, setSaved] = useState(false);
-
   const {
     control,
     register,
     handleSubmit,
     watch,
-    reset,
     formState: { errors, isDirty },
   } = useForm<UpdateVenueSettingsFormValues>({
     resolver: zodResolver(updateVenueSettingsSchema),
@@ -48,12 +44,9 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
 
   const operatingHours = watch("operatingHours");
 
-  function saveSettings(values: UpdateVenueSettingsFormValues) {
-    setSaved(true);
-    reset(values);
+  function saveSettings(_values: UpdateVenueSettingsFormValues) {
+    alert("TODO: simpan venue ke backend");
   }
-
-  const showSaved = saved && !isDirty;
 
   return (
     <form
@@ -75,12 +68,8 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
           </p>
         </div>
         <Button type="submit" disabled={!isDirty}>
-          {showSaved ? (
-            <Check data-icon="inline-start" />
-          ) : (
-            <Save data-icon="inline-start" />
-          )}
-          {showSaved ? "Tersimpan" : "Simpan perubahan"}
+          <Save data-icon="inline-start" />
+          Simpan perubahan
         </Button>
       </section>
 
