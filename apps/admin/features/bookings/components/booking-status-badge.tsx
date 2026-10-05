@@ -1,12 +1,7 @@
 import type { ScheduleEntryStatus } from "@repo/contracts/schedule";
 import { Badge } from "@repo/ui/components/badge";
 
-const statusLabels: Record<ScheduleEntryStatus, string> = {
-  booked: "Booked",
-  "checked-in": "Check-in",
-  completed: "Selesai",
-  "no-show": "No-show",
-};
+import { BOOKING_STATUS_LABELS } from "../constants/booking-labels";
 
 export function BookingStatusBadge({
   status,
@@ -15,7 +10,7 @@ export function BookingStatusBadge({
 }) {
   return (
     <Badge variant={status === "no-show" ? "destructive" : "secondary"}>
-      {statusLabels[status]}
+      {BOOKING_STATUS_LABELS[status]}
     </Badge>
   );
 }

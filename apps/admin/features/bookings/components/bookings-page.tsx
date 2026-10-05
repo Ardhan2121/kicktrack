@@ -26,17 +26,14 @@ import {
   getPaymentStatus,
   paymentStatusLabels,
 } from "../lib/payment-status";
+import {
+  BOOKING_STATUS_OPTIONS,
+  BOOKING_TABLE_COLUMN_LABELS,
+} from "../constants/booking-labels";
 
 interface BookingsPageProps {
   bookings: Booking[];
 }
-
-const bookingStatusOptions = [
-  { label: "Booked", value: "booked" },
-  { label: "Check-in", value: "checked-in" },
-  { label: "Selesai", value: "completed" },
-  { label: "No-show", value: "no-show" },
-] as const;
 
 const paymentStatusOptions = (
   Object.entries(paymentStatusLabels) as Array<
@@ -209,13 +206,13 @@ export function BookingsPage({ bookings }: BookingsPageProps) {
               searchColumn="search"
               searchPlaceholder="Cari ID, pelanggan, tim, atau telepon..."
               columnLabels={{
-                date: "Tanggal",
-                id: "ID booking",
-                customer: "Pelanggan",
-                field: "Lapangan",
-                totalPrice: "Total",
-                status: "Status",
-                paymentStatus: "Pembayaran",
+                date: BOOKING_TABLE_COLUMN_LABELS.date,
+                id: BOOKING_TABLE_COLUMN_LABELS.id,
+                customer: BOOKING_TABLE_COLUMN_LABELS.customer,
+                field: BOOKING_TABLE_COLUMN_LABELS.field,
+                totalPrice: BOOKING_TABLE_COLUMN_LABELS.totalPrice,
+                status: BOOKING_TABLE_COLUMN_LABELS.status,
+                paymentStatus: BOOKING_TABLE_COLUMN_LABELS.paymentStatus,
               }}
             >
               <Input
@@ -232,7 +229,7 @@ export function BookingsPage({ bookings }: BookingsPageProps) {
               <DataTableSelectFilter
                 table={table}
                 columnId="status"
-                options={bookingStatusOptions}
+                options={BOOKING_STATUS_OPTIONS}
                 allLabel="Semua status"
                 ariaLabel="Filter status booking"
               />

@@ -42,7 +42,6 @@ import {
 } from "@repo/ui/components/select";
 import { ArrowLeft, Plus, Save } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useMemo, useState, type FormEvent } from "react";
 
 import {
@@ -50,6 +49,7 @@ import {
   type BookingSlotSelection,
 } from "./booking-slot-grid";
 import { BookingSummary } from "./booking-summary";
+import { BOOKING_SOURCE_OPTIONS } from "../constants/booking-labels";
 
 interface CreateBookingPageProps {
   initialCustomers: Customer[];
@@ -58,14 +58,6 @@ interface CreateBookingPageProps {
   venue: VenueSettings;
   prefill: BookingPrefill;
 }
-
-const sourceOptions: { value: BookingSource; label: string }[] = [
-  { value: "whatsapp", label: "WhatsApp" },
-  { value: "phone", label: "Telepon" },
-  { value: "social-media", label: "Media sosial" },
-  { value: "walk-in", label: "Datang langsung" },
-  { value: "other", label: "Lainnya" },
-];
 
 const sessionOptions = Array.from({ length: 12 }, (_, index) => index + 1);
 
@@ -76,7 +68,6 @@ export function CreateBookingPage({
   venue,
   prefill,
 }: CreateBookingPageProps) {
-  const router = useRouter();
   const initialDate = prefill.date ?? todayDateString();
   const initialSelection =
     prefill.fieldTypeId && prefill.fieldUnitId && prefill.startTime
@@ -87,7 +78,7 @@ export function CreateBookingPage({
         }
       : undefined;
 
-  const [customers, setCustomers] = useState(initialCustomers);
+  const [customers] = useState(initialCustomers);
   const [customerId, setCustomerId] = useState("");
   const [source, setSource] = useState<BookingSource>("whatsapp");
   const [date, setDate] = useState(initialDate);
@@ -145,37 +136,14 @@ export function CreateBookingPage({
     setSelection(undefined);
   }
 
-  function addCustomer(values: CustomerFormValues) {
-    const customer: Customer = {
-      id: `customer-preview-${customers.length + 1}`,
-      ...values,
-      isActive: true,
-      registeredAt: new Date().toISOString(),
-      segment: "new",
-      statistics: {
-        completedBookings: 0,
-        netPayments: 0,
-        lastCompletedAt: null,
-        noShows: 0,
-      },
-      preferences: {
-        fieldType: "Belum tersedia",
-        fieldUnit: "Belum tersedia",
-        day: "Belum tersedia",
-        time: "Belum tersedia",
-      },
-      bookings: [],
-      transactions: [],
-    };
-
-    setCustomers((current) => [customer, ...current]);
-    setCustomerId(customer.id);
+  function addCustomer(_values: CustomerFormValues) {
+    alert("TODO: simpan pelanggan ke backend");
   }
 
   function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canSubmit) return;
-    router.push("/bookings/BKG-26002");
+    alert("TODO: simpan booking ke backend");
   }
 
   return (
@@ -328,7 +296,7 @@ export function CreateBookingPage({
                       </SelectTrigger>
                       <SelectContent>
                         <SelectGroup>
-                          {sourceOptions.map((option) => (
+                          {BOOKING_SOURCE_OPTIONS.map((option) => (
                             <SelectItem key={option.value} value={option.value}>
                               {option.label}
                             </SelectItem>

@@ -1,4 +1,4 @@
-import type { Booking, BookingSource } from "@repo/contracts/bookings";
+import type { Booking } from "@repo/contracts/bookings";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
@@ -23,18 +23,11 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { BookingStatusBadge } from "./booking-status-badge";
+import { BOOKING_SOURCE_LABELS } from "../constants/booking-labels";
 
 interface BookingDetailProps {
   booking: Booking;
 }
-
-const sourceLabels: Record<BookingSource, string> = {
-  whatsapp: "WhatsApp",
-  phone: "Telepon",
-  "social-media": "Media sosial",
-  "walk-in": "Datang langsung",
-  other: "Lainnya",
-};
 
 export function BookingDetail({ booking }: BookingDetailProps) {
   const verifiedPayments = booking.payments
@@ -188,7 +181,9 @@ export function BookingDetail({ booking }: BookingDetailProps) {
           <Card>
             <CardHeader>
               <CardTitle>Pelanggan</CardTitle>
-              <CardDescription>{sourceLabels[booking.source]}</CardDescription>
+              <CardDescription>
+                {BOOKING_SOURCE_LABELS[booking.source]}
+              </CardDescription>
             </CardHeader>
             <CardContent className="flex flex-col gap-1">
               <p className="font-medium">{booking.customer.name}</p>
