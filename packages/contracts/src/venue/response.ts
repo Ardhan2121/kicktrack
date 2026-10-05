@@ -1,18 +1,14 @@
 import { z } from "zod";
 
-import { weekdaySchema } from "@repo/contracts/weekdays";
-
-const venueTimeSchema = z.iso.time({
-  precision: -1,
-  message: "Format jam tidak valid, gunakan HH:MM.",
-});
+import { weekdaySchema } from "@repo/contracts/shared/weekday";
+import { timeWithMessageSchema } from "@repo/contracts/shared/time";
 
 export const venueOperatingHourSchema = z
   .object({
     day: weekdaySchema,
     isOpen: z.boolean(),
-    openTime: venueTimeSchema,
-    closeTime: venueTimeSchema,
+    openTime: timeWithMessageSchema,
+    closeTime: timeWithMessageSchema,
   })
   .refine((value) => !value.isOpen || value.closeTime > value.openTime, {
     message: "Jam tutup harus setelah jam buka.",
@@ -32,16 +28,5 @@ export const venueSettingsSchema = z.object({
     ),
 });
 
-export const updateVenueSettingsSchema = venueSettingsSchema;
-
 export type VenueOperatingHour = z.infer<typeof venueOperatingHourSchema>;
 export type VenueSettings = z.infer<typeof venueSettingsSchema>;
-export type UpdateVenueSettingsInput = z.infer<
-  typeof updateVenueSettingsSchema
->;
-
-// Form-facing values (schema input before the NaN-to-0 transform). Use this
-// as the react-hook-form generic so it matches zodResolver's expected input.
-export type UpdateVenueSettingsFormValues = z.input<
-  typeof updateVenueSettingsSchema
->;

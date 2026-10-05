@@ -1,7 +1,12 @@
 import { z } from "zod";
 
-export const transactionTypeSchema = z.enum(["payment", "refund"]);
-export const transactionStatusSchema = z.enum(["pending", "verified", "void"]);
+import { transactionStatusSchema } from "@repo/contracts/enums/transaction-status";
+import { transactionTypeSchema } from "@repo/contracts/enums/transaction-type";
+
+export { transactionStatusSchema } from "@repo/contracts/enums/transaction-status";
+export { transactionTypeSchema } from "@repo/contracts/enums/transaction-type";
+export type { TransactionStatus } from "@repo/contracts/enums/transaction-status";
+export type { TransactionType } from "@repo/contracts/enums/transaction-type";
 
 export const transactionBaseSchema = z.object({
   id: z.string().min(1),
@@ -24,6 +29,4 @@ export const transactionSchema = transactionBaseSchema.extend({
 
 export const transactionsSchema = z.array(transactionSchema);
 
-export type TransactionType = z.infer<typeof transactionTypeSchema>;
-export type TransactionStatus = z.infer<typeof transactionStatusSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;

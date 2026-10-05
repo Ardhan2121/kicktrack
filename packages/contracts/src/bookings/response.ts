@@ -2,20 +2,16 @@ import { z } from "zod";
 
 import { scheduleEntryStatusSchema } from "@repo/contracts/schedule";
 import { transactionStatusSchema } from "@repo/contracts/transactions";
+import { bookingSourceSchema } from "@repo/contracts/enums/booking-source";
+import { customerPhoneSchema } from "@repo/contracts/shared/phone";
+import { timeSchema } from "@repo/contracts/shared/time";
 
-const bookingTimeSchema = z.iso.time({ precision: -1 });
-
-export const bookingSourceSchema = z.enum([
-  "whatsapp",
-  "phone",
-  "social-media",
-  "walk-in",
-  "other",
-]);
+export { bookingSourceSchema } from "@repo/contracts/enums/booking-source";
+export type { BookingSource } from "@repo/contracts/enums/booking-source";
 
 export const bookingSessionSchema = z.object({
-  startTime: bookingTimeSchema,
-  endTime: bookingTimeSchema,
+  startTime: timeSchema,
+  endTime: timeSchema,
   pricePerSession: z.number().int().positive(),
 });
 
@@ -39,7 +35,7 @@ export const bookingSchema = z.object({
   customer: z.object({
     id: z.string().min(1),
     name: z.string().min(1),
-    phone: z.string().min(1),
+    phone: customerPhoneSchema,
     teamName: z.string(),
   }),
   source: bookingSourceSchema,
@@ -63,16 +59,6 @@ export const bookingSchema = z.object({
   createdAt: z.iso.datetime({ offset: true }),
 });
 
-export const bookingPrefillSchema = z.object({
-  fieldTypeId: z.string().optional(),
-  fieldUnitId: z.string().optional(),
-  date: z.iso.date().optional(),
-  startTime: bookingTimeSchema.optional(),
-  sessionCount: z.coerce.number().int().min(1).max(12).optional(),
-});
-
 export const bookingsSchema = z.array(bookingSchema);
 
-export type BookingSource = z.infer<typeof bookingSourceSchema>;
 export type Booking = z.infer<typeof bookingSchema>;
-export type BookingPrefill = z.infer<typeof bookingPrefillSchema>;

@@ -1,10 +1,7 @@
-import { z } from "zod";
+import type { Weekday } from "@repo/contracts/shared/weekday";
 
-export const weekdays = [1, 2, 3, 4, 5, 6, 7] as const;
-
-export const weekdaySchema = z.literal(weekdays);
-
-export type Weekday = z.infer<typeof weekdaySchema>;
+export { weekdaySchema, weekdays } from "@repo/contracts/shared/weekday";
+export type { Weekday } from "@repo/contracts/shared/weekday";
 
 export const weekdayLabels = {
   1: { long: "Senin", short: "Sen" },

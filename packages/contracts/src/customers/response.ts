@@ -1,45 +1,15 @@
-import { parsePhoneNumberFromString } from "libphonenumber-js";
 import { z } from "zod";
 
+import { bookingStatusSchema } from "@repo/contracts/enums/booking-status";
+import { customerSegmentSchema } from "@repo/contracts/enums/customer-segment";
+import { customerPhoneSchema } from "@repo/contracts/shared/phone";
+import { customerEmailSchema } from "@repo/contracts/customers/request";
 import { transactionBaseSchema } from "@repo/contracts/transactions";
 
-export const customerSegmentSchema = z.enum([
-  "new",
-  "active",
-  "loyal",
-  "passive",
-]);
-export const bookingStatusSchema = z.enum([
-  "booked",
-  "checked-in",
-  "completed",
-  "no-show",
-]);
-
-export const customerPhoneSchema = z
-  .string()
-  .trim()
-  .min(1, "Nomor telepon wajib diisi.")
-  .refine(
-    (value) => {
-      const parsed = parsePhoneNumberFromString(value.trim());
-      return (
-        parsed?.isValid() === true &&
-        parsed.country === "ID" &&
-        parsed.nationalNumber.length >= 8 &&
-        parsed.nationalNumber.length <= 13
-      );
-    },
-    { message: "Gunakan nomor telepon Indonesia yang valid." },
-  );
-
-export const customerFormSchema = z.object({
-  name: z.string().trim().min(2, "Nama minimal 2 karakter."),
-  phone: customerPhoneSchema,
-  email: z.union([z.literal(""), z.email("Masukkan alamat email yang valid.")]),
-  teamName: z.string().trim(),
-  notes: z.string().trim().max(500, "Catatan maksimal 500 karakter."),
-});
+export { bookingStatusSchema } from "@repo/contracts/enums/booking-status";
+export { customerSegmentSchema } from "@repo/contracts/enums/customer-segment";
+export { customerPhoneSchema } from "@repo/contracts/shared/phone";
+export type { CustomerSegment } from "@repo/contracts/enums/customer-segment";
 
 const customerBookingSchema = z.object({
   id: z.string().min(1),
@@ -56,7 +26,7 @@ export const customerSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
   phone: customerPhoneSchema,
-  email: z.union([z.literal(""), z.email()]),
+  email: customerEmailSchema,
   teamName: z.string(),
   notes: z.string(),
   isActive: z.boolean(),
@@ -80,8 +50,5 @@ export const customerSchema = z.object({
 
 export const customersSchema = z.array(customerSchema);
 
-export type CustomerSegment = z.infer<typeof customerSegmentSchema>;
-export type CustomerFormValues = z.infer<typeof customerFormSchema>;
 export type Customer = z.infer<typeof customerSchema>;
 export type CustomerBooking = z.infer<typeof customerBookingSchema>;
-export type CustomerTransaction = z.infer<typeof transactionBaseSchema>;
