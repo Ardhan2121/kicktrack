@@ -4,21 +4,15 @@ import type {
 } from "@repo/contracts/transactions";
 import { Badge } from "@repo/ui/components/badge";
 
-const transactionTypeLabels: Record<TransactionType, string> = {
-  payment: "Payment",
-  refund: "Refund",
-};
-
-const transactionStatusLabels: Record<TransactionStatus, string> = {
-  pending: "Pending",
-  verified: "Verified",
-  void: "Void",
-};
+import {
+  TRANSACTION_STATUS_LABELS,
+  TRANSACTION_TYPE_LABELS,
+} from "../constants/transaction-labels";
 
 export function TransactionTypeBadge({ type }: { type: TransactionType }) {
   return (
     <Badge variant={type === "payment" ? "outline" : "secondary"}>
-      {transactionTypeLabels[type]}
+      {TRANSACTION_TYPE_LABELS[type]}
     </Badge>
   );
 }
@@ -35,5 +29,5 @@ export function TransactionStatusBadge({
         ? "outline"
         : "secondary";
 
-  return <Badge variant={variant}>{transactionStatusLabels[status]}</Badge>;
+  return <Badge variant={variant}>{TRANSACTION_STATUS_LABELS[status]}</Badge>;
 }

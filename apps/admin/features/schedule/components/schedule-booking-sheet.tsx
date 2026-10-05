@@ -12,19 +12,14 @@ import {
   SheetTitle,
 } from "@repo/ui/components/sheet";
 
+import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
+
 interface ScheduleBookingSheetProps {
   entry?: ScheduleEntry;
   unitName?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-const statusLabels = {
-  booked: "Booked",
-  "checked-in": "Check-in",
-  completed: "Selesai",
-  "no-show": "No-show",
-} as const;
 
 export function ScheduleBookingSheet({
   entry,
@@ -45,7 +40,7 @@ export function ScheduleBookingSheet({
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6">
             <div className="flex items-center justify-between gap-2">
               <p className="text-lg font-semibold">{entry.customerName}</p>
-              <Badge>{statusLabels[entry.status]}</Badge>
+              <Badge>{BOOKING_STATUS_LABELS[entry.status]}</Badge>
             </div>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>

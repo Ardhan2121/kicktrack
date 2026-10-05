@@ -21,21 +21,15 @@ import {
   TransactionStatusBadge,
   TransactionTypeBadge,
 } from "./transaction-badges";
+import {
+  TRANSACTION_STATUS_OPTIONS,
+  TRANSACTION_TABLE_COLUMN_LABELS,
+  TRANSACTION_TYPE_OPTIONS,
+} from "../constants/transaction-labels";
 
 interface TransactionsPageProps {
   transactions: Transaction[];
 }
-
-const transactionTypeOptions = [
-  { label: "Payment", value: "payment" },
-  { label: "Refund", value: "refund" },
-] as const;
-
-const transactionStatusOptions = [
-  { label: "Pending", value: "pending" },
-  { label: "Verified", value: "verified" },
-  { label: "Void", value: "void" },
-] as const;
 
 const columns: DataTableProps<Transaction>["columns"] = [
   {
@@ -139,26 +133,26 @@ export function TransactionsPage({ transactions }: TransactionsPageProps) {
             searchColumn="search"
             searchPlaceholder="Cari transaksi, booking, pelanggan, atau tim..."
             columnLabels={{
-              createdAt: "Waktu",
-              id: "ID transaksi",
-              bookingId: "Booking",
-              customer: "Pelanggan",
-              type: "Jenis",
-              status: "Status",
-              amount: "Nominal",
+              createdAt: TRANSACTION_TABLE_COLUMN_LABELS.createdAt,
+              id: TRANSACTION_TABLE_COLUMN_LABELS.id,
+              bookingId: TRANSACTION_TABLE_COLUMN_LABELS.bookingId,
+              customer: TRANSACTION_TABLE_COLUMN_LABELS.customer,
+              type: TRANSACTION_TABLE_COLUMN_LABELS.type,
+              status: TRANSACTION_TABLE_COLUMN_LABELS.status,
+              amount: TRANSACTION_TABLE_COLUMN_LABELS.amount,
             }}
           >
             <DataTableSelectFilter
               table={table}
               columnId="type"
-              options={transactionTypeOptions}
+              options={TRANSACTION_TYPE_OPTIONS}
               allLabel="Semua jenis"
               ariaLabel="Filter jenis transaksi"
             />
             <DataTableSelectFilter
               table={table}
               columnId="status"
-              options={transactionStatusOptions}
+              options={TRANSACTION_STATUS_OPTIONS}
               allLabel="Semua status"
               ariaLabel="Filter status transaksi"
             />
