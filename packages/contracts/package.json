@@ -4,47 +4,165 @@
   "type": "module",
   "private": true,
   "exports": {
-    "./auth": "./src/auth/index.ts",
-    "./auth/request": "./src/auth/request.ts",
-    "./auth/response": "./src/auth/response.ts",
-    "./base/error": "./src/base/error.ts",
-    "./enums/user-role": "./src/enums/user-role.ts",
-    "./enums/transaction-status": "./src/enums/transaction-status.ts",
-    "./enums/transaction-type": "./src/enums/transaction-type.ts",
-    "./enums/customer-segment": "./src/enums/customer-segment.ts",
-    "./enums/booking-status": "./src/enums/booking-status.ts",
-    "./enums/booking-source": "./src/enums/booking-source.ts",
-    "./shared/phone": "./src/shared/phone.ts",
-    "./shared/weekday": "./src/shared/weekday.ts",
-    "./shared/time": "./src/shared/time.ts",
-    "./shared/status": "./src/shared/status.ts",
-    "./bookings": "./src/bookings/index.ts",
-    "./bookings/request": "./src/bookings/request.ts",
-    "./bookings/response": "./src/bookings/response.ts",
-    "./customers": "./src/customers/index.ts",
-    "./customers/request": "./src/customers/request.ts",
-    "./customers/response": "./src/customers/response.ts",
-    "./employees": "./src/employees/index.ts",
-    "./employees/request": "./src/employees/request.ts",
-    "./employees/response": "./src/employees/response.ts",
-    "./fields": "./src/fields/index.ts",
-    "./fields/request": "./src/fields/request.ts",
-    "./fields/response": "./src/fields/response.ts",
-    "./pricing": "./src/pricing/index.ts",
-    "./pricing/request": "./src/pricing/request.ts",
-    "./pricing/response": "./src/pricing/response.ts",
-    "./transactions": "./src/transactions/index.ts",
-    "./transactions/request": "./src/transactions/request.ts",
-    "./transactions/response": "./src/transactions/response.ts",
-    "./schedule": "./src/schedule/index.ts",
-    "./schedule/request": "./src/schedule/request.ts",
-    "./schedule/response": "./src/schedule/response.ts",
-    "./venue": "./src/venue/index.ts",
-    "./venue/request": "./src/venue/request.ts",
-    "./venue/response": "./src/venue/response.ts",
-    "./weekdays": "./src/weekdays.ts"
+    "./auth": {
+      "types": "./dist/auth/index.d.ts",
+      "default": "./dist/auth/index.js"
+    },
+    "./auth/request": {
+      "types": "./dist/auth/request.d.ts",
+      "default": "./dist/auth/request.js"
+    },
+    "./auth/response": {
+      "types": "./dist/auth/response.d.ts",
+      "default": "./dist/auth/response.js"
+    },
+    "./base/error": {
+      "types": "./dist/base/error.d.ts",
+      "default": "./dist/base/error.js"
+    },
+    "./enums/user-role": {
+      "types": "./dist/enums/user-role.d.ts",
+      "default": "./dist/enums/user-role.js"
+    },
+    "./enums/transaction-status": {
+      "types": "./dist/enums/transaction-status.d.ts",
+      "default": "./dist/enums/transaction-status.js"
+    },
+    "./enums/transaction-type": {
+      "types": "./dist/enums/transaction-type.d.ts",
+      "default": "./dist/enums/transaction-type.js"
+    },
+    "./enums/customer-segment": {
+      "types": "./dist/enums/customer-segment.d.ts",
+      "default": "./dist/enums/customer-segment.js"
+    },
+    "./enums/booking-status": {
+      "types": "./dist/enums/booking-status.d.ts",
+      "default": "./dist/enums/booking-status.js"
+    },
+    "./enums/booking-source": {
+      "types": "./dist/enums/booking-source.d.ts",
+      "default": "./dist/enums/booking-source.js"
+    },
+    "./shared/phone": {
+      "types": "./dist/shared/phone.d.ts",
+      "default": "./dist/shared/phone.js"
+    },
+    "./shared/weekday": {
+      "types": "./dist/shared/weekday.d.ts",
+      "default": "./dist/shared/weekday.js"
+    },
+    "./shared/time": {
+      "types": "./dist/shared/time.d.ts",
+      "default": "./dist/shared/time.js"
+    },
+    "./shared/status": {
+      "types": "./dist/shared/status.d.ts",
+      "default": "./dist/shared/status.js"
+    },
+    "./bookings": {
+      "types": "./dist/bookings/index.d.ts",
+      "default": "./dist/bookings/index.js"
+    },
+    "./bookings/request": {
+      "types": "./dist/bookings/request.d.ts",
+      "default": "./dist/bookings/request.js"
+    },
+    "./bookings/response": {
+      "types": "./dist/bookings/response.d.ts",
+      "default": "./dist/bookings/response.js"
+    },
+    "./customers": {
+      "types": "./dist/customers/index.d.ts",
+      "default": "./dist/customers/index.js"
+    },
+    "./customers/request": {
+      "types": "./dist/customers/request.d.ts",
+      "default": "./dist/customers/request.js"
+    },
+    "./customers/response": {
+      "types": "./dist/customers/response.d.ts",
+      "default": "./dist/customers/response.js"
+    },
+    "./employees": {
+      "types": "./dist/employees/index.d.ts",
+      "default": "./dist/employees/index.js"
+    },
+    "./employees/request": {
+      "types": "./dist/employees/request.d.ts",
+      "default": "./dist/employees/request.js"
+    },
+    "./employees/response": {
+      "types": "./dist/employees/response.d.ts",
+      "default": "./dist/employees/response.js"
+    },
+    "./fields": {
+      "types": "./dist/fields/index.d.ts",
+      "default": "./dist/fields/index.js"
+    },
+    "./fields/request": {
+      "types": "./dist/fields/request.d.ts",
+      "default": "./dist/fields/request.js"
+    },
+    "./fields/response": {
+      "types": "./dist/fields/response.d.ts",
+      "default": "./dist/fields/response.js"
+    },
+    "./pricing": {
+      "types": "./dist/pricing/index.d.ts",
+      "default": "./dist/pricing/index.js"
+    },
+    "./pricing/request": {
+      "types": "./dist/pricing/request.d.ts",
+      "default": "./dist/pricing/request.js"
+    },
+    "./pricing/response": {
+      "types": "./dist/pricing/response.d.ts",
+      "default": "./dist/pricing/response.js"
+    },
+    "./transactions": {
+      "types": "./dist/transactions/index.d.ts",
+      "default": "./dist/transactions/index.js"
+    },
+    "./transactions/request": {
+      "types": "./dist/transactions/request.d.ts",
+      "default": "./dist/transactions/request.js"
+    },
+    "./transactions/response": {
+      "types": "./dist/transactions/response.d.ts",
+      "default": "./dist/transactions/response.js"
+    },
+    "./schedule": {
+      "types": "./dist/schedule/index.d.ts",
+      "default": "./dist/schedule/index.js"
+    },
+    "./schedule/request": {
+      "types": "./dist/schedule/request.d.ts",
+      "default": "./dist/schedule/request.js"
+    },
+    "./schedule/response": {
+      "types": "./dist/schedule/response.d.ts",
+      "default": "./dist/schedule/response.js"
+    },
+    "./venue": {
+      "types": "./dist/venue/index.d.ts",
+      "default": "./dist/venue/index.js"
+    },
+    "./venue/request": {
+      "types": "./dist/venue/request.d.ts",
+      "default": "./dist/venue/request.js"
+    },
+    "./venue/response": {
+      "types": "./dist/venue/response.d.ts",
+      "default": "./dist/venue/response.js"
+    },
+    "./weekdays": {
+      "types": "./dist/weekdays.d.ts",
+      "default": "./dist/weekdays.js"
+    }
   },
   "scripts": {
+    "build": "tsc -p tsconfig.build.json",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
