@@ -12,15 +12,15 @@ import {
 import { Input } from "@repo/ui/components/input";
 import { LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { ApiError, login } from "@/lib/api";
+import { ApiError } from "@/lib/api";
+import { useLogin } from "@/features/auth/hooks/use-login";
 
 export function LoginForm() {
   const router = useRouter();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { login, isMutating: isSubmitting } = useLogin();
   const {
     register,
     handleSubmit,
@@ -34,7 +34,6 @@ export function LoginForm() {
   });
 
   const onSubmit = handleSubmit(async (values) => {
-    setIsSubmitting(true);
     try {
       const { user } = await login(values.email, values.password);
       router.push(user.role === "owner" ? "/dashboard" : "/schedule");
@@ -51,7 +50,6 @@ export function LoginForm() {
       } else {
         toast.error("Login gagal. Silakan coba lagi.");
       }
-      setIsSubmitting(false);
     }
   });
 

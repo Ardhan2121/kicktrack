@@ -18,6 +18,14 @@ import {
 import { Field, FieldError, FieldLabel } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
 import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@repo/ui/components/select";
+import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -25,12 +33,20 @@ import {
 import { Switch } from "@repo/ui/components/switch";
 import { Save } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { ApiError } from "@/lib/api";
+import { indonesiaTimezoneOptions } from "@/features/venue/data/timezones";
+import { useVenueSettings } from "@/features/venue/hooks/use-venue-settings";
+import { useUpdateVenueSettings } from "@/features/venue/hooks/use-update-venue-settings";
 
 interface VenueSettingsPageProps {
   initialSettings: VenueSettings;
 }
 
 export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
+  const { settings, mutate } = useVenueSettings(initialSettings);
+  const { update, isMutating: isSubmitting } = useUpdateVenueSettings();
   const {
     control,
     register,
@@ -39,13 +55,25 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
     formState: { errors, isDirty },
   } = useForm<UpdateVenueSettingsFormValues>({
     resolver: zodResolver(updateVenueSettingsSchema),
-    defaultValues: initialSettings,
+    defaultValues: settings ?? initialSettings,
   });
 
   const operatingHours = watch("operatingHours");
 
-  function saveSettings(_values: UpdateVenueSettingsFormValues) {
-    alert("TODO: simpan venue ke backend");
+  async function saveSettings(values: UpdateVenueSettingsFormValues) {
+    try {
+      await update(updateVenueSettingsSchema.parse(values));
+      await mutate();
+      toast.success("Pengaturan venue disimpan.");
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "FORBIDDEN") {
+        toast.error("Hanya owner yang dapat mengubah pengaturan.");
+      } else if (error instanceof ApiError) {
+        toast.error(error.message);
+      } else {
+        toast.error("Gagal menyimpan. Silakan coba lagi.");
+      }
+    }
   }
 
   return (
@@ -67,7 +95,7 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
             Atur jam operasional dan minimal DP untuk booking baru.
           </p>
         </div>
-        <Button type="submit" disabled={!isDirty}>
+        <Button type="submit" disabled={!isDirty || isSubmitting}>
           <Save data-icon="inline-start" />
           Simpan perubahan
         </Button>
@@ -156,55 +184,96 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Minimal DP</CardTitle>
-            <CardDescription>
-              Persentase dari harga final booking.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Field data-invalid={Boolean(errors.minDownPaymentPercent)}>
-              <FieldLabel htmlFor="venue-min-dp">
-                Persentase minimal DP
-              </FieldLabel>
-              <InputGroup>
+        <div className="flex flex-col gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Minimal DP</CardTitle>
+              <CardDescription>
+                Persentase dari harga final booking.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Field data-invalid={Boolean(errors.minDownPaymentPercent)}>
+                <FieldLabel htmlFor="venue-min-dp">
+                  Persentase minimal DP
+                </FieldLabel>
+                <InputGroup>
+                  <Controller
+                    control={control}
+                    name="minDownPaymentPercent"
+                    render={({ field }) => (
+                      <InputGroupInput
+                        id="venue-min-dp"
+                        type="number"
+                        min={0}
+                        max={100}
+                        inputMode="decimal"
+                        aria-invalid={Boolean(errors.minDownPaymentPercent)}
+                        value={
+                          typeof field.value === "number" &&
+                          !Number.isNaN(field.value)
+                            ? field.value
+                            : ""
+                        }
+                        onChange={(event) =>
+                          field.onChange(event.target.valueAsNumber)
+                        }
+                        onBlur={() => {
+                          if (Number.isNaN(field.value)) field.onChange(0);
+                          field.onBlur();
+                        }}
+                      />
+                    )}
+                  />
+                  <InputGroupAddon align="inline-end">%</InputGroupAddon>
+                </InputGroup>
+                <p className="text-muted-foreground text-sm">
+                  Berlaku untuk booking baru. Booking lama tidak berubah.
+                </p>
+                <FieldError errors={[errors.minDownPaymentPercent]} />
+              </Field>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Zona waktu</CardTitle>
+              <CardDescription>
+                Acuan jam operasional dan laporan.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Field data-invalid={Boolean(errors.timezone)}>
+                <FieldLabel htmlFor="venue-timezone">Zona waktu</FieldLabel>
                 <Controller
                   control={control}
-                  name="minDownPaymentPercent"
+                  name="timezone"
                   render={({ field }) => (
-                    <InputGroupInput
-                      id="venue-min-dp"
-                      type="number"
-                      min={0}
-                      max={100}
-                      inputMode="decimal"
-                      aria-invalid={Boolean(errors.minDownPaymentPercent)}
-                      value={
-                        typeof field.value === "number" &&
-                        !Number.isNaN(field.value)
-                          ? field.value
-                          : ""
-                      }
-                      onChange={(event) =>
-                        field.onChange(event.target.valueAsNumber)
-                      }
-                      onBlur={() => {
-                        if (Number.isNaN(field.value)) field.onChange(0);
-                        field.onBlur();
-                      }}
-                    />
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger
+                        id="venue-timezone"
+                        className="w-full"
+                        aria-invalid={Boolean(errors.timezone)}
+                      >
+                        <SelectValue placeholder="Pilih zona waktu" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectGroup>
+                          {indonesiaTimezoneOptions.map((option) => (
+                            <SelectItem key={option.value} value={option.value}>
+                              {option.label}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      </SelectContent>
+                    </Select>
                   )}
                 />
-                <InputGroupAddon align="inline-end">%</InputGroupAddon>
-              </InputGroup>
-              <p className="text-muted-foreground text-sm">
-                Berlaku untuk booking baru. Booking lama tidak berubah.
-              </p>
-              <FieldError errors={[errors.minDownPaymentPercent]} />
-            </Field>
-          </CardContent>
-        </Card>
+                <FieldError errors={[errors.timezone]} />
+              </Field>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </form>
   );

@@ -11,6 +11,7 @@ const venueSettings = venueSettingsSchema.parse({
     { day: 7, isOpen: false, openTime: "08:00", closeTime: "23:00" },
   ],
   minDownPaymentPercent: 50,
+  timezone: "Asia/Jakarta",
 });
 
 export function getVenueSettings(): VenueSettings {
