@@ -1,0 +1,92 @@
+import { Body, Controller, Get, Post, Req, Res } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import {
+  loginRequestSchema,
+  type LoginRequest,
+} from "@repo/contracts/auth";
+import type { Request, Response } from "express";
+
+import { ActiveUser } from "../common/decorators/active-user/active-user.decorator.js";
+import { Public } from "../common/decorators/public/public.decorator.js";
+import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
+import type { JwtPayload } from "./auth-jwt.strategy.js";
+import { parseTtlToMs } from "./auth.utils.js";
+import { AuthService } from "./auth.service.js";
+
+@Controller("auth")
+export class AuthController {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly config: ConfigService,
+  ) {}
+
+  @Public()
+  @Post("login")
+  async login(
+    @Body(new ZodValidationPipe(loginRequestSchema)) body: LoginRequest,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.auth.login(body.email, body.password);
+    this.setSessionCookies(res, session.accessToken, session.refreshToken);
+    return { user: session.user };
+  }
+
+  @Public()
+  @Post("refresh")
+  async refresh(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const session = await this.auth.refresh(req.cookies?.refresh);
+    this.setSessionCookies(res, session.accessToken, session.refreshToken);
+    return { user: session.user };
+  }
+
+  @Public()
+  @Post("logout")
+  async logout(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    await this.auth.logout(req.cookies?.refresh);
+    res.clearCookie("access");
+    res.clearCookie("refresh", { path: "/auth" });
+    return { ok: true };
+  }
+
+  @Get("me")
+  me(@ActiveUser() user: JwtPayload) {
+    return {
+      user: {
+        id: user.sub,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      },
+    };
+  }
+
+  private setSessionCookies(
+    res: Response,
+    accessToken: string,
+    refreshToken: string,
+  ) {
+    const secure = this.config.get<string>("NODE_ENV") === "production";
+    const base = { httpOnly: true, sameSite: "lax" as const, secure };
+    res.cookie("access", accessToken, {
+      ...base,
+      maxAge: parseTtlToMs(
+        this.config.get<string>("JWT_ACCESS_TTL") ?? "15m",
+        15 * 60_000,
+      ),
+    });
+    res.cookie("refresh", refreshToken, {
+      ...base,
+      path: "/auth",
+      maxAge: parseTtlToMs(
+        this.config.get<string>("JWT_REFRESH_TTL") ?? "7d",
+        7 * 86_400_000,
+      ),
+    });
+  }
+}

@@ -11,9 +11,16 @@ import {
 } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
 import { LogIn } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import { ApiError, login } from "@/lib/api";
 
 export function LoginForm() {
+  const router = useRouter();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const {
     register,
     handleSubmit,
@@ -26,12 +33,30 @@ export function LoginForm() {
     },
   });
 
+  const onSubmit = handleSubmit(async (values) => {
+    setIsSubmitting(true);
+    try {
+      const { user } = await login(values.email, values.password);
+      router.push(user.role === "owner" ? "/dashboard" : "/schedule");
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "INVALID_CREDENTIALS") {
+        toast.error("Email atau kata sandi salah.");
+      } else if (
+        error instanceof ApiError &&
+        error.code === "ACCOUNT_INACTIVE"
+      ) {
+        toast.error("Akun sudah nonaktif. Hubungi owner.");
+      } else if (error instanceof ApiError) {
+        toast.error(error.message);
+      } else {
+        toast.error("Login gagal. Silakan coba lagi.");
+      }
+      setIsSubmitting(false);
+    }
+  });
+
   return (
-    <form
-      className="flex flex-col gap-6"
-      noValidate
-      onSubmit={handleSubmit(() => undefined)}
-    >
+    <form className="flex flex-col gap-6" noValidate onSubmit={onSubmit}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-semibold">Masuk ke akun Anda</h1>
@@ -70,7 +95,7 @@ export function LoginForm() {
         </Field>
 
         <Field>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
             <LogIn />
             Masuk
           </Button>
