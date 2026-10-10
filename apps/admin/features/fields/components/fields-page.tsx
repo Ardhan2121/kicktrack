@@ -24,6 +24,11 @@ import {
 } from "@repo/ui/components/empty";
 import { Map, Plus } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+
+import { ApiError } from "@/lib/api/shared";
+import { useFields } from "@/features/fields/hooks/use-fields";
+import { useFieldMutations } from "@/features/fields/hooks/use-field-mutations";
 
 import {
   FieldStatusDialog,
@@ -38,8 +43,11 @@ interface FieldsPageProps {
 }
 
 export function FieldsPage({ initialFields }: FieldsPageProps) {
-  const [fieldTypes] = useState(initialFields.types);
-  const [fieldUnits] = useState(initialFields.units);
+  const { fields, mutate } = useFields(initialFields);
+  const { saveType, saveUnit, changeStatus: updateStatus } =
+    useFieldMutations();
+  const fieldTypes = fields?.types ?? initialFields.types;
+  const fieldUnits = fields?.units ?? initialFields.units;
   const [selectedFieldType, setSelectedFieldType] = useState<FieldType>();
   const [selectedFieldUnit, setSelectedFieldUnit] = useState<FieldUnit>();
   const [initialFieldTypeId, setInitialFieldTypeId] = useState<string>();
@@ -48,19 +56,66 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
   const [unitFormOpen, setUnitFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function saveFieldType(_values: CreateFieldTypeInput) {
-    alert("TODO: simpan tipe lapangan ke backend");
+  function toastFieldError(error: unknown) {
+    if (
+      error instanceof ApiError &&
+      error.code === "FIELD_TYPE_HAS_ACTIVE_UNITS"
+    ) {
+      toast.error("Nonaktifkan dulu semua unit aktif tipe ini.");
+    } else if (
+      error instanceof ApiError &&
+      (error.code === "FIELD_TYPE_NOT_FOUND" ||
+        error.code === "FIELD_UNIT_NOT_FOUND")
+    ) {
+      toast.error("Data sudah berubah, memuat ulang daftar.");
+      void mutate();
+    } else if (error instanceof ApiError) {
+      toast.error(error.message);
+    } else {
+      toast.error("Gagal menyimpan. Silakan coba lagi.");
+    }
   }
 
-  function saveFieldUnit(_values: CreateFieldUnitInput) {
-    alert("TODO: simpan unit lapangan ke backend");
+  async function saveFieldType(values: CreateFieldTypeInput) {
+    const isEditing = selectedFieldType !== undefined;
+    try {
+      await saveType(selectedFieldType?.id, values);
+      toast.success(
+        isEditing ? "Tipe lapangan diperbarui." : "Tipe lapangan ditambahkan.",
+      );
+    } catch (error) {
+      toastFieldError(error);
+      throw error;
+    }
   }
 
-  function confirmStatusChange(_target: FieldStatusTarget) {
-    alert("TODO: ubah status lapangan ke backend");
+  async function saveFieldUnit(values: CreateFieldUnitInput) {
+    const isEditing = selectedFieldUnit !== undefined;
+    try {
+      await saveUnit(selectedFieldUnit?.id, values);
+      toast.success(
+        isEditing ? "Unit lapangan diperbarui." : "Unit lapangan ditambahkan.",
+      );
+    } catch (error) {
+      toastFieldError(error);
+      throw error;
+    }
+  }
 
-    setStatusOpen(false);
-    setStatusTarget(undefined);
+  async function confirmStatusChange(target: FieldStatusTarget) {
+    const entityLabel = target.kind === "type" ? "Tipe" : "Unit";
+    try {
+      await updateStatus(target.kind, target.value.id, !target.value.isActive);
+      setStatusOpen(false);
+      setStatusTarget(undefined);
+      toast.success(
+        target.value.isActive
+          ? `${entityLabel} dinonaktifkan.`
+          : `${entityLabel} diaktifkan.`,
+      );
+    } catch (error) {
+      toastFieldError(error);
+    }
   }
 
   function addFieldType() {

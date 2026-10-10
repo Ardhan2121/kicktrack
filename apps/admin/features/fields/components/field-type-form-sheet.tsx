@@ -29,7 +29,7 @@ interface FieldTypeFormSheetProps {
   fieldType?: FieldType;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (values: CreateFieldTypeInput) => void;
+  onSave: (values: CreateFieldTypeInput) => Promise<void>;
 }
 
 export function FieldTypeFormSheet({
@@ -63,8 +63,8 @@ export function FieldTypeFormSheet({
         <form
           className="flex min-h-0 flex-1 flex-col"
           noValidate
-          onSubmit={handleSubmit((values) => {
-            onSave(values);
+          onSubmit={handleSubmit(async (values) => {
+            await onSave(values);
             onOpenChange(false);
           })}
         >

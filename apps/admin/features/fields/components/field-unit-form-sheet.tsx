@@ -40,7 +40,7 @@ interface FieldUnitFormSheetProps {
   initialFieldTypeId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (values: CreateFieldUnitInput) => void;
+  onSave: (values: CreateFieldUnitInput) => Promise<void>;
 }
 
 export function FieldUnitFormSheet({
@@ -80,8 +80,8 @@ export function FieldUnitFormSheet({
         <form
           className="flex min-h-0 flex-1 flex-col"
           noValidate
-          onSubmit={handleSubmit((values) => {
-            onSave(values);
+          onSubmit={handleSubmit(async (values) => {
+            await onSave(values);
             onOpenChange(false);
           })}
         >
