@@ -1,18 +1,13 @@
-import { cookies } from "next/headers";
+import type { VenueSettings } from "@repo/contracts/venue";
 
+import { requestServer } from "@/lib/api/server";
 import { VenueSettingsPage } from "@/features/venue/components/venue-settings-page";
 import { getVenueSettings } from "@/features/venue/data/venue";
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
 
 export default async function VenueRoute() {
   let initialSettings = getVenueSettings();
   try {
-    const res = await fetch(`${API_URL}/venue-settings`, {
-      headers: { cookie: (await cookies()).toString() },
-      cache: "no-store",
-    });
-    if (res.ok) initialSettings = await res.json();
+    initialSettings = await requestServer<VenueSettings>("/venue-settings");
   } catch {
     // Fallback mock saat API mati; dibersihkan di Fase 6.
   }

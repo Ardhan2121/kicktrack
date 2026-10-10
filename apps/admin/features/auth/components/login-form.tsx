@@ -15,7 +15,7 @@ import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api";
+import { ApiError } from "@/lib/api/shared";
 import { useLogin } from "@/features/auth/hooks/use-login";
 
 export function LoginForm() {

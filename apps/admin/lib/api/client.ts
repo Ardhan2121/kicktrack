@@ -1,16 +1,8 @@
 import type { AuthUser } from "@repo/contracts/auth";
 
+import { ApiError } from "./shared";
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
-
-export class ApiError extends Error {
-  readonly code: string;
-
-  constructor(code: string, message: string) {
-    super(message);
-    this.name = "ApiError";
-    this.code = code;
-  }
-}
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res: Response;
@@ -20,7 +12,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        ...(init?.headers ?? {}),
+        ...init?.headers,
       },
     });
   } catch {

@@ -7,7 +7,7 @@ import type {
   VenueSettings,
 } from "@repo/contracts/venue";
 
-import { request } from "@/lib/api";
+import { request } from "@/lib/api/client";
 
 export function useUpdateVenueSettings() {
   const [isMutating, setIsMutating] = useState(false);

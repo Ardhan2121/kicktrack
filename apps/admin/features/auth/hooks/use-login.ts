@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { LoginResponse } from "@repo/contracts/auth";
 
-import { request } from "@/lib/api";
+import { request } from "@/lib/api/client";
 
 export function useLogin() {
   const [isMutating, setIsMutating] = useState(false);
