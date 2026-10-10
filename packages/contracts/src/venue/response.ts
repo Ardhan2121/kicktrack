@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { weekdaySchema } from "@repo/contracts/shared/weekday";
 import { timeWithMessageSchema } from "@repo/contracts/shared/time";
+import { timezoneSchema } from "@repo/contracts/shared/timezone";
 
 export const venueOperatingHourSchema = z
   .object({
@@ -17,6 +18,7 @@ export const venueOperatingHourSchema = z
 
 export const venueSettingsSchema = z.object({
   operatingHours: z.array(venueOperatingHourSchema).length(7),
+  timezone: timezoneSchema,
   minDownPaymentPercent: z
     .union([z.nan(), z.coerce.number()])
     .transform((value) => (Number.isNaN(value) ? 0 : value))

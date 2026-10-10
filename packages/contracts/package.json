@@ -56,6 +56,10 @@
       "types": "./dist/shared/time.d.ts",
       "default": "./dist/shared/time.js"
     },
+    "./shared/timezone": {
+      "types": "./dist/shared/timezone.d.ts",
+      "default": "./dist/shared/timezone.js"
+    },
     "./shared/status": {
       "types": "./dist/shared/status.d.ts",
       "default": "./dist/shared/status.js"

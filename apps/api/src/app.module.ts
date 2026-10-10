@@ -7,9 +7,10 @@ import { AuthModule } from "./auth/auth.module.js";
 import { JwtAuthGuard } from "./common/guards/jwt-auth/jwt-auth.guard.js";
 import { RolesGuard } from "./common/guards/roles/roles.guard.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
+import { VenueSettingsModule } from './venue-settings/venue-settings.module.js';
 
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), PrismaModule, AuthModule, VenueSettingsModule],
   controllers: [AppController],
   providers: [
     AppService,
