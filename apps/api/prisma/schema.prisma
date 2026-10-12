@@ -110,6 +110,7 @@ model PricingRule {
 
 model Booking {
   id                        String          @id @default(cuid())
+  code                      String          @unique
   customer                  Customer        @relation(fields: [customerId], references: [id])
   customerId                String
   source                    String
@@ -156,6 +157,7 @@ model BookingSession {
 
 model Transaction {
   id           String     @id @default(cuid())
+  receiptNumber String    @unique
   booking      Booking    @relation(fields: [bookingId], references: [id], onDelete: Cascade)
   bookingId    String
   type         String

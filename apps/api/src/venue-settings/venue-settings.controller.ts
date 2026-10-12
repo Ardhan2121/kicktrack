@@ -9,7 +9,7 @@ import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation
 import { VenueSettingsService } from "./venue-settings.service.js";
 
 @Controller("venue-settings")
-@Roles("owner")
+@Roles("owner", "employee")
 export class VenueSettingsController {
   constructor(private readonly settings: VenueSettingsService) {}
 
@@ -19,6 +19,7 @@ export class VenueSettingsController {
   }
 
   @Patch()
+  @Roles("owner")
   update(
     @Body(new ZodValidationPipe(updateVenueSettingsSchema))
     body: UpdateVenueSettingsInput,

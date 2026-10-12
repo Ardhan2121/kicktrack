@@ -28,6 +28,7 @@ interface SessionRow {
 
 interface TransactionRow {
   id: string;
+  receiptNumber: string;
   bookingId: string;
   createdAt: Date;
   type: string;
@@ -239,6 +240,7 @@ export class CustomersService {
   private toTransaction(transaction: TransactionRow): TransactionBase {
     return {
       id: transaction.id,
+      receiptNumber: transaction.receiptNumber,
       bookingId: transaction.bookingId,
       createdAt: transaction.createdAt.toISOString(),
       type: transaction.type as TransactionBase["type"],

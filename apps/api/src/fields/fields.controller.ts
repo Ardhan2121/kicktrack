@@ -5,7 +5,7 @@ import { FieldTypesService } from "./field-types.service.js";
 import { FieldUnitsService } from "./field-units.service.js";
 
 @Controller("fields")
-@Roles("owner")
+@Roles("owner", "employee")
 export class FieldsController {
   constructor(
     private readonly types: FieldTypesService,
