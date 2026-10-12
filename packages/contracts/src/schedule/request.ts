@@ -22,3 +22,10 @@ export const createScheduleEntryRequestSchema = z
 export type CreateScheduleEntryRequest = z.infer<
   typeof createScheduleEntryRequestSchema
 >;
+
+export const scheduleQuerySchema = z.object({
+  date: z.iso.date(),
+  fieldTypeId: z.string().min(1).optional(),
+});
+
+export type ScheduleQuery = z.infer<typeof scheduleQuerySchema>;

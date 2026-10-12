@@ -33,6 +33,7 @@ export const bookingHistorySchema = z.object({
 
 export const bookingSchema = z.object({
   id: z.string().min(1),
+  code: z.string().min(1),
   customer: z.object({
     id: z.string().min(1),
     name: z.string().min(1),
@@ -85,11 +86,13 @@ export type AvailabilityResponse = z.infer<typeof availabilityResponseSchema>;
 
 export const bookingErrorCodeSchema = z.enum([
   "BOOKING_NOT_FOUND",
+  "FIELD_TYPE_NOT_FOUND",
   "SLOT_UNAVAILABLE",
   "TARIFF_NOT_FOUND",
   "INSUFFICIENT_DOWN_PAYMENT",
   "INVALID_STATUS_TRANSITION",
   "RESCHEDULE_LIMIT_REACHED",
+  "CUSTOMER_NOT_FOUND",
   "CUSTOMER_INACTIVE",
 ]);
 
