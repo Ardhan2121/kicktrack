@@ -17,7 +17,19 @@ export const venueOperatingHourSchema = z
   });
 
 export const venueSettingsSchema = z.object({
-  operatingHours: z.array(venueOperatingHourSchema).length(7),
+  operatingHours: z
+    .array(venueOperatingHourSchema)
+    .length(7)
+    .refine(
+      (value) => {
+        const days = value.map((hour) => hour.day);
+        return (
+          new Set(days).size === 7 &&
+          days.every((day) => day >= 1 && day <= 7)
+        );
+      },
+      { message: "Hari 1-7 wajib lengkap dan unik." },
+    ),
   timezone: timezoneSchema,
   minDownPaymentPercent: z
     .union([z.nan(), z.coerce.number()])

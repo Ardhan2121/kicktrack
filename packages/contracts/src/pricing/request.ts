@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+import {
+  statusUpdateSchema,
+  type StatusUpdate,
+} from "@repo/contracts/shared/status";
 import { weekdaySchema } from "@repo/contracts/shared/weekday";
 import { onTheHourTimeSchema } from "@repo/contracts/shared/time";
 
@@ -28,6 +32,9 @@ export const createPricingRuleSchema = z
 
 export const updatePricingRuleSchema = createPricingRuleSchema;
 
+export const pricingStatusUpdateSchema = statusUpdateSchema;
+
 export type CreatePricingRuleInput = z.infer<typeof createPricingRuleSchema>;
 export type PricingRuleFormValues = z.input<typeof createPricingRuleSchema>;
 export type UpdatePricingRuleInput = z.infer<typeof updatePricingRuleSchema>;
+export type PricingStatusUpdate = StatusUpdate;
