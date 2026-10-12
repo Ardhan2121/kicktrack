@@ -8,7 +8,7 @@ import {
 export const createEmployeeSchema = z.object({
   name: z.string().trim().min(2, "Nama minimal 2 karakter."),
   email: z.email("Masukkan alamat email yang valid.").trim(),
-  password: z.string().min(1, "Kata sandi wajib diisi."),
+  password: z.string().min(8, "Kata sandi minimal 8 karakter."),
 });
 
 export const updateEmployeeSchema = createEmployeeSchema.omit({
