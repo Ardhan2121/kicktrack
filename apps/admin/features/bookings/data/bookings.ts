@@ -5,6 +5,7 @@ import type { Booking } from "@repo/contracts/bookings";
 const bookings = ([
   {
     id: "BKG-26002",
+    code: "BK-20261002-6002",
     customer: {
       id: "cus-garuda-muda",
       name: "Raka Pratama",
@@ -26,6 +27,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26002",
+        receiptNumber: "KW-20261002-6002",
         amount: 100_000,
         status: "verified",
         createdAt: "2026-10-02T10:18:00+07:00",
@@ -45,6 +47,7 @@ const bookings = ([
   },
   {
     id: "BKG-26003",
+    code: "BK-20261003-6003",
     customer: {
       id: "cus-satria-selatan",
       name: "Dimas Saputra",
@@ -66,6 +69,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26003",
+        receiptNumber: "KW-20261003-6003",
         amount: 200_000,
         status: "verified",
         createdAt: "2026-10-03T09:05:00+07:00",
@@ -85,6 +89,7 @@ const bookings = ([
   },
   {
     id: "BKG-26004",
+    code: "BK-20261001-6004",
     customer: {
       id: "cus-garuda-muda",
       name: "Raka Pratama",
@@ -105,6 +110,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26004",
+        receiptNumber: "KW-20261001-6004",
         amount: 50_000,
         status: "verified",
         createdAt: "2026-10-01T07:30:00+07:00",
@@ -124,6 +130,7 @@ const bookings = ([
   },
   {
     id: "BKG-26005",
+    code: "BK-20261002-6005",
     customer: {
       id: "cus-tunas-bangsa",
       name: "Fajar Nugroho",
@@ -145,6 +152,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26005",
+        receiptNumber: "KW-20261002-6005",
         amount: 100_000,
         status: "verified",
         createdAt: "2026-10-02T18:40:00+07:00",
@@ -164,6 +172,7 @@ const bookings = ([
   },
   {
     id: "BKG-26006",
+    code: "BK-20261001-6006",
     customer: {
       id: "cus-satria-selatan",
       name: "Dimas Saputra",
@@ -184,6 +193,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26006",
+        receiptNumber: "KW-20260930-6006",
         amount: 25_000,
         status: "verified",
         createdAt: "2026-09-30T16:00:00+07:00",
@@ -203,6 +213,7 @@ const bookings = ([
   },
   {
     id: "BKG-26007",
+    code: "BK-20261004-6007",
     customer: {
       id: "cus-tunas-bangsa",
       name: "Fajar Nugroho",
@@ -223,6 +234,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26007",
+        receiptNumber: "KW-20261003-6007",
         amount: 40_000,
         status: "pending",
         createdAt: "2026-10-03T11:00:00+07:00",
@@ -242,6 +254,7 @@ const bookings = ([
   },
   {
     id: "BKG-26008",
+    code: "BK-20261003-6008",
     customer: {
       id: "cus-garuda-muda",
       name: "Raka Pratama",
@@ -263,6 +276,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26008",
+        receiptNumber: "KW-20261003-6008",
         amount: 200_000,
         status: "verified",
         createdAt: "2026-10-03T08:20:00+07:00",
@@ -282,6 +296,7 @@ const bookings = ([
   },
   {
     id: "BKG-26009",
+    code: "BK-20260930-6009",
     customer: {
       id: "cus-satria-selatan",
       name: "Dimas Saputra",
@@ -302,6 +317,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26009",
+        receiptNumber: "KW-20260929-6009",
         amount: 75_000,
         status: "void",
         createdAt: "2026-09-29T15:00:00+07:00",
@@ -321,6 +337,7 @@ const bookings = ([
   },
   {
     id: "BKG-26010",
+    code: "BK-20261004-6010",
     customer: {
       id: "cus-tunas-bangsa",
       name: "Fajar Nugroho",
@@ -343,6 +360,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26010",
+        receiptNumber: "KW-20261003-6010",
         amount: 75_000,
         status: "verified",
         createdAt: "2026-10-03T13:45:00+07:00",
@@ -362,6 +380,7 @@ const bookings = ([
   },
   {
     id: "BKG-26011",
+    code: "BK-20260929-6011",
     customer: {
       id: "cus-garuda-muda",
       name: "Raka Pratama",
@@ -382,6 +401,7 @@ const bookings = ([
     payments: [
       {
         id: "TRX-26011",
+        receiptNumber: "KW-20260929-6011",
         amount: 60_000,
         status: "verified",
         createdAt: "2026-09-29T10:00:00+07:00",

@@ -1,3 +1,5 @@
+"use client";
+
 import type { Booking } from "@repo/contracts/bookings";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
 import { Badge } from "@repo/ui/components/badge";
@@ -23,13 +25,19 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 import { BookingStatusBadge } from "./booking-status-badge";
+import { useBooking } from "@/features/bookings/hooks/use-booking";
 import { BOOKING_SOURCE_LABELS } from "../constants/booking-labels";
 
 interface BookingDetailProps {
-  booking: Booking;
+  initialBooking: Booking;
 }
 
-export function BookingDetail({ booking }: BookingDetailProps) {
+export function BookingDetail({ initialBooking }: BookingDetailProps) {
+  const { booking: liveBooking } = useBooking(
+    initialBooking.id,
+    initialBooking,
+  );
+  const booking = liveBooking ?? initialBooking;
   const verifiedPayments = booking.payments
     .filter((payment) => payment.status === "verified")
     .reduce((total, payment) => total + payment.amount, 0);
@@ -48,7 +56,7 @@ export function BookingDetail({ booking }: BookingDetailProps) {
         </Button>
         <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <p className="text-primary text-sm font-medium">{booking.id}</p>
+            <p className="text-primary text-sm font-medium">{booking.code}</p>
             <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
               Detail Booking
             </h1>
@@ -144,7 +152,7 @@ export function BookingDetail({ booking }: BookingDetailProps) {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>ID</TableHead>
+                    <TableHead>Kwitansi</TableHead>
                     <TableHead>Waktu</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Nominal</TableHead>
@@ -154,7 +162,7 @@ export function BookingDetail({ booking }: BookingDetailProps) {
                   {booking.payments.map((payment) => (
                     <TableRow key={payment.id}>
                       <TableCell className="font-medium">
-                        {payment.id}
+                        {payment.receiptNumber}
                       </TableCell>
                       <TableCell>{formatDateTime(payment.createdAt)}</TableCell>
                       <TableCell>

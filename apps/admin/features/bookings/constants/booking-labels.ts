@@ -34,7 +34,7 @@ export const BOOKING_STATUS_OPTIONS = [
 
 export const BOOKING_TABLE_COLUMN_LABELS = {
   date: "Tanggal",
-  id: "ID booking",
+  code: "Kode booking",
   customer: "Pelanggan",
   field: "Lapangan",
   totalPrice: "Total",

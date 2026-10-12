@@ -18,6 +18,7 @@ import { CalendarSearch, Plus } from "lucide-react";
 import Link from "next/link";
 
 import { formatCurrency, formatDate } from "@/lib/utils";
+import { useBookings } from "@/features/bookings/hooks/use-bookings";
 
 import { BookingStatusBadge } from "./booking-status-badge";
 import { PaymentStatusBadge } from "./payment-status-badge";
@@ -32,7 +33,7 @@ import {
 } from "../constants/booking-labels";
 
 interface BookingsPageProps {
-  bookings: Booking[];
+  initialBookings: Booking[];
 }
 
 const paymentStatusOptions = (
@@ -45,7 +46,7 @@ const columns: DataTableProps<Booking>["columns"] = [
   {
     id: "search",
     accessorFn: (booking) =>
-      `${booking.id} ${booking.customer.name} ${booking.customer.teamName} ${booking.customer.phone}`,
+      `${booking.code} ${booking.customer.name} ${booking.customer.teamName} ${booking.customer.phone}`,
     enableHiding: false,
     enableSorting: false,
   },
@@ -71,16 +72,16 @@ const columns: DataTableProps<Booking>["columns"] = [
     },
   },
   {
-    accessorKey: "id",
+    accessorKey: "code",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="ID booking" />
+      <DataTableColumnHeader column={column} title="Kode booking" />
     ),
     cell: ({ row }) => (
       <Link
         className="font-medium hover:underline"
         href={`/bookings/${row.original.id}`}
       >
-        {row.original.id}
+        {row.original.code}
       </Link>
     ),
   },
@@ -164,7 +165,10 @@ const columns: DataTableProps<Booking>["columns"] = [
   },
 ];
 
-export function BookingsPage({ bookings }: BookingsPageProps) {
+export function BookingsPage({ initialBookings }: BookingsPageProps) {
+  const { bookings: liveBookings } = useBookings(initialBookings);
+  const bookings = liveBookings ?? initialBookings;
+
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -204,10 +208,10 @@ export function BookingsPage({ bookings }: BookingsPageProps) {
             <DataTableToolbar
               table={table}
               searchColumn="search"
-              searchPlaceholder="Cari ID, pelanggan, tim, atau telepon..."
+              searchPlaceholder="Cari kode, pelanggan, tim, atau telepon..."
               columnLabels={{
                 date: BOOKING_TABLE_COLUMN_LABELS.date,
-                id: BOOKING_TABLE_COLUMN_LABELS.id,
+                code: BOOKING_TABLE_COLUMN_LABELS.code,
                 customer: BOOKING_TABLE_COLUMN_LABELS.customer,
                 field: BOOKING_TABLE_COLUMN_LABELS.field,
                 totalPrice: BOOKING_TABLE_COLUMN_LABELS.totalPrice,
