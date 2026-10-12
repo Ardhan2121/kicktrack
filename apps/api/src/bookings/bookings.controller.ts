@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
 import {
   createBookingSchema,
   type Booking,
@@ -15,6 +15,16 @@ import { BookingsService } from "./bookings.service.js";
 @Roles("owner", "employee")
 export class BookingsController {
   constructor(private readonly bookings: BookingsService) {}
+
+  @Get()
+  list(): Promise<Booking[]> {
+    return this.bookings.list();
+  }
+
+  @Get(":id")
+  findById(@Param("id") id: string): Promise<Booking> {
+    return this.bookings.findById(id);
+  }
 
   @Post()
   @HttpCode(201)

@@ -39,7 +39,13 @@ interface BookingResponseRow {
   fieldType: { id: string; name: string };
   fieldUnit: { id: string; name: string };
   sessions: { startTime: string; endTime: string; pricePerSession: number }[];
-  transactions: { id: string; amount: number; status: string; createdAt: Date }[];
+  transactions: {
+    id: string;
+    receiptNumber: string;
+    amount: number;
+    status: string;
+    createdAt: Date;
+  }[];
   createdBy: { name: string };
 }
 
@@ -124,6 +130,42 @@ export class BookingsService {
         throw error;
       }
     }
+  }
+
+  async list(): Promise<Booking[]> {
+    const rows = await this.prisma.booking.findMany({
+      include: {
+        customer: true,
+        fieldType: true,
+        fieldUnit: true,
+        sessions: { orderBy: { startTime: "asc" } },
+        transactions: { orderBy: { createdAt: "asc" } },
+        createdBy: { select: { name: true } },
+      },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+    });
+    return rows.map((row) => this.toBooking(row as BookingResponseRow));
+  }
+
+  async findById(id: string): Promise<Booking> {
+    const row = await this.prisma.booking.findUnique({
+      where: { id },
+      include: {
+        customer: true,
+        fieldType: true,
+        fieldUnit: true,
+        sessions: { orderBy: { startTime: "asc" } },
+        transactions: { orderBy: { createdAt: "asc" } },
+        createdBy: { select: { name: true } },
+      },
+    });
+    if (!row) {
+      throw new NotFoundException({
+        code: "BOOKING_NOT_FOUND",
+        message: "Booking tidak ditemukan.",
+      });
+    }
+    return this.toBooking(row as BookingResponseRow);
   }
 
   private resolveUnitId(
@@ -240,6 +282,7 @@ export class BookingsService {
       minimumDownPayment: row.minimumDownPayment,
       payments: row.transactions.map((payment) => ({
         id: payment.id,
+        receiptNumber: payment.receiptNumber,
         amount: payment.amount,
         status: payment.status as Booking["payments"][number]["status"],
         createdAt: payment.createdAt.toISOString(),

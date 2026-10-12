@@ -128,6 +128,7 @@ describe("BookingsService", () => {
       transactions: [
         {
           id: "t1",
+          receiptNumber: "KW-20261012-AB12",
           amount: 150000,
           status: "verified",
           createdAt: new Date("2026-10-12T00:00:00Z"),
@@ -151,6 +152,7 @@ describe("BookingsService", () => {
     expect(data.transactions.create.status).toBe("verified");
     expect(data.transactions.create.verifiedById).toBe("kasir1");
     expect(result.payments).toHaveLength(1);
+    expect(result.payments[0]?.receiptNumber).toBe("KW-20261012-AB12");
   });
 
   it("customer tidak ada → 404 CUSTOMER_NOT_FOUND", async () => {
@@ -239,5 +241,53 @@ describe("BookingsService", () => {
     const result = await service.create({ ...baseInput }, "kasir1");
     expect(create).toHaveBeenCalledTimes(2);
     expect(result.code).toBe("BK-20261017-X7K2");
+  });
+});
+
+describe("BookingsService list/detail", () => {
+  it("list kosong → array kosong", async () => {
+    const findMany = vi.fn().mockResolvedValue([]);
+    const prisma = mockPrisma({ booking: { findMany } });
+    const service = new BookingsService(prisma, mockAvailability(quote()));
+    await expect(service.list()).resolves.toEqual([]);
+  });
+
+  it("list terisi → urut tanggal desc lalu dibuat desc", async () => {
+    const findMany = vi
+      .fn()
+      .mockResolvedValue([
+        createdRow({ id: "b1", date: "2026-10-17" }),
+        createdRow({ id: "b2", date: "2026-10-16" }),
+      ]);
+    const prisma = mockPrisma({ booking: { findMany } });
+    const service = new BookingsService(prisma, mockAvailability(quote()));
+    const result = await service.list();
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      }),
+    );
+    expect(result.map((booking) => booking.id)).toEqual(["b1", "b2"]);
+    expect(result[0]?.history).toEqual([]);
+  });
+
+  it("findById ketemu → booking lengkap", async () => {
+    const findUnique = vi.fn().mockResolvedValue(createdRow());
+    const prisma = mockPrisma({ booking: { findUnique } });
+    const service = new BookingsService(prisma, mockAvailability(quote()));
+    const result = await service.findById("b1");
+    expect(findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { id: "b1" } }),
+    );
+    expect(result.code).toBe("BK-20261017-X7K2");
+    expect(result.customer.name).toBe("Budi");
+  });
+
+  it("findById asing → 404 BOOKING_NOT_FOUND", async () => {
+    const findUnique = vi.fn().mockResolvedValue(null);
+    const prisma = mockPrisma({ booking: { findUnique } });
+    const service = new BookingsService(prisma, mockAvailability(quote()));
+    const error = await service.findById("asing").catch((e) => e);
+    expect(codeOf(error)).toBe("BOOKING_NOT_FOUND");
   });
 });

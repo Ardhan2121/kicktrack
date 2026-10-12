@@ -18,6 +18,7 @@ export const bookingSessionSchema = z.object({
 
 export const bookingPaymentSchema = z.object({
   id: z.string().min(1),
+  receiptNumber: z.string().min(1),
   amount: z.number().int().positive(),
   status: transactionStatusSchema,
   createdAt: z.iso.datetime({ offset: true }),
