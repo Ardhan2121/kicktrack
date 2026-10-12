@@ -7,6 +7,7 @@ const scheduleSeed = scheduleDataSchema.parse({
   entries: [
     {
       id: "SCH-2401",
+      code: "BK-20261002-A1B2",
       fieldTypeId: "type-a",
       fieldUnitId: "unit-a1",
       date: "2026-10-02",
@@ -18,6 +19,7 @@ const scheduleSeed = scheduleDataSchema.parse({
     },
     {
       id: "SCH-2402",
+      code: "BK-20261002-C3D4",
       fieldTypeId: "type-a",
       fieldUnitId: "unit-a2",
       date: "2026-10-02",
@@ -29,6 +31,7 @@ const scheduleSeed = scheduleDataSchema.parse({
     },
     {
       id: "SCH-2403",
+      code: "BK-20261002-E5F6",
       fieldTypeId: "type-b",
       fieldUnitId: "unit-b1",
       date: "2026-10-02",
@@ -40,6 +43,7 @@ const scheduleSeed = scheduleDataSchema.parse({
     },
     {
       id: "SCH-2404",
+      code: "BK-20261002-G7H8",
       fieldTypeId: "type-b",
       fieldUnitId: "unit-b2",
       date: "2026-10-02",
@@ -51,6 +55,7 @@ const scheduleSeed = scheduleDataSchema.parse({
     },
     {
       id: "SCH-2405",
+      code: "BK-20261002-J9K1",
       fieldTypeId: "type-a",
       fieldUnitId: "unit-a1",
       date: "2026-10-02",

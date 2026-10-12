@@ -1,12 +1,12 @@
 "use client";
 
 import type { FieldsData } from "@repo/contracts/fields";
-import type { PricingData } from "@repo/contracts/pricing";
 import type { ScheduleEntry } from "@repo/contracts/schedule";
 import type { VenueSettings } from "@repo/contracts/venue";
+import { Button } from "@repo/ui/components/button";
 import { useCallback, useMemo, useState } from "react";
 
-import { getScheduleEntries } from "../data/schedule";
+import { useSchedule } from "../hooks/use-schedule";
 import {
   buildHourlySlots,
   filterScheduleUnits,
@@ -22,15 +22,10 @@ import { ScheduleToolbar } from "./schedule-toolbar";
 
 interface SchedulePageProps {
   initialFields: FieldsData;
-  initialPricing: PricingData;
   venueSettings: VenueSettings;
 }
 
-export function SchedulePage({
-  initialFields,
-  initialPricing,
-  venueSettings,
-}: SchedulePageProps) {
+export function SchedulePage({ initialFields, venueSettings }: SchedulePageProps) {
   const [date, setDate] = useState(todayDateString());
   const [fieldTypeId, setFieldTypeId] = useState("all");
   const [selectedSlot, setSelectedSlot] = useState<ScheduleSlotSelection>();
@@ -38,7 +33,13 @@ export function SchedulePage({
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
 
-  const entries = useMemo(() => getScheduleEntries(date), [date]);
+  const {
+    entries: scheduleEntries,
+    isLoading: isScheduleLoading,
+    isError: isScheduleError,
+    retry: retrySchedule,
+  } = useSchedule({ date, fieldTypeId: fieldTypeId !== "all" ? fieldTypeId : undefined });
+  const entries = scheduleEntries ?? [];
 
   const operatingHour = useMemo(() => {
     const weekday = getIsoWeekday(date);
@@ -140,6 +141,30 @@ export function SchedulePage({
         onCheckAvailability={openAvailability}
       />
 
+      {isScheduleLoading ? (
+        <p className="text-muted-foreground text-sm">Memuat jadwal…</p>
+      ) : null}
+      {isScheduleError ? (
+        <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4">
+          <p className="text-sm font-medium">Gagal memuat jadwal</p>
+          <p className="text-muted-foreground text-sm">
+            {(isScheduleError as Error)?.message ??
+              "Tidak dapat menghubungi server."}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onClick={() => {
+              void retrySchedule();
+            }}
+          >
+            Coba lagi
+          </Button>
+        </div>
+      ) : null}
+
       <ScheduleTimeline
         date={date}
         slots={slots}
@@ -155,9 +180,7 @@ export function SchedulePage({
         open={availabilityOpen}
         initialSelection={availabilitySelection}
         fields={initialFields}
-        pricing={initialPricing}
         venue={venueSettings}
-        entries={entries}
         onOpenChange={changeAvailabilityOpen}
       />
 

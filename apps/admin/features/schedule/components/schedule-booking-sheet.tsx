@@ -31,7 +31,7 @@ export function ScheduleBookingSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>{entry ? entry.id : "Booking"}</SheetTitle>
+          <SheetTitle>{entry ? entry.code : "Booking"}</SheetTitle>
           <SheetDescription>
             Ringkasan booking pada slot yang dipilih.
           </SheetDescription>
@@ -43,6 +43,10 @@ export function ScheduleBookingSheet({
               <Badge>{BOOKING_STATUS_LABELS[entry.status]}</Badge>
             </div>
             <dl className="grid grid-cols-2 gap-3 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Kode booking</dt>
+                <dd className="font-medium">{entry.code}</dd>
+              </div>
               <div>
                 <dt className="text-muted-foreground">Tanggal</dt>
                 <dd className="font-medium">{formatDate(entry.date)}</dd>

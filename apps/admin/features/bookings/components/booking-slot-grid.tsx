@@ -1,10 +1,7 @@
 "use client";
 
 import type { FieldType, FieldUnit } from "@repo/contracts/fields";
-import type { PricingData } from "@repo/contracts/pricing";
 import type { ScheduleEntry } from "@repo/contracts/schedule";
-import type { VenueSettings } from "@repo/contracts/venue";
-import { calculateAvailabilityQuote } from "@/features/schedule/lib/availability";
 import {
   entriesOverlap,
   formatHourLabel,
@@ -21,31 +18,21 @@ export interface BookingSlotSelection {
 }
 
 interface BookingSlotGridProps {
-  date: string;
   sessionCount: number;
   slots: string[];
   fieldTypes: FieldType[];
   fieldUnits: FieldUnit[];
   entries: ScheduleEntry[];
-  pricing: PricingData;
-  venue: VenueSettings;
   selection?: BookingSlotSelection;
   onSelectionChange: (selection?: BookingSlotSelection) => void;
 }
 
-function formatCompactPrice(value: number): string {
-  return `Rp${value / 1000}rb`;
-}
-
 export function BookingSlotGrid({
-  date,
   sessionCount,
   slots,
   fieldTypes,
   fieldUnits,
   entries,
-  pricing,
-  venue,
   selection,
   onSelectionChange,
 }: BookingSlotGridProps) {
@@ -121,8 +108,10 @@ export function BookingSlotGrid({
                     </div>
 
                     {slots.map((slot, slotIndex) => {
-                      const slotEnd = minutesToTime(
-                        parseTimeToMinutes(slot) + 60,
+                      // Cek seluruh rentang (slot → slot+durasi), bukan 1 jam:
+                      // booking 16:00-17:00 memblokir start 15:00 durasi 2 sesi.
+                      const rangeEnd = minutesToTime(
+                        parseTimeToMinutes(slot) + sessionCount * 60,
                       );
                       const blockingEntry = entries.find(
                         (entry) =>
@@ -132,18 +121,8 @@ export function BookingSlotGrid({
                             entry.startTime,
                             entry.endTime,
                             slot,
-                            slotEnd,
+                            rangeEnd,
                           ),
-                      );
-                      const quote = calculateAvailabilityQuote(
-                        {
-                          fieldTypeId: fieldType.id,
-                          fieldUnitId: unit.id,
-                          date,
-                          startTime: slot,
-                          sessionCount,
-                        },
-                        { units: fieldUnits, entries, pricing, venue },
                       );
                       const isSelected =
                         selection?.fieldUnitId === unit.id &&
@@ -153,7 +132,7 @@ export function BookingSlotGrid({
                       const isSelectionStart =
                         selection?.fieldUnitId === unit.id &&
                         selection.startTime === slot;
-                      const isAvailable = quote.isAvailable;
+                      const isAvailable = !blockingEntry;
 
                       return (
                         <button
@@ -164,7 +143,7 @@ export function BookingSlotGrid({
                           title={
                             blockingEntry
                               ? `${blockingEntry.customerName} · ${blockingEntry.startTime}-${blockingEntry.endTime}`
-                              : quote.unavailableReason
+                              : "Kosong · klik untuk lihat harga"
                           }
                           className={cn(
                             "flex h-16 min-w-0 flex-col items-center justify-center border-b border-l px-1 text-center text-xs transition-colors duration-75",
@@ -202,12 +181,7 @@ export function BookingSlotGrid({
                               {blockingEntry.customerName}
                             </span>
                           ) : isAvailable ? (
-                            <>
-                              <span className="font-medium">Kosong</span>
-                              <span>
-                                {formatCompactPrice(quote.totalPrice)}
-                              </span>
-                            </>
+                            <span className="font-medium">Kosong</span>
                           ) : (
                             <span>Tidak tersedia</span>
                           )}

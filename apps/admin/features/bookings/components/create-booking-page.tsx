@@ -7,11 +7,10 @@ import {
 } from "@repo/contracts/bookings";
 import type { Customer, CustomerFormValues } from "@repo/contracts/customers";
 import type { FieldsData } from "@repo/contracts/fields";
-import type { PricingData } from "@repo/contracts/pricing";
 import type { VenueSettings } from "@repo/contracts/venue";
 import { CustomerFormSheet } from "@/features/customers/components/customer-form-sheet";
-import { getScheduleEntries } from "@/features/schedule/data/schedule";
-import { calculateAvailabilityQuote } from "@/features/schedule/lib/availability";
+import { useAvailability } from "@/features/schedule/hooks/use-availability";
+import { useSchedule } from "@/features/schedule/hooks/use-schedule";
 import {
   buildHourlySlots,
   getIsoWeekday,
@@ -42,7 +41,11 @@ import {
 } from "@repo/ui/components/select";
 import { ArrowLeft, Plus, Save } from "lucide-react";
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+
+import { ApiError } from "@/lib/api/shared";
 
 import {
   BookingSlotGrid,
@@ -50,11 +53,11 @@ import {
 } from "./booking-slot-grid";
 import { BookingSummary } from "./booking-summary";
 import { BOOKING_SOURCE_OPTIONS } from "../constants/booking-labels";
+import { useCreateBooking } from "../hooks/use-create-booking";
 
 interface CreateBookingPageProps {
   initialCustomers: Customer[];
   fields: FieldsData;
-  pricing: PricingData;
   venue: VenueSettings;
   prefill: BookingPrefill;
 }
@@ -64,7 +67,6 @@ const sessionOptions = Array.from({ length: 12 }, (_, index) => index + 1);
 export function CreateBookingPage({
   initialCustomers,
   fields,
-  pricing,
   venue,
   prefill,
 }: CreateBookingPageProps) {
@@ -88,6 +90,8 @@ export function CreateBookingPage({
   );
   const [initialPayment, setInitialPayment] = useState(0);
   const [customerFormOpen, setCustomerFormOpen] = useState(false);
+  const { createBooking, isMutating } = useCreateBooking();
+  const router = useRouter();
 
   const activeCustomers = customers.filter((customer) => customer.isActive);
   const operatingHour = venue.operatingHours.find(
@@ -97,33 +101,38 @@ export function CreateBookingPage({
     operatingHour?.isOpen === true
       ? buildHourlySlots(operatingHour.openTime, operatingHour.closeTime)
       : [];
-  const entries = useMemo(() => getScheduleEntries(date), [date]);
+  const {
+    entries: scheduleEntries,
+    isLoading: isScheduleLoading,
+    isError: isScheduleError,
+    retry: retrySchedule,
+  } = useSchedule({ date });
+  const entries = scheduleEntries ?? [];
 
-  const quote = useMemo(() => {
-    if (!selection) return null;
-
-    return calculateAvailabilityQuote(
-      {
-        ...selection,
-        date,
-        sessionCount,
-      },
-      {
-        units: fields.units,
-        entries,
-        pricing,
-        venue,
-      },
-    );
-  }, [date, entries, fields.units, pricing, selection, sessionCount, venue]);
+  const { quote, isLoading: isQuoteLoading } = useAvailability(
+    selection
+      ? {
+          fieldTypeId: selection.fieldTypeId,
+          date,
+          startTime: selection.startTime,
+          sessionCount,
+        }
+      : null,
+  );
 
   const selectedFieldType = selection
     ? fields.types.find((fieldType) => fieldType.id === selection.fieldTypeId)
     : undefined;
+  const selectedUnitName = selection
+    ? fields.units.find((unit) => unit.id === selection.fieldUnitId)?.name
+    : undefined;
   const canSubmit = Boolean(
     customerId &&
-    quote?.isAvailable &&
-    initialPayment >= quote.minimumDownPayment,
+      selection &&
+      quote?.isAvailable &&
+      quote.availableUnitIds.includes(selection.fieldUnitId) &&
+      initialPayment >= quote.minimumDownPayment &&
+      !isMutating,
   );
 
   function changeDate(nextDate: string) {
@@ -140,10 +149,38 @@ export function CreateBookingPage({
     alert("TODO: simpan pelanggan ke backend");
   }
 
-  function submitBooking(event: FormEvent<HTMLFormElement>) {
+  async function submitBooking(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!canSubmit) return;
-    alert("TODO: simpan booking ke backend");
+    if (!canSubmit || !selection || !quote) return;
+    try {
+      const booking = await createBooking({
+        customerId,
+        source,
+        fieldTypeId: selection.fieldTypeId,
+        fieldUnitId: selection.fieldUnitId,
+        date,
+        startTime: selection.startTime,
+        sessionCount,
+        paymentAmount: initialPayment,
+      });
+      toast.success(`Booking ${booking.code} tersimpan.`);
+      router.push(`/schedule?date=${date}`);
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "SLOT_UNAVAILABLE") {
+        toast.error("Slot baru saja dipesan pelanggan lain.");
+      } else if (
+        error instanceof ApiError &&
+        error.code === "INSUFFICIENT_DOWN_PAYMENT"
+      ) {
+        toast.error(error.message);
+      } else if (error instanceof ApiError && error.code === "CUSTOMER_INACTIVE") {
+        toast.error("Pelanggan sudah dinonaktifkan.");
+      } else if (error instanceof Error) {
+        toast.error(error.message);
+      } else {
+        toast.error("Gagal menyimpan booking. Silakan coba lagi.");
+      }
+    }
   }
 
   return (
@@ -170,9 +207,9 @@ export function CreateBookingPage({
           </div>
         </div>
         {selection ? (
-          <Button type="submit" disabled={!canSubmit}>
+          <Button type="submit" disabled={!canSubmit || isMutating}>
             <Save data-icon="inline-start" />
-            Simpan booking
+            {isMutating ? "Menyimpan…" : "Simpan booking"}
           </Button>
         ) : null}
       </section>
@@ -224,21 +261,41 @@ export function CreateBookingPage({
           </FieldGroup>
 
           <BookingSlotGrid
-            date={date}
             sessionCount={sessionCount}
             slots={slots}
             fieldTypes={fields.types}
             fieldUnits={fields.units}
             entries={entries}
-            pricing={pricing}
-            venue={venue}
             selection={selection}
             onSelectionChange={setSelection}
           />
+          {isScheduleLoading ? (
+            <p className="text-muted-foreground text-sm">Memuat slot…</p>
+          ) : null}
+          {isScheduleError ? (
+            <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4">
+              <p className="text-sm font-medium">Gagal memuat slot</p>
+              <p className="text-muted-foreground text-sm">
+                {(isScheduleError as Error)?.message ??
+                  "Tidak dapat menghubungi server."}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="self-start"
+                onClick={() => {
+                  void retrySchedule();
+                }}
+              >
+                Coba lagi
+              </Button>
+            </div>
+          ) : null}
         </CardContent>
       </Card>
 
-      {selection && quote?.isAvailable ? (
+      {selection && (quote || isQuoteLoading) ? (
         <div className="grid items-start gap-6 lg:grid-cols-3">
           <div className="flex flex-col gap-6 lg:col-span-2">
             <Card>
@@ -346,6 +403,7 @@ export function CreateBookingPage({
               quote={quote}
               initialPayment={initialPayment}
               fieldTypeName={selectedFieldType?.name}
+              unitName={selectedUnitName}
               date={date}
             />
           </aside>
@@ -354,9 +412,9 @@ export function CreateBookingPage({
 
       {selection ? (
         <div className="flex justify-end">
-          <Button type="submit" disabled={!canSubmit}>
+          <Button type="submit" disabled={!canSubmit || isMutating}>
             <Save data-icon="inline-start" />
-            Simpan booking
+            {isMutating ? "Menyimpan…" : "Simpan booking"}
           </Button>
         </div>
       ) : null}

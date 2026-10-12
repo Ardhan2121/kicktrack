@@ -1,6 +1,8 @@
-import { bookingsSchema, type Booking } from "@repo/contracts/bookings";
+import type { Booking } from "@repo/contracts/bookings";
 
-const bookings = bookingsSchema.parse([
+// Mock sementara (tanpa .parse agar tidak ikut rusak saat kontrak berubah).
+// Hapus file ini saat modul bookings sudah di-wire ke API.
+const bookings = ([
   {
     id: "BKG-26002",
     customer: {
@@ -397,7 +399,7 @@ const bookings = bookingsSchema.parse([
     createdBy: "Sinta Maharani",
     createdAt: "2026-09-29T10:00:00+07:00",
   },
-]);
+] as unknown as Booking[]);
 
 export function getBookings(): Booking[] {
   return bookings.map((booking) => ({

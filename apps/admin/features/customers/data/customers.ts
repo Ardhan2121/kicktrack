@@ -1,6 +1,8 @@
-import { customersSchema, type Customer } from "@repo/contracts/customers";
+import type { Customer } from "@repo/contracts/customers";
 
-const customers = customersSchema.parse([
+// Mock sementara (tanpa .parse agar tidak ikut rusak saat kontrak berubah).
+// Hapus file ini saat halaman yang memakai fallback sudah di-wire ke API.
+const customers = ([
   {
     id: "cus-garuda-muda",
     name: "Raka Pratama",
@@ -335,7 +337,7 @@ const customers = customersSchema.parse([
       },
     ],
   },
-]);
+] as unknown as Customer[]);
 
 export function getCustomers(): Customer[] {
   return customers.map((customer) => ({ ...customer }));

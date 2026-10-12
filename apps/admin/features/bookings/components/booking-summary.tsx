@@ -1,4 +1,4 @@
-import type { AvailabilityQuote } from "@/features/schedule/lib/availability";
+import type { AvailabilityResponse } from "@repo/contracts/bookings";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { Badge } from "@repo/ui/components/badge";
 import {
@@ -11,9 +11,10 @@ import {
 import { Separator } from "@repo/ui/components/separator";
 
 interface BookingSummaryProps {
-  quote: AvailabilityQuote | null;
+  quote: AvailabilityResponse | null | undefined;
   initialPayment: number;
   fieldTypeName?: string;
+  unitName?: string;
   date: string;
 }
 
@@ -21,6 +22,7 @@ export function BookingSummary({
   quote,
   initialPayment,
   fieldTypeName,
+  unitName,
   date,
 }: BookingSummaryProps) {
   const remainingBalance = quote
@@ -40,12 +42,14 @@ export function BookingSummary({
           <p className="text-muted-foreground text-sm">
             Lengkapi jadwal untuk melihat ringkasan.
           </p>
-        ) : quote.isAvailable && quote.fieldUnit ? (
+        ) : quote.isAvailable ? (
           <>
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-muted-foreground text-xs">Unit tersedia</p>
-                <p className="font-medium">Lapangan {quote.fieldUnit.name}</p>
+                <p className="font-medium">
+                  {unitName ? `Lapangan ${unitName}` : "Tersedia"}
+                </p>
                 <p className="text-muted-foreground text-sm">
                   {fieldTypeName ? `${fieldTypeName} · ` : ""}
                   {formatDate(date)}

@@ -1,8 +1,7 @@
 "use client";
 
+import type { AvailabilityResponse } from "@repo/contracts/bookings";
 import type { FieldsData, FieldType } from "@repo/contracts/fields";
-import type { PricingData } from "@repo/contracts/pricing";
-import type { ScheduleEntry } from "@repo/contracts/schedule";
 import type { VenueSettings } from "@repo/contracts/venue";
 import { formatCurrency } from "@/lib/utils";
 import { Badge } from "@repo/ui/components/badge";
@@ -32,19 +31,15 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import {
-  calculateAvailabilityQuote,
-  type AvailabilityRequest,
-} from "../lib/availability";
+import { useAvailability } from "../hooks/use-availability";
+import type { AvailabilityRequest } from "../lib/availability";
 import { buildHourlySlots, getIsoWeekday } from "../lib/schedule";
 
 interface AvailabilitySheetProps {
   open: boolean;
   initialSelection: AvailabilityRequest;
   fields: FieldsData;
-  pricing: PricingData;
   venue: VenueSettings;
-  entries: ScheduleEntry[];
   onOpenChange: (open: boolean) => void;
 }
 
@@ -52,9 +47,7 @@ export function AvailabilitySheet({
   open,
   initialSelection,
   fields,
-  pricing,
   venue,
-  entries,
   onOpenChange,
 }: AvailabilitySheetProps) {
   const [fieldTypeId, setFieldTypeId] = useState(initialSelection.fieldTypeId);
@@ -88,26 +81,25 @@ export function AvailabilitySheet({
     return buildHourlySlots(operatingHour.openTime, operatingHour.closeTime);
   }, [operatingHour]);
 
-  const quote = useMemo(() => {
-    if (!fieldTypeId || !date || !startTime || sessionCount < 1) return null;
-    return calculateAvailabilityQuote(
-      { fieldTypeId, date, startTime, sessionCount },
-      { units: fields.units, entries, pricing, venue },
-    );
-  }, [
-    fieldTypeId,
-    date,
-    startTime,
-    sessionCount,
-    fields,
-    entries,
-    pricing,
-    venue,
-  ]);
+  const quoteParams =
+    fieldTypeId && date && startTime && sessionCount >= 1
+      ? { fieldTypeId, date, startTime, sessionCount }
+      : null;
+  const {
+    quote,
+    isLoading: isQuoteLoading,
+    isError: isQuoteError,
+    retry: retryQuote,
+  } = useAvailability(quoteParams);
+
+  const availableUnit = quote?.availableUnitIds[0]
+    ? fields.units.find((unit) => unit.id === quote.availableUnitIds[0])
+    : undefined;
+  const otherUnitsCount = Math.max((quote?.availableUnitIds.length ?? 0) - 1, 0);
 
   const createBookingHref = `/bookings/new?${new URLSearchParams({
     fieldTypeId,
-    ...(quote?.fieldUnit ? { fieldUnitId: quote.fieldUnit.id } : {}),
+    ...(availableUnit ? { fieldUnitId: availableUnit.id } : {}),
     date,
     startTime,
     sessionCount: String(sessionCount),
@@ -192,12 +184,41 @@ export function AvailabilitySheet({
               </FieldDescription>
             </Field>
 
-            {quote ? (
-              quote.isAvailable && quote.fieldUnit ? (
+            {isQuoteLoading ? (
+              <div className="rounded-xl border border-dashed p-4">
+                <p className="text-muted-foreground text-sm">
+                  Memuat ketersediaan…
+                </p>
+              </div>
+            ) : isQuoteError ? (
+              <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4">
+                <p className="text-sm font-medium">
+                  Gagal memuat ketersediaan
+                </p>
+                <p className="text-muted-foreground text-sm">
+                  {(isQuoteError as Error)?.message ??
+                    "Tidak dapat menghubungi server."}
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    void retryQuote();
+                  }}
+                >
+                  Coba lagi
+                </Button>
+              </div>
+            ) : quote ? (
+              quote.isAvailable && availableUnit ? (
                 <div className="flex flex-col gap-3 rounded-xl border p-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium">
-                      Unit {quote.fieldUnit.name} tersedia
+                      Unit {availableUnit.name} tersedia
+                      {otherUnitsCount > 0
+                        ? ` · +${otherUnitsCount} unit lain`
+                        : ""}
                     </p>
                     <Badge>Tersedia</Badge>
                   </div>
@@ -221,7 +242,7 @@ export function AvailabilitySheet({
                     <span>{formatCurrency(quote.totalPrice)}</span>
                   </div>
                   <p className="text-muted-foreground text-sm">
-                    Minimal DP {venue.minDownPaymentPercent}% ·{" "}
+                    Minimal DP {quote.minimumDownPaymentPercent}% ·{" "}
                     {formatCurrency(quote.minimumDownPayment)}
                   </p>
                 </div>
@@ -256,7 +277,7 @@ export function AvailabilitySheet({
           </FieldGroup>
         </div>
         <div className="flex flex-col gap-2 p-6">
-          {quote?.isAvailable ? (
+          {quote?.isAvailable && availableUnit ? (
             <Button asChild>
               <Link href={createBookingHref}>Lanjut buat booking</Link>
             </Button>
