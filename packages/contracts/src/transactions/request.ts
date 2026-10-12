@@ -14,6 +14,7 @@ export const createTransactionRequestSchema = z.object({
 
 export const voidTransactionRequestSchema = z.object({
   id: z.string().min(1, "ID transaksi wajib diisi."),
+  reason: z.string().trim().min(1, "Alasan void wajib diisi."),
 });
 
 export type CreateTransactionRequest = z.infer<
@@ -21,4 +22,12 @@ export type CreateTransactionRequest = z.infer<
 >;
 export type VoidTransactionRequest = z.infer<
   typeof voidTransactionRequestSchema
+>;
+
+export const verifyTransactionRequestSchema = z.object({
+  id: z.string().min(1, "ID transaksi wajib diisi."),
+});
+
+export type VerifyTransactionRequest = z.infer<
+  typeof verifyTransactionRequestSchema
 >;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { errorSchema } from "@repo/contracts/base/error";
 import { scheduleEntryStatusSchema } from "@repo/contracts/schedule";
 import { transactionStatusSchema } from "@repo/contracts/transactions";
 import { bookingSourceSchema } from "@repo/contracts/enums/booking-source";
@@ -62,3 +63,39 @@ export const bookingSchema = z.object({
 export const bookingsSchema = z.array(bookingSchema);
 
 export type Booking = z.infer<typeof bookingSchema>;
+
+export const availabilitySessionSchema = z.object({
+  startTime: timeSchema,
+  endTime: timeSchema,
+  pricePerSession: z.number().int().positive(),
+});
+
+export const availabilityResponseSchema = z.object({
+  isAvailable: z.boolean(),
+  sessions: z.array(availabilitySessionSchema),
+  totalPrice: z.number().int().nonnegative(),
+  minimumDownPaymentPercent: z.number().min(0).max(100),
+  minimumDownPayment: z.number().int().nonnegative(),
+  availableUnitIds: z.array(z.string().min(1)),
+  unavailableReason: z.string().min(1).optional(),
+});
+
+export type AvailabilitySession = z.infer<typeof availabilitySessionSchema>;
+export type AvailabilityResponse = z.infer<typeof availabilityResponseSchema>;
+
+export const bookingErrorCodeSchema = z.enum([
+  "BOOKING_NOT_FOUND",
+  "SLOT_UNAVAILABLE",
+  "TARIFF_NOT_FOUND",
+  "INSUFFICIENT_DOWN_PAYMENT",
+  "INVALID_STATUS_TRANSITION",
+  "RESCHEDULE_LIMIT_REACHED",
+  "CUSTOMER_INACTIVE",
+]);
+
+export const bookingErrorSchema = errorSchema.extend({
+  code: bookingErrorCodeSchema,
+});
+
+export type BookingErrorCode = z.infer<typeof bookingErrorCodeSchema>;
+export type BookingError = z.infer<typeof bookingErrorSchema>;

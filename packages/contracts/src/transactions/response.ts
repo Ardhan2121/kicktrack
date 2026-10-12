@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { errorSchema } from "@repo/contracts/base/error";
 import { transactionStatusSchema } from "@repo/contracts/enums/transaction-status";
 import { transactionTypeSchema } from "@repo/contracts/enums/transaction-type";
 
@@ -31,3 +32,16 @@ export const transactionsSchema = z.array(transactionSchema);
 
 export type TransactionBase = z.infer<typeof transactionBaseSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;
+
+export const transactionErrorCodeSchema = z.enum([
+  "TRANSACTION_NOT_FOUND",
+  "REFUND_EXCEEDS_NET",
+  "TRANSACTION_ALREADY_RESOLVED",
+]);
+
+export const transactionErrorSchema = errorSchema.extend({
+  code: transactionErrorCodeSchema,
+});
+
+export type TransactionErrorCode = z.infer<typeof transactionErrorCodeSchema>;
+export type TransactionError = z.infer<typeof transactionErrorSchema>;
