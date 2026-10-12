@@ -11,6 +11,7 @@ import { VenueSettingsModule } from "./venue-settings/venue-settings.module.js";
 import { FieldsModule } from "./fields/fields.module.js";
 import { PricingModule } from "./pricing/pricing.module.js";
 import { CustomersModule } from './customers/customers.module.js';
+import { EmployeesModule } from './employees/employees.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { CustomersModule } from './customers/customers.module.js';
     FieldsModule,
     PricingModule,
     CustomersModule,
+    EmployeesModule,
   ],
   controllers: [AppController],
   providers: [
