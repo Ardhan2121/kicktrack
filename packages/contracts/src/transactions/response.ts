@@ -29,4 +29,5 @@ export const transactionSchema = transactionBaseSchema.extend({
 
 export const transactionsSchema = z.array(transactionSchema);
 
+export type TransactionBase = z.infer<typeof transactionBaseSchema>;
 export type Transaction = z.infer<typeof transactionSchema>;
