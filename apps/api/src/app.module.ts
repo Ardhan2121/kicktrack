@@ -10,6 +10,7 @@ import { PrismaModule } from "./prisma/prisma.module.js";
 import { VenueSettingsModule } from "./venue-settings/venue-settings.module.js";
 import { FieldsModule } from "./fields/fields.module.js";
 import { PricingModule } from "./pricing/pricing.module.js";
+import { CustomersModule } from './customers/customers.module.js';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { PricingModule } from "./pricing/pricing.module.js";
     VenueSettingsModule,
     FieldsModule,
     PricingModule,
+    CustomersModule,
   ],
   controllers: [AppController],
   providers: [
