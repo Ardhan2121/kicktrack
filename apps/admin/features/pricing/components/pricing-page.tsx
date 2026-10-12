@@ -34,7 +34,7 @@ import { CircleDollarSign, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api/shared";
+import { toastApiError } from "@/lib/api/error-toast";
 import { usePricing } from "@/features/pricing/hooks/use-pricing";
 import { usePricingMutations } from "@/features/pricing/hooks/use-pricing-mutations";
 
@@ -64,32 +64,20 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function toastPricingError(error: unknown) {
-    if (error instanceof ApiError && error.code === "PRICING_RULE_OVERLAP") {
-      toast.error("Tarif bertumpuk dengan aturan aktif lain.");
-    } else if (
-      error instanceof ApiError &&
-      (error.code === "PRICING_RULE_NOT_FOUND" ||
-        error.code === "FIELD_TYPE_NOT_FOUND")
-    ) {
-      toast.error("Data sudah berubah, memuat ulang daftar.");
-      void mutate();
-    } else if (error instanceof ApiError) {
-      toast.error(error.message);
-    } else {
-      toast.error("Gagal menyimpan. Silakan coba lagi.");
-    }
-  }
+  const pricingErrorOptions = {
+    onCode: {
+      PRICING_RULE_NOT_FOUND: () => void mutate(),
+      FIELD_TYPE_NOT_FOUND: () => void mutate(),
+    },
+  };
 
   async function saveRule(values: CreatePricingRuleInput) {
     const isEditing = selectedRule !== undefined;
     try {
       await persistRule(selectedRule?.id, values);
-      toast.success(
-        isEditing ? "Tarif diperbarui." : "Tarif ditambahkan.",
-      );
+      toast.success(isEditing ? "Tarif diperbarui." : "Tarif ditambahkan.");
     } catch (error) {
-      toastPricingError(error);
+      toastApiError(error, pricingErrorOptions);
       throw error;
     }
   }
@@ -126,7 +114,7 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
         rule.isActive ? "Tarif dinonaktifkan." : "Tarif diaktifkan.",
       );
     } catch (error) {
-      toastPricingError(error);
+      toastApiError(error, pricingErrorOptions);
     }
   }
 

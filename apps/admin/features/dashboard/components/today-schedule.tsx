@@ -46,18 +46,18 @@ export function TodaySchedule() {
                   {booking.detail}
                 </p>
               </div>
-                  <div className="flex flex-col gap-1 sm:items-end">
-                    <span className="flex items-center gap-1.5 text-xs font-medium">
-                      <span
-                        className="size-2 shrink-0 rounded-full"
-                        style={{ background: paymentDot(booking.payment) }}
-                      />
-                      {booking.payment}
-                    </span>
-                    <span className="text-muted-foreground text-xs">
-                      {booking.status}
-                    </span>
-                  </div>
+              <div className="flex flex-col gap-1 sm:items-end">
+                <span className="flex items-center gap-1.5 text-xs font-medium">
+                  <span
+                    className="size-2 shrink-0 rounded-full"
+                    style={{ background: paymentDot(booking.payment) }}
+                  />
+                  {booking.payment}
+                </span>
+                <span className="text-muted-foreground text-xs">
+                  {booking.status}
+                </span>
+              </div>
             </div>
           </div>
         ))}

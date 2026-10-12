@@ -12,7 +12,7 @@ Hanya owner dan karyawan aktif yang dapat menggunakan aplikasi. Pelanggan tidak 
 
 ### BR-AUTH-002: Wewenang owner
 
-Owner memiliki seluruh akses karyawan serta dapat mengelola akun, tipe dan unit lapangan, jam operasional, tarif, minimal DP, Refund, Void transaksi terverifikasi, dashboard, dan laporan.
+Owner memiliki seluruh akses karyawan serta dapat mengelola akun, tipe dan unit lapangan, jam operasional, tarif, minimal DP, Void transaksi, dashboard, dan laporan.
 
 ### BR-AUTH-003: Riwayat akun
 
@@ -114,7 +114,7 @@ Setiap booking menyimpan sumber berupa WhatsApp, telepon, media sosial, datang l
 
 ### BR-BOOK-003: Syarat booking
 
-Booking hanya dapat dibuat jika Payment terverifikasi telah mencapai minimal DP dan seluruh sesi masih tersedia.
+Booking hanya dapat dibuat jika Payment telah mencapai minimal DP dan seluruh sesi masih tersedia. Pembayaran nol ditolak dan pembayaran melebihi harga final ditolak, sehingga booking baru selalu berstatus pembayaran `PartiallyPaid` atau `Paid`.
 
 ### BR-BOOK-004: Status awal
 
@@ -130,38 +130,38 @@ Persentase dan nominal minimal DP disimpan pada booking. Perubahan konfigurasi h
 
 ### BR-DP-003: DP saat konfirmasi
 
-Minimal DP merupakan syarat ketika booking dibuat. Refund atau Void setelahnya tidak mengubah status booking secara otomatis.
+Minimal DP merupakan syarat ketika booking dibuat. Void setelahnya tidak mengubah status booking secara otomatis.
 
 ## 8. Pembayaran
 
 ### BR-PAY-001: Jenis transaksi
 
-Jenis transaksi adalah `Payment` dan `Refund`. `Void` merupakan status untuk menonaktifkan catatan transaksi yang salah, bukan transaksi keuangan baru.
+Jenis transaksi hanya `Payment`, yaitu uang yang benar-benar diterima dari pelanggan. `Void` merupakan status untuk menonaktifkan catatan transaksi yang salah, bukan transaksi keuangan baru.
 
 ### BR-PAY-002: Dampak transaksi
 
-Hanya transaksi `Verified` yang memengaruhi pembayaran dan laporan.
+Hanya transaksi `Verified` yang memengaruhi pembayaran dan laporan. Transaksi `Void` diabaikan dalam perhitungan. Pencatatan oleh karyawan langsung dianggap terverifikasi karena karyawan wajib memastikan uang sudah diterima sebelum mencatat.
 
 ### BR-PAY-003: Payment
 
-Payment mencatat uang yang benar-benar diterima. Owner dan karyawan dapat mencatat dan memverifikasinya.
+Payment mencatat uang yang benar-benar diterima, minimal sebesar minimal DP dan maksimal sebesar harga final. Owner dan karyawan dapat mencatatnya. Pembayaran nol dan pembayaran melebihi harga final ditolak server.
 
-### BR-PAY-004: Refund
+### BR-PAY-004: DITUNDA (Refund)
 
-Refund mencatat uang yang benar-benar dikembalikan, misalnya akibat kelebihan pembayaran setelah reschedule. Hanya owner yang dapat memverifikasinya.
+Refund tidak tersedia pada MVP saat ini.
 
-### BR-PAY-005: Batas Refund
+### BR-PAY-005: DITUNDA
 
-Refund tidak boleh membuat pembayaran bersih menjadi negatif.
+Tidak berlaku selama Refund tidak tersedia.
 
 ### BR-PAY-006: Void
 
-Transaksi Pending dapat di-void oleh pencatat atau owner. Transaksi Verified hanya dapat di-void oleh owner. Void wajib memiliki alasan dan tidak menghapus catatan asli.
+Hanya owner yang dapat me-void transaksi dan wajib memiliki alasan. Void tidak menghapus catatan asli.
 
 ### BR-PAY-007: Pembayaran bersih
 
 ```text
-Pembayaran bersih = Payment terverifikasi - Refund terverifikasi
+Pembayaran bersih = total Payment non-Void
 ```
 
 ### BR-PAY-008: Sisa tagihan
@@ -172,14 +172,12 @@ Sisa tagihan = harga final - pembayaran bersih
 
 ### BR-PAY-009: Status pembayaran
 
-| Status          | Kondisi                             |
-| --------------- | ----------------------------------- |
-| `Unpaid`        | Pembayaran bersih = 0               |
-| `PartiallyPaid` | 0 < pembayaran bersih < harga final |
-| `Paid`          | Pembayaran bersih = harga final     |
-| `Overpaid`      | Pembayaran bersih > harga final     |
+| Status          | Kondisi                         |
+| --------------- | ------------------------------- |
+| `PartiallyPaid` | pembayaran bersih < harga final |
+| `Paid`          | pembayaran bersih = harga final |
 
-Status pembayaran dihitung sistem dan tidak dapat dipilih manual.
+Status pembayaran dihitung sistem dan tidak dapat dipilih manual. Status `Unpaid` tidak mungkin terjadi karena booking tanpa DP ditolak, dan status `Overpaid` tidak mungkin terjadi karena pembayaran melebihi harga final ditolak.
 
 ## 9. Status Booking
 
@@ -208,7 +206,9 @@ Booking yang telah `Completed` atau `NoShow` tetap tercatat pada unit dan sesi y
 
 Karyawan mencatat `CheckedIn`, `Completed`, dan `NoShow`. Sistem tidak mengubah status otomatis berdasarkan waktu pada MVP.
 
-## 10. Reschedule
+## 10. Reschedule (DITUNDA)
+
+> Bagian ini DITUNDA dan tidak berlaku untuk MVP saat ini. Aturan di bawah disimpan sebagai referensi dan belum diimplementasikan.
 
 ### BR-RSCH-001: Booking yang dapat dipindahkan
 
@@ -230,9 +230,9 @@ Jadwal lama tetap berlaku sampai jadwal baru berhasil divalidasi dan disimpan.
 
 Harga dihitung ulang menggunakan tarif jadwal baru. Transaksi lama tetap terhubung dan status pembayaran dihitung ulang terhadap harga baru.
 
-### BR-RSCH-006: Selisih harga
+### BR-RSCH-006: Selisih harga (DITUNDA)
 
-Harga yang lebih tinggi menghasilkan sisa tagihan. Kelebihan pembayaran akibat harga lebih rendah dapat dikembalikan melalui Refund terverifikasi.
+Mengikuti penundaan reschedule. Selama reschedule belum tersedia, tidak ada perubahan harga setelah booking dibuat.
 
 ### BR-RSCH-007: Riwayat
 
@@ -263,7 +263,7 @@ Nilai booking dan performa lapangan dikelompokkan berdasarkan tanggal bermain.
 
 ### BR-RPT-002: Periode transaksi
 
-Payment dan Refund dikelompokkan berdasarkan tanggal transaksi.
+Payment dikelompokkan berdasarkan tanggal transaksi.
 
 ### BR-RPT-003: Sisa tagihan laporan
 
@@ -273,7 +273,7 @@ Sisa tagihan laporan adalah jumlah sisa tagihan positif dari seluruh booking.
 
 ### BR-HIST-001: Aktivitas wajib dicatat
 
-Perubahan status, reschedule, verifikasi transaksi, Refund, dan Void wajib masuk riwayat.
+Perubahan status dan Void wajib masuk riwayat. (Reschedule dan Refund ditunda.)
 
 ### BR-HIST-002: Data riwayat
 

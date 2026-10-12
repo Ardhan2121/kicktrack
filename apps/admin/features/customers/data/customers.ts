@@ -2,7 +2,7 @@ import type { Customer } from "@repo/contracts/customers";
 
 // Mock sementara (tanpa .parse agar tidak ikut rusak saat kontrak berubah).
 // Hapus file ini saat halaman yang memakai fallback sudah di-wire ke API.
-const customers = ([
+const customers = [
   {
     id: "cus-garuda-muda",
     name: "Raka Pratama",
@@ -78,8 +78,8 @@ const customers = ([
         id: "TRX-8832",
         bookingId: "BKG-1042",
         createdAt: "2026-10-01T14:20:00+07:00",
-        type: "refund",
-        status: "pending",
+        type: "payment",
+        status: "void",
         amount: 100000,
       },
     ],
@@ -337,7 +337,7 @@ const customers = ([
       },
     ],
   },
-] as unknown as Customer[]);
+] as unknown as Customer[];
 
 export function getCustomers(): Customer[] {
   return customers.map((customer) => ({ ...customer }));

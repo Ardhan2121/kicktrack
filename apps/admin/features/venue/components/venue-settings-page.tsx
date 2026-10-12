@@ -35,7 +35,7 @@ import { Save } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api/shared";
+import { toastApiError } from "@/lib/api/error-toast";
 import { indonesiaTimezoneOptions } from "@/features/venue/data/timezones";
 import { useVenueSettings } from "@/features/venue/hooks/use-venue-settings";
 import { useUpdateVenueSettings } from "@/features/venue/hooks/use-update-venue-settings";
@@ -66,13 +66,11 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
       await mutate();
       toast.success("Pengaturan venue disimpan.");
     } catch (error) {
-      if (error instanceof ApiError && error.code === "FORBIDDEN") {
-        toast.error("Hanya owner yang dapat mengubah pengaturan.");
-      } else if (error instanceof ApiError) {
-        toast.error(error.message);
-      } else {
-        toast.error("Gagal menyimpan. Silakan coba lagi.");
-      }
+      toastApiError(error, {
+        overrides: {
+          FORBIDDEN: "Hanya owner yang dapat mengubah pengaturan.",
+        },
+      });
     }
   }
 

@@ -39,7 +39,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
   );
   const booking = liveBooking ?? initialBooking;
   const verifiedPayments = booking.payments
-    .filter((payment) => payment.status === "verified")
+    .filter((payment) => payment.status !== "void")
     .reduce((total, payment) => total + payment.amount, 0);
   const outstanding = Math.max(booking.totalPrice - verifiedPayments, 0);
   const startTime = booking.sessions[0]?.startTime ?? "-";
@@ -167,11 +167,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
                       <TableCell>{formatDateTime(payment.createdAt)}</TableCell>
                       <TableCell>
                         <Badge variant="outline">
-                          {payment.status === "verified"
-                            ? "Verified"
-                            : payment.status === "pending"
-                              ? "Pending"
-                              : "Void"}
+                          {payment.status === "void" ? "Void" : "Verified"}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">

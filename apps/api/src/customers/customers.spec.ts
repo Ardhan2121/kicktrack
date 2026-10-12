@@ -1,15 +1,10 @@
-import {
-  ConflictException,
-  NotFoundException,
-} from "@nestjs/common";
+import { ConflictException, NotFoundException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
 import type { PrismaService } from "../prisma/prisma.service.js";
 import { CustomersService } from "./customers.service.js";
 
-function mockPrisma(
-  overrides: { customer?: Record<string, unknown> } = {},
-) {
+function mockPrisma(overrides: { customer?: Record<string, unknown> } = {}) {
   return {
     customer: {
       findMany: vi.fn().mockResolvedValue([]),
@@ -156,9 +151,11 @@ describe("CustomersService", () => {
     const tenDaysAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
     const prisma = mockPrisma({
       customer: {
-        findUnique: vi.fn().mockResolvedValue(
-          customerRow({ createdAt: tenDaysAgo, bookings: [] }),
-        ),
+        findUnique: vi
+          .fn()
+          .mockResolvedValue(
+            customerRow({ createdAt: tenDaysAgo, bookings: [] }),
+          ),
       },
     });
     const result = await new CustomersService(prisma).get("c1");
@@ -218,7 +215,7 @@ describe("CustomersService", () => {
     );
   });
 
-  it("netPaid kurangi refund, abaikan void → outstanding benar", async () => {
+  it("netPaid jumlahkan payment non-void + down-payment lama, abaikan void → outstanding benar", async () => {
     const bookings = [
       bookingRow({
         totalPrice: 200000,
@@ -235,7 +232,7 @@ describe("CustomersService", () => {
             id: "t2",
             bookingId: "b1",
             createdAt: new Date("2026-09-02T10:00:00Z"),
-            type: "refund",
+            type: "payment",
             status: "verified",
             amount: 20000,
           },
@@ -247,6 +244,14 @@ describe("CustomersService", () => {
             status: "void",
             amount: 50000,
           },
+          {
+            id: "t4",
+            bookingId: "b1",
+            createdAt: new Date("2026-09-04T10:00:00Z"),
+            type: "down-payment",
+            status: "verified",
+            amount: 30000,
+          },
         ],
       }),
     ];
@@ -256,9 +261,9 @@ describe("CustomersService", () => {
       },
     });
     const result = await new CustomersService(prisma).get("c1");
-    expect(result.bookings[0]?.netPaid).toBe(80000);
-    expect(result.bookings[0]?.outstanding).toBe(120000);
-    expect(result.statistics.netPayments).toBe(80000);
+    expect(result.bookings[0]?.netPaid).toBe(150000);
+    expect(result.bookings[0]?.outstanding).toBe(50000);
+    expect(result.statistics.netPayments).toBe(150000);
   });
 
   it("nonaktifkan → sukses", async () => {
@@ -291,7 +296,10 @@ describe("CustomersService", () => {
     expect(prisma.customer.findMany).toHaveBeenCalledWith({
       where: {
         isActive: false,
-        OR: [{ name: { contains: "budi" } }, { teamName: { contains: "budi" } }],
+        OR: [
+          { name: { contains: "budi" } },
+          { teamName: { contains: "budi" } },
+        ],
       },
       include: expect.anything(),
       orderBy: { name: "asc" },

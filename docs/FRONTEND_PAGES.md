@@ -9,20 +9,20 @@ Dokumen ini memuat daftar halaman frontend MVP KickTrack berdasarkan `docs/PRD.m
 
 ## Halaman Utama
 
-| Status | Halaman            | Route                       | Akses              | Isi Utama                                                                                               |
-| :----: | ------------------ | --------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
-|  [x]   | Login              | `/login`                    | Publik             | Form email dan kata sandi untuk owner dan karyawan aktif.                                               |
-|  [ ]   | Dashboard          | `/dashboard`                | Owner              | Ringkasan booking, penggunaan sesi, pendapatan, tagihan, performa lapangan, dan segmen pelanggan.       |
-|  [x]   | Jadwal Lapangan    | `/schedule`                 | Owner dan karyawan | Kalender atau timeline per unit, filter tanggal dan tipe lapangan, serta pengecekan slot dan harga.     |
-|  [x]   | Daftar Booking     | `/bookings`                 | Owner dan karyawan | Daftar booking dengan pencarian dan filter berdasarkan tanggal, status booking, dan status pembayaran.  |
-|  [x]   | Buat Booking       | `/bookings/new`             | Owner dan karyawan | Memilih pelanggan, sumber booking, jadwal, melihat harga dan minimal DP, lalu mencatat pembayaran awal. |
-|  [x]   | Detail Booking     | `/bookings/[id]`            | Owner dan karyawan | Jadwal, rincian sesi dan harga, pembayaran, status, serta riwayat perubahan booking.                    |
-|  [ ]   | Reschedule Booking | `/bookings/[id]/reschedule` | Owner dan karyawan | Memilih jadwal baru, melihat perubahan harga, dan mencatat alasan reschedule.                           |
-|  [x]   | Daftar Pelanggan   | `/customers`                | Owner dan karyawan | Pencarian pelanggan, filter segmen dan status, serta penambahan pelanggan.                              |
-|  [x]   | Detail Pelanggan   | `/customers/[id]`           | Owner dan karyawan | Profil, statistik kunjungan, segmen, riwayat booking, pembayaran, preferensi, dan catatan internal.     |
-|  [x]   | Transaksi          | `/transactions`             | Owner dan karyawan | Daftar Payment dan Refund beserta status Pending, Verified, atau Void.                                  |
-|  [ ]   | Laporan            | `/reports`                  | Owner              | Analitik periode, nilai booking, pembayaran bersih, sisa tagihan, performa lapangan, dan pelanggan.     |
-|  [ ]   | Riwayat Aktivitas  | `/activity`                 | Owner              | Audit perubahan status, reschedule, verifikasi transaksi, Refund, dan Void.                             |
+| Status | Halaman                      | Route                       | Akses              | Isi Utama                                                                                               |
+| :----: | ---------------------------- | --------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
+|  [x]   | Login                        | `/login`                    | Publik             | Form email dan kata sandi untuk owner dan karyawan aktif.                                               |
+|  [ ]   | Dashboard                    | `/dashboard`                | Owner              | Ringkasan booking, penggunaan sesi, pendapatan, tagihan, performa lapangan, dan segmen pelanggan.       |
+|  [x]   | Jadwal Lapangan              | `/schedule`                 | Owner dan karyawan | Kalender atau timeline per unit, filter tanggal dan tipe lapangan, serta pengecekan slot dan harga.     |
+|  [x]   | Daftar Booking               | `/bookings`                 | Owner dan karyawan | Daftar booking dengan pencarian dan filter berdasarkan tanggal, status booking, dan status pembayaran.  |
+|  [x]   | Buat Booking                 | `/bookings/new`             | Owner dan karyawan | Memilih pelanggan, sumber booking, jadwal, melihat harga dan minimal DP, lalu mencatat pembayaran awal. |
+|  [x]   | Detail Booking               | `/bookings/[id]`            | Owner dan karyawan | Jadwal, rincian sesi dan harga, pembayaran, status, serta riwayat perubahan booking.                    |
+|  [ ]   | Reschedule Booking (DITUNDA) | `/bookings/[id]/reschedule` | -                  | Ditunda, tidak dikerjakan pada MVP saat ini.                                                            |
+|  [x]   | Daftar Pelanggan             | `/customers`                | Owner dan karyawan | Pencarian pelanggan, filter segmen dan status, serta penambahan pelanggan.                              |
+|  [x]   | Detail Pelanggan             | `/customers/[id]`           | Owner dan karyawan | Profil, statistik kunjungan, segmen, riwayat booking, pembayaran, preferensi, dan catatan internal.     |
+|  [x]   | Transaksi                    | `/transactions`             | Owner dan karyawan | Daftar Payment beserta status Verified atau Void.                                                       |
+|  [ ]   | Laporan                      | `/reports`                  | Owner              | Analitik periode, nilai booking, pembayaran bersih, sisa tagihan, performa lapangan, dan pelanggan.     |
+|  [ ]   | Riwayat Aktivitas            | `/activity`                 | Owner              | Audit perubahan status dan Void.                                                                        |
 
 ## Halaman Pengaturan Owner
 
@@ -64,15 +64,13 @@ Aksi berikut dibuat sebagai dialog atau drawer agar jumlah route tetap sederhana
 - Tambah dan edit unit lapangan.
 - Tambah dan edit tarif.
 - Catat Payment.
-- Catat Refund.
-- Verifikasi transaksi.
-- Void transaksi beserta alasannya.
+- Void transaksi beserta alasannya (owner saja).
 - Check-in pelanggan.
 - Tandai booking selesai.
 - Tandai booking sebagai no-show.
 - Konfirmasi penonaktifan data.
 
-Pembuatan booking dan reschedule tetap menggunakan halaman tersendiri karena memiliki alur dan validasi yang lebih kompleks.
+Pembuatan booking tetap menggunakan halaman tersendiri karena memiliki alur dan validasi yang lebih kompleks. (Reschedule DITUNDA.)
 
 ## Urutan Pengerjaan
 

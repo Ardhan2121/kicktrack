@@ -5,22 +5,18 @@ import type {
 
 export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
   payment: "Payment",
-  refund: "Refund",
 };
 
 export const TRANSACTION_STATUS_LABELS: Record<TransactionStatus, string> = {
-  pending: "Pending",
   verified: "Verified",
   void: "Void",
 };
 
 export const TRANSACTION_TYPE_OPTIONS = [
   { label: "Payment", value: "payment" },
-  { label: "Refund", value: "refund" },
 ] as const;
 
 export const TRANSACTION_STATUS_OPTIONS = [
-  { label: "Pending", value: "pending" },
   { label: "Verified", value: "verified" },
   { label: "Void", value: "void" },
 ] as const;

@@ -95,7 +95,10 @@ export function AvailabilitySheet({
   const availableUnit = quote?.availableUnitIds[0]
     ? fields.units.find((unit) => unit.id === quote.availableUnitIds[0])
     : undefined;
-  const otherUnitsCount = Math.max((quote?.availableUnitIds.length ?? 0) - 1, 0);
+  const otherUnitsCount = Math.max(
+    (quote?.availableUnitIds.length ?? 0) - 1,
+    0,
+  );
 
   const createBookingHref = `/bookings/new?${new URLSearchParams({
     fieldTypeId,
@@ -192,9 +195,7 @@ export function AvailabilitySheet({
               </div>
             ) : isQuoteError ? (
               <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4">
-                <p className="text-sm font-medium">
-                  Gagal memuat ketersediaan
-                </p>
+                <p className="text-sm font-medium">Gagal memuat ketersediaan</p>
                 <p className="text-muted-foreground text-sm">
                   {(isQuoteError as Error)?.message ??
                     "Tidak dapat menghubungi server."}

@@ -7,8 +7,7 @@ export type Preset = (typeof PRESETS)[number];
 export const KILAS = {
   nilaiBooking: "Rp12,4jt",
   payment: "Rp9,8jt",
-  refund: "Rp450rb",
-  bersih: "Rp9,35jt",
+  bersih: "Rp9,8jt",
   tagihan: "Rp3,05jt",
 } as const;
 export type Kilas = typeof KILAS;
@@ -54,11 +53,46 @@ export type FieldRow = {
   revenue: string;
 };
 export const FIELD_ROWS: readonly FieldRow[] = [
-  { unit: "A1", tipe: "Tipe A", booking: 22, sesi: "34 sesi", ok: 82, revenue: "Rp4,1jt" },
-  { unit: "A2", tipe: "Tipe A", booking: 18, sesi: "29 sesi", ok: 70, revenue: "Rp3,4jt" },
-  { unit: "A3", tipe: "Tipe A", booking: 12, sesi: "21 sesi", ok: 51, revenue: "Rp2,2jt" },
-  { unit: "B1", tipe: "Tipe B", booking: 9, sesi: "16 sesi", ok: 44, revenue: "Rp1,5jt" },
-  { unit: "B2", tipe: "Tipe B", booking: 6, sesi: "11 sesi", ok: 31, revenue: "Rp950rb" },
+  {
+    unit: "A1",
+    tipe: "Tipe A",
+    booking: 22,
+    sesi: "34 sesi",
+    ok: 82,
+    revenue: "Rp4,1jt",
+  },
+  {
+    unit: "A2",
+    tipe: "Tipe A",
+    booking: 18,
+    sesi: "29 sesi",
+    ok: 70,
+    revenue: "Rp3,4jt",
+  },
+  {
+    unit: "A3",
+    tipe: "Tipe A",
+    booking: 12,
+    sesi: "21 sesi",
+    ok: 51,
+    revenue: "Rp2,2jt",
+  },
+  {
+    unit: "B1",
+    tipe: "Tipe B",
+    booking: 9,
+    sesi: "16 sesi",
+    ok: 44,
+    revenue: "Rp1,5jt",
+  },
+  {
+    unit: "B2",
+    tipe: "Tipe B",
+    booking: 6,
+    sesi: "11 sesi",
+    ok: 31,
+    revenue: "Rp950rb",
+  },
 ] as const;
 
 export type Segment = {
@@ -69,14 +103,41 @@ export type Segment = {
   fill: string;
 };
 export const SEGMENTS: readonly Segment[] = [
-  { key: "baru", name: "Baru", count: 18, share: "30%", fill: "var(--chart-1)" },
-  { key: "aktif", name: "Aktif", count: 24, share: "40%", fill: "var(--chart-2)" },
-  { key: "loyal", name: "Loyal", count: 11, share: "18%", fill: "var(--chart-4)" },
-  { key: "pasif", name: "Pasif", count: 7, share: "12%", fill: "var(--chart-3)" },
+  {
+    key: "baru",
+    name: "Baru",
+    count: 18,
+    share: "30%",
+    fill: "var(--chart-1)",
+  },
+  {
+    key: "aktif",
+    name: "Aktif",
+    count: 24,
+    share: "40%",
+    fill: "var(--chart-2)",
+  },
+  {
+    key: "loyal",
+    name: "Loyal",
+    count: 11,
+    share: "18%",
+    fill: "var(--chart-4)",
+  },
+  {
+    key: "pasif",
+    name: "Pasif",
+    count: 7,
+    share: "12%",
+    fill: "var(--chart-3)",
+  },
 ] as const;
 export const SEGMENT_TOTAL = 60;
 
-export const REPEAT = { count: 35, note: "pelanggan ≥2 booking selesai" } as const;
+export const REPEAT = {
+  count: 35,
+  note: "pelanggan ≥2 booking selesai",
+} as const;
 
 export type TopCustomer = { name: string; detail: string; tag: string };
 export const TOP_CUSTOMERS: readonly TopCustomer[] = [
@@ -92,7 +153,22 @@ export type TagihanRow = {
   sisa: string;
 };
 export const TAGIHAN_ROWS: readonly TagihanRow[] = [
-  { id: "BK-1042", customer: "Falcon FC", jadwal: "Besok 10.00", sisa: "Rp100rb" },
-  { id: "BK-1045", customer: "Orion United", jadwal: "Besok 19.00", sisa: "Rp200rb" },
-  { id: "BK-1051", customer: "Satria Selatan", jadwal: "Jumat 13.00", sisa: "Rp150rb" },
+  {
+    id: "BK-1042",
+    customer: "Falcon FC",
+    jadwal: "Besok 10.00",
+    sisa: "Rp100rb",
+  },
+  {
+    id: "BK-1045",
+    customer: "Orion United",
+    jadwal: "Besok 19.00",
+    sisa: "Rp200rb",
+  },
+  {
+    id: "BK-1051",
+    customer: "Satria Selatan",
+    jadwal: "Jumat 13.00",
+    sisa: "Rp150rb",
+  },
 ] as const;

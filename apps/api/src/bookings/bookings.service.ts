@@ -22,7 +22,7 @@ import {
 
 const MAX_CODE_ATTEMPTS = 5;
 const INITIAL_STATUS = "booked";
-const DOWN_PAYMENT_TYPE = "down-payment";
+const PAYMENT_TYPE = "payment";
 const VERIFIED_STATUS = "verified";
 
 interface BookingResponseRow {
@@ -99,7 +99,7 @@ export class BookingsService {
     const unitId = this.resolveUnitId(input, quote);
 
     if (
-      input.paymentAmount > 0 &&
+      input.paymentAmount <= 0 ||
       input.paymentAmount < quote.minimumDownPayment
     ) {
       throw new BadRequestException({
@@ -107,21 +107,24 @@ export class BookingsService {
         message: `Uang muka minimal ${quote.minimumDownPayment}.`,
       });
     }
+    if (input.paymentAmount > quote.totalPrice) {
+      throw new BadRequestException({
+        code: "PAYMENT_EXCEEDS_TOTAL",
+        message: `Pembayaran tidak boleh melebihi total ${quote.totalPrice}.`,
+      });
+    }
 
     for (let attempt = 1; ; attempt += 1) {
       try {
-        const created = await this.insertBooking(
-          input,
-          actorId,
-          unitId,
-          quote,
-        );
+        const created = await this.insertBooking(input, actorId, unitId, quote);
         return this.toBooking(created as BookingResponseRow);
       } catch (error) {
         const target = isUniqueViolation(error);
         if (
           target &&
-          target.some((field) => field === "code" || field === "receiptNumber") &&
+          target.some(
+            (field) => field === "code" || field === "receiptNumber",
+          ) &&
           attempt < MAX_CODE_ATTEMPTS
         ) {
           continue;
@@ -221,21 +224,17 @@ export class BookingsService {
             pricePerSession: session.pricePerSession,
           })),
         },
-        ...(input.paymentAmount > 0
-          ? {
-              transactions: {
-                create: {
-                  receiptNumber: newReceiptNumber(todayIsoDate()),
-                  type: DOWN_PAYMENT_TYPE,
-                  status: VERIFIED_STATUS,
-                  amount: input.paymentAmount,
-                  createdById: actorId,
-                  verifiedById: actorId,
-                  verifiedAt: new Date(),
-                },
-              },
-            }
-          : {}),
+        transactions: {
+          create: {
+            receiptNumber: newReceiptNumber(todayIsoDate()),
+            type: PAYMENT_TYPE,
+            status: VERIFIED_STATUS,
+            amount: input.paymentAmount,
+            createdById: actorId,
+            verifiedById: actorId,
+            verifiedAt: new Date(),
+          },
+        },
       },
       include: {
         customer: true,

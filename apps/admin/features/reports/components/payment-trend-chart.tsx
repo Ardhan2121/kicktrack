@@ -64,11 +64,9 @@ export function PaymentTrendChart() {
           </span>
         </div>
         <div className="flex flex-col items-end gap-1 text-xs">
-          <span className="font-medium tabular-nums">
-            {KILAS.payment} − {KILAS.refund}
-          </span>
+          <span className="font-medium tabular-nums">{KILAS.payment}</span>
           <span className="text-muted-foreground">
-            payment − refund · per tanggal transaksi
+            payment · per tanggal transaksi
           </span>
         </div>
       </CardFooter>

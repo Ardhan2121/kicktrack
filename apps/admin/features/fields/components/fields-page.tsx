@@ -26,7 +26,7 @@ import { Map, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api/shared";
+import { toastApiError } from "@/lib/api/error-toast";
 import { useFields } from "@/features/fields/hooks/use-fields";
 import { useFieldMutations } from "@/features/fields/hooks/use-field-mutations";
 
@@ -44,8 +44,11 @@ interface FieldsPageProps {
 
 export function FieldsPage({ initialFields }: FieldsPageProps) {
   const { fields, mutate } = useFields(initialFields);
-  const { saveType, saveUnit, changeStatus: updateStatus } =
-    useFieldMutations();
+  const {
+    saveType,
+    saveUnit,
+    changeStatus: updateStatus,
+  } = useFieldMutations();
   const fieldTypes = fields?.types ?? initialFields.types;
   const fieldUnits = fields?.units ?? initialFields.units;
   const [selectedFieldType, setSelectedFieldType] = useState<FieldType>();
@@ -56,25 +59,12 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
   const [unitFormOpen, setUnitFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function toastFieldError(error: unknown) {
-    if (
-      error instanceof ApiError &&
-      error.code === "FIELD_TYPE_HAS_ACTIVE_UNITS"
-    ) {
-      toast.error("Nonaktifkan dulu semua unit aktif tipe ini.");
-    } else if (
-      error instanceof ApiError &&
-      (error.code === "FIELD_TYPE_NOT_FOUND" ||
-        error.code === "FIELD_UNIT_NOT_FOUND")
-    ) {
-      toast.error("Data sudah berubah, memuat ulang daftar.");
-      void mutate();
-    } else if (error instanceof ApiError) {
-      toast.error(error.message);
-    } else {
-      toast.error("Gagal menyimpan. Silakan coba lagi.");
-    }
-  }
+  const fieldErrorOptions = {
+    onCode: {
+      FIELD_TYPE_NOT_FOUND: () => void mutate(),
+      FIELD_UNIT_NOT_FOUND: () => void mutate(),
+    },
+  };
 
   async function saveFieldType(values: CreateFieldTypeInput) {
     const isEditing = selectedFieldType !== undefined;
@@ -84,7 +74,7 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
         isEditing ? "Tipe lapangan diperbarui." : "Tipe lapangan ditambahkan.",
       );
     } catch (error) {
-      toastFieldError(error);
+      toastApiError(error, fieldErrorOptions);
       throw error;
     }
   }
@@ -97,7 +87,7 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
         isEditing ? "Unit lapangan diperbarui." : "Unit lapangan ditambahkan.",
       );
     } catch (error) {
-      toastFieldError(error);
+      toastApiError(error, fieldErrorOptions);
       throw error;
     }
   }
@@ -114,7 +104,7 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
           : `${entityLabel} diaktifkan.`,
       );
     } catch (error) {
-      toastFieldError(error);
+      toastApiError(error, fieldErrorOptions);
     }
   }
 

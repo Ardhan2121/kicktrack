@@ -25,7 +25,10 @@ interface SchedulePageProps {
   venueSettings: VenueSettings;
 }
 
-export function SchedulePage({ initialFields, venueSettings }: SchedulePageProps) {
+export function SchedulePage({
+  initialFields,
+  venueSettings,
+}: SchedulePageProps) {
   const [date, setDate] = useState(todayDateString());
   const [fieldTypeId, setFieldTypeId] = useState("all");
   const [selectedSlot, setSelectedSlot] = useState<ScheduleSlotSelection>();
@@ -38,7 +41,10 @@ export function SchedulePage({ initialFields, venueSettings }: SchedulePageProps
     isLoading: isScheduleLoading,
     isError: isScheduleError,
     retry: retrySchedule,
-  } = useSchedule({ date, fieldTypeId: fieldTypeId !== "all" ? fieldTypeId : undefined });
+  } = useSchedule({
+    date,
+    fieldTypeId: fieldTypeId !== "all" ? fieldTypeId : undefined,
+  });
   const entries = scheduleEntries ?? [];
 
   const operatingHour = useMemo(() => {

@@ -26,11 +26,18 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@repo/ui/components/empty";
-import { MoreHorizontal, Pencil, Plus, UserCheck, UsersRound, UserX } from "lucide-react";
+import {
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  UserCheck,
+  UsersRound,
+  UserX,
+} from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api/shared";
+import { toastApiError } from "@/lib/api/error-toast";
 import { useEmployees } from "@/features/employees/hooks/use-employees";
 import { useEmployeeMutations } from "@/features/employees/hooks/use-employee-mutations";
 
@@ -56,30 +63,19 @@ export function EmployeesPage({ initialEmployees }: EmployeesPageProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function toastEmployeeError(error: unknown) {
-    if (error instanceof ApiError && error.code === "EMPLOYEE_EMAIL_CONFLICT") {
-      toast.error("Email sudah dipakai karyawan lain.");
-    } else if (
-      error instanceof ApiError &&
-      error.code === "EMPLOYEE_NOT_FOUND"
-    ) {
-      toast.error("Data sudah berubah, memuat ulang daftar.");
-      void mutate();
-    } else if (error instanceof ApiError && error.code === "FORBIDDEN") {
-      toast.error("Hanya owner yang dapat mengelola karyawan.");
-    } else if (error instanceof ApiError) {
-      toast.error(error.message);
-    } else {
-      toast.error("Gagal menyimpan. Silakan coba lagi.");
-    }
-  }
+  const employeeErrorOptions = {
+    overrides: {
+      FORBIDDEN: "Hanya owner yang dapat mengelola karyawan.",
+    },
+    onCode: { EMPLOYEE_NOT_FOUND: () => void mutate() },
+  };
 
   async function createEmployee(values: CreateEmployeeInput) {
     try {
       await persistEmployee(undefined, values);
       toast.success("Karyawan ditambahkan.");
     } catch (error) {
-      toastEmployeeError(error);
+      toastApiError(error, employeeErrorOptions);
       throw error;
     }
   }
@@ -90,7 +86,7 @@ export function EmployeesPage({ initialEmployees }: EmployeesPageProps) {
       await persistEmployee(selectedEmployee.id, values);
       toast.success("Karyawan diperbarui.");
     } catch (error) {
-      toastEmployeeError(error);
+      toastApiError(error, employeeErrorOptions);
       throw error;
     }
   }
@@ -104,7 +100,7 @@ export function EmployeesPage({ initialEmployees }: EmployeesPageProps) {
       setStatusOpen(false);
       setStatusEmployee(undefined);
     } catch (error) {
-      toastEmployeeError(error);
+      toastApiError(error, employeeErrorOptions);
       throw error;
     }
   }

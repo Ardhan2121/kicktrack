@@ -97,6 +97,10 @@ export function BookingSummary({
               <p className="text-destructive text-sm">
                 Payment awal belum memenuhi minimal DP.
               </p>
+            ) : initialPayment > quote.totalPrice ? (
+              <p className="text-destructive text-sm">
+                Payment awal melebihi total harga.
+              </p>
             ) : (
               <p className="text-muted-foreground text-sm">
                 Payment awal memenuhi minimal DP.

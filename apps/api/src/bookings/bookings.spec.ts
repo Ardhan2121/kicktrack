@@ -40,7 +40,9 @@ function p2002(target: string[]) {
   });
 }
 
-function quote(overrides: Partial<AvailabilityResponse> = {}): AvailabilityResponse {
+function quote(
+  overrides: Partial<AvailabilityResponse> = {},
+): AvailabilityResponse {
   return {
     isAvailable: true,
     sessions: [
@@ -59,7 +61,7 @@ function createdRow(overrides: Record<string, unknown> = {}) {
   return {
     id: "b1",
     code: "BK-20261017-X7K2",
-    source: "datang-langsung",
+    source: "walk-in",
     date: "2026-10-17",
     status: "booked",
     totalPrice: 220000,
@@ -81,12 +83,12 @@ function createdRow(overrides: Record<string, unknown> = {}) {
 
 const baseInput = {
   customerId: "c1",
-  source: "datang-langsung",
+  source: "walk-in",
   fieldTypeId: "t1",
   date: "2026-10-17",
   startTime: "15:00",
   sessionCount: 2,
-  paymentAmount: 0,
+  paymentAmount: 150000,
 } as const;
 
 const activeCustomer = { id: "c1", isActive: true };
@@ -98,29 +100,21 @@ describe("booking-code helper", () => {
   });
 
   it("dua kode berurutan tidak sama", () => {
-    expect(newBookingCode("2026-10-17")).not.toBe(
-      newBookingCode("2026-10-17"),
-    );
+    expect(newBookingCode("2026-10-17")).not.toBe(newBookingCode("2026-10-17"));
   });
 });
 
 describe("BookingsService", () => {
-  it("sukses tanpa bayar → code terisi, tanpa transaksi", async () => {
-    const created = createdRow();
+  it("bayar 0 ditolak → 400 INSUFFICIENT_DOWN_PAYMENT", async () => {
     const prisma = mockPrisma({
       customer: { findUnique: vi.fn().mockResolvedValue(activeCustomer) },
-      booking: { create: vi.fn().mockResolvedValue(created) },
     });
     const service = new BookingsService(prisma, mockAvailability(quote()));
-    const result = await service.create({ ...baseInput }, "kasir1");
-    expect(prisma.booking.create).toHaveBeenCalledOnce();
-    const data = (prisma.booking.create as ReturnType<typeof vi.fn>).mock
-      .calls[0][0].data;
-    expect(data.code).toMatch(/^BK-20261017-[A-Z2-9]{4}$/);
-    expect(data.status).toBe("booked");
-    expect(data.transactions).toBeUndefined();
-    expect(result.code).toBe("BK-20261017-X7K2");
-    expect(result.payments).toEqual([]);
+    const error = await service
+      .create({ ...baseInput, paymentAmount: 0 }, "kasir1")
+      .catch((e) => e);
+    expect(codeOf(error)).toBe("INSUFFICIENT_DOWN_PAYMENT");
+    expect(prisma.booking.create).not.toHaveBeenCalled();
   });
 
   it("sukses dengan DP cukup → transaksi verified ikut terbuat", async () => {
@@ -145,7 +139,7 @@ describe("BookingsService", () => {
       "kasir1",
     );
     const data = (prisma.booking.create as ReturnType<typeof vi.fn>).mock
-      .calls[0][0].data;
+      .calls[0]![0].data;
     expect(data.transactions.create.receiptNumber).toMatch(
       /^KW-\d{8}-[A-Z2-9]{4}$/,
     );
@@ -160,7 +154,9 @@ describe("BookingsService", () => {
       customer: { findUnique: vi.fn().mockResolvedValue(null) },
     });
     const service = new BookingsService(prisma, mockAvailability(quote()));
-    const error = await service.create({ ...baseInput }, "kasir1").catch((e) => e);
+    const error = await service
+      .create({ ...baseInput }, "kasir1")
+      .catch((e) => e);
     expect(codeOf(error)).toBe("CUSTOMER_NOT_FOUND");
   });
 
@@ -171,7 +167,9 @@ describe("BookingsService", () => {
       },
     });
     const service = new BookingsService(prisma, mockAvailability(quote()));
-    const error = await service.create({ ...baseInput }, "kasir1").catch((e) => e);
+    const error = await service
+      .create({ ...baseInput }, "kasir1")
+      .catch((e) => e);
     expect(codeOf(error)).toBe("CUSTOMER_INACTIVE");
   });
 
@@ -185,7 +183,9 @@ describe("BookingsService", () => {
         quote({ isAvailable: false, unavailableReason: "Penuh." }),
       ),
     );
-    const error = await service.create({ ...baseInput }, "kasir1").catch((e) => e);
+    const error = await service
+      .create({ ...baseInput }, "kasir1")
+      .catch((e) => e);
     expect(codeOf(error)).toBe("SLOT_UNAVAILABLE");
     expect(prisma.booking.create).not.toHaveBeenCalled();
   });
@@ -213,6 +213,18 @@ describe("BookingsService", () => {
     expect(prisma.booking.create).not.toHaveBeenCalled();
   });
 
+  it("bayar lebih dari total → 400 PAYMENT_EXCEEDS_TOTAL", async () => {
+    const prisma = mockPrisma({
+      customer: { findUnique: vi.fn().mockResolvedValue(activeCustomer) },
+    });
+    const service = new BookingsService(prisma, mockAvailability(quote()));
+    const error = await service
+      .create({ ...baseInput, paymentAmount: 300000 }, "kasir1")
+      .catch((e) => e);
+    expect(codeOf(error)).toBe("PAYMENT_EXCEEDS_TOTAL");
+    expect(prisma.booking.create).not.toHaveBeenCalled();
+  });
+
   it("balapan slot (P2002 sesi) → 409 SLOT_UNAVAILABLE", async () => {
     const prisma = mockPrisma({
       customer: { findUnique: vi.fn().mockResolvedValue(activeCustomer) },
@@ -223,7 +235,9 @@ describe("BookingsService", () => {
       },
     });
     const service = new BookingsService(prisma, mockAvailability(quote()));
-    const error = await service.create({ ...baseInput }, "kasir1").catch((e) => e);
+    const error = await service
+      .create({ ...baseInput }, "kasir1")
+      .catch((e) => e);
     expect(codeOf(error)).toBe("SLOT_UNAVAILABLE");
   });
 

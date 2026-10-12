@@ -13,9 +13,8 @@ import { Input } from "@repo/ui/components/input";
 import { LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api/shared";
+import { toastApiError } from "@/lib/api/error-toast";
 import { useLogin } from "@/features/auth/hooks/use-login";
 
 export function LoginForm() {
@@ -38,18 +37,9 @@ export function LoginForm() {
       const { user } = await login(values.email, values.password);
       router.push(user.role === "owner" ? "/dashboard" : "/schedule");
     } catch (error) {
-      if (error instanceof ApiError && error.code === "INVALID_CREDENTIALS") {
-        toast.error("Email atau kata sandi salah.");
-      } else if (
-        error instanceof ApiError &&
-        error.code === "ACCOUNT_INACTIVE"
-      ) {
-        toast.error("Akun sudah nonaktif. Hubungi owner.");
-      } else if (error instanceof ApiError) {
-        toast.error(error.message);
-      } else {
-        toast.error("Login gagal. Silakan coba lagi.");
-      }
+      toastApiError(error, {
+        fallbackMessage: "Login gagal. Silakan coba lagi.",
+      });
     }
   });
 

@@ -47,7 +47,7 @@ export function TodayKpiCards() {
       </Card>
 
       <Link href="/reports" className="block">
-        <Card size="sm" className="transition-colors hover:border-primary/40">
+        <Card size="sm" className="hover:border-primary/40 transition-colors">
           <CardHeader>
             <CardDescription>Sisa tagihan</CardDescription>
             <CardAction className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">

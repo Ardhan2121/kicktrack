@@ -36,8 +36,7 @@ export type Transaction = z.infer<typeof transactionSchema>;
 
 export const transactionErrorCodeSchema = z.enum([
   "TRANSACTION_NOT_FOUND",
-  "REFUND_EXCEEDS_NET",
-  "TRANSACTION_ALREADY_RESOLVED",
+  "TRANSACTION_ALREADY_VOID",
 ]);
 
 export const transactionErrorSchema = errorSchema.extend({

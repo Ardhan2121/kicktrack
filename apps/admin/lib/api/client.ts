@@ -1,5 +1,6 @@
 import type { AuthUser } from "@repo/contracts/auth";
 
+import type { AppErrorCode } from "./error-messages";
 import { ApiError } from "./shared";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
@@ -25,8 +26,13 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   } | null;
 
   if (!res.ok) {
+    // Kode mentah dari server dipertahankan apa adanya; toastApiError yang
+    // memutuskan katalog vs fallback saat ditampilkan.
+    const code = (
+      typeof body?.code === "string" ? body.code : "UNKNOWN"
+    ) as AppErrorCode;
     throw new ApiError(
-      typeof body?.code === "string" ? body.code : "UNKNOWN",
+      code,
       typeof body?.message === "string" ? body.message : "Terjadi kesalahan.",
     );
   }

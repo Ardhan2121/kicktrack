@@ -10,11 +10,7 @@ import {
 } from "../constants/transaction-labels";
 
 export function TransactionTypeBadge({ type }: { type: TransactionType }) {
-  return (
-    <Badge variant={type === "payment" ? "outline" : "secondary"}>
-      {TRANSACTION_TYPE_LABELS[type]}
-    </Badge>
-  );
+  return <Badge variant="outline">{TRANSACTION_TYPE_LABELS[type]}</Badge>;
 }
 
 export function TransactionStatusBadge({
@@ -22,12 +18,7 @@ export function TransactionStatusBadge({
 }: {
   status: TransactionStatus;
 }) {
-  const variant =
-    status === "void"
-      ? "destructive"
-      : status === "verified"
-        ? "outline"
-        : "secondary";
+  const variant = status === "void" ? "destructive" : "outline";
 
   return <Badge variant={variant}>{TRANSACTION_STATUS_LABELS[status]}</Badge>;
 }

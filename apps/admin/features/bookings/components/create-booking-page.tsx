@@ -45,7 +45,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { ApiError } from "@/lib/api/shared";
+import { toastApiError } from "@/lib/api/error-toast";
 
 import {
   BookingSlotGrid,
@@ -128,11 +128,12 @@ export function CreateBookingPage({
     : undefined;
   const canSubmit = Boolean(
     customerId &&
-      selection &&
-      quote?.isAvailable &&
-      quote.availableUnitIds.includes(selection.fieldUnitId) &&
-      initialPayment >= quote.minimumDownPayment &&
-      !isMutating,
+    selection &&
+    quote?.isAvailable &&
+    quote.availableUnitIds.includes(selection.fieldUnitId) &&
+    initialPayment >= quote.minimumDownPayment &&
+    initialPayment <= quote.totalPrice &&
+    !isMutating,
   );
 
   function changeDate(nextDate: string) {
@@ -166,20 +167,14 @@ export function CreateBookingPage({
       toast.success(`Booking ${booking.code} tersimpan.`);
       router.push(`/schedule?date=${date}`);
     } catch (error) {
-      if (error instanceof ApiError && error.code === "SLOT_UNAVAILABLE") {
-        toast.error("Slot baru saja dipesan pelanggan lain.");
-      } else if (
-        error instanceof ApiError &&
-        error.code === "INSUFFICIENT_DOWN_PAYMENT"
-      ) {
-        toast.error(error.message);
-      } else if (error instanceof ApiError && error.code === "CUSTOMER_INACTIVE") {
-        toast.error("Pelanggan sudah dinonaktifkan.");
-      } else if (error instanceof Error) {
-        toast.error(error.message);
-      } else {
-        toast.error("Gagal menyimpan booking. Silakan coba lagi.");
-      }
+      toastApiError(error, {
+        // Pesan DP dinamis dari server (ada nominal), tampilkan apa adanya.
+        useServerMessage: [
+          "INSUFFICIENT_DOWN_PAYMENT",
+          "PAYMENT_EXCEEDS_TOTAL",
+        ],
+        fallbackMessage: "Gagal menyimpan booking. Silakan coba lagi.",
+      });
     }
   }
 

@@ -114,7 +114,7 @@ export function TransactionsPage({ transactions }: TransactionsPageProps) {
           Transaksi
         </h1>
         <p className="text-muted-foreground text-sm">
-          Pantau seluruh Payment dan Refund beserta status verifikasinya.
+          Pantau seluruh Payment beserta statusnya.
         </p>
       </section>
 

@@ -2,7 +2,7 @@ import type { Booking } from "@repo/contracts/bookings";
 
 // Mock sementara (tanpa .parse agar tidak ikut rusak saat kontrak berubah).
 // Hapus file ini saat modul bookings sudah di-wire ke API.
-const bookings = ([
+const bookings = [
   {
     id: "BKG-26002",
     code: "BK-20261002-6002",
@@ -236,7 +236,7 @@ const bookings = ([
         id: "TRX-26007",
         receiptNumber: "KW-20261003-6007",
         amount: 40_000,
-        status: "pending",
+        status: "verified",
         createdAt: "2026-10-03T11:00:00+07:00",
       },
     ],
@@ -244,7 +244,7 @@ const bookings = ([
       {
         id: "HIS-26007",
         title: "Booking dibuat",
-        description: "Menunggu verifikasi Payment awal.",
+        description: "Payment awal tercatat.",
         actorName: "Sinta Maharani",
         createdAt: "2026-10-03T11:00:00+07:00",
       },
@@ -277,7 +277,7 @@ const bookings = ([
       {
         id: "TRX-26008",
         receiptNumber: "KW-20261003-6008",
-        amount: 200_000,
+        amount: 150_000,
         status: "verified",
         createdAt: "2026-10-03T08:20:00+07:00",
       },
@@ -285,8 +285,8 @@ const bookings = ([
     history: [
       {
         id: "HIS-26008",
-        title: "Kelebihan pembayaran",
-        description: "Pembayaran melebihi harga final, menunggu Refund.",
+        title: "Pelunasan tercatat",
+        description: "Pembayaran lunas sesuai harga final.",
         actorName: "Dimas Kurniawan",
         createdAt: "2026-10-03T08:20:00+07:00",
       },
@@ -310,7 +310,7 @@ const bookings = ([
     sessions: [
       { startTime: "19:00", endTime: "20:00", pricePerSession: 75_000 },
     ],
-    status: "completed",
+    status: "booked",
     totalPrice: 75_000,
     minimumDownPaymentPercent: 50,
     minimumDownPayment: 37_500,
@@ -419,7 +419,7 @@ const bookings = ([
     createdBy: "Sinta Maharani",
     createdAt: "2026-09-29T10:00:00+07:00",
   },
-] as unknown as Booking[]);
+] as unknown as Booking[];
 
 export function getBookings(): Booking[] {
   return bookings.map((booking) => ({

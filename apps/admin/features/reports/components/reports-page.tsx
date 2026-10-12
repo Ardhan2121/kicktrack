@@ -24,8 +24,7 @@ export function ReportsPage() {
             Laporan venue
           </h1>
           <p className="text-muted-foreground text-sm">
-            Nilai booking ikut tanggal bermain, payment dan refund ikut tanggal
-            transaksi.
+            Nilai booking ikut tanggal bermain, payment ikut tanggal transaksi.
           </p>
         </div>
         <ReportPresetFilter value={preset} onChange={setPreset} />

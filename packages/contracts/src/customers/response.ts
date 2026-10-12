@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { errorSchema } from "@repo/contracts/base/error";
 import { bookingStatusSchema } from "@repo/contracts/enums/booking-status";
 import { customerSegmentSchema } from "@repo/contracts/enums/customer-segment";
 import { customerPhoneSchema } from "@repo/contracts/shared/phone";
@@ -52,3 +53,16 @@ export const customersSchema = z.array(customerSchema);
 
 export type Customer = z.infer<typeof customerSchema>;
 export type CustomerBooking = z.infer<typeof customerBookingSchema>;
+
+export const customerErrorCodeSchema = z.enum([
+  "CUSTOMER_PHONE_CONFLICT",
+  "CUSTOMER_NOT_FOUND",
+  "CUSTOMER_INACTIVE",
+]);
+
+export const customerErrorSchema = errorSchema.extend({
+  code: customerErrorCodeSchema,
+});
+
+export type CustomerErrorCode = z.infer<typeof customerErrorCodeSchema>;
+export type CustomerError = z.infer<typeof customerErrorSchema>;

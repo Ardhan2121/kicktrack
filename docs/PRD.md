@@ -4,7 +4,7 @@
 
 KickTrack adalah aplikasi web internal untuk mengelola pelanggan, lapangan, jadwal, booking, pembayaran, dan laporan venue futsal. Aplikasi digunakan oleh owner dan karyawan; pelanggan tetap memesan melalui WhatsApp, telepon, media sosial, atau datang langsung.
 
-KickTrack tidak menahan slot berdasarkan percakapan atau permintaan pelanggan. Booking baru dicatat setelah uang muka (DP) benar-benar diterima dan diverifikasi oleh karyawan. Setelah seluruh sesi dipastikan tersedia, booking langsung disimpan sebagai `Booked`.
+KickTrack tidak menahan slot berdasarkan percakapan atau permintaan pelanggan. Booking baru dicatat setelah uang muka (DP) benar-benar diterima dan dipastikan oleh karyawan. Setelah seluruh sesi dipastikan tersedia, booking langsung disimpan sebagai `Booked`.
 
 | Atribut         | Nilai                                                |
 | --------------- | ---------------------------------------------------- |
@@ -42,7 +42,7 @@ Owner memiliki seluruh akses karyawan serta dapat:
 - Mengelola akun karyawan.
 - Mengelola tipe dan unit lapangan.
 - Mengatur jam operasional, tarif, dan persentase minimal DP.
-- Memverifikasi Refund dan melakukan Void terhadap transaksi terverifikasi.
+- Melakukan Void terhadap transaksi (dengan alasan wajib).
 - Melihat dashboard dan laporan bisnis.
 
 ### 4.2 Karyawan
@@ -52,8 +52,7 @@ Karyawan dapat:
 - Mengelola pelanggan.
 - Mengecek harga dan ketersediaan tanpa membuat booking.
 - Membuat booking setelah DP diterima.
-- Mencatat dan memverifikasi Payment.
-- Melakukan reschedule maksimal dua kali.
+- Mencatat Payment setelah uang dipastikan diterima.
 - Mencatat check-in, penyelesaian, dan no-show.
 - Melihat profil dan riwayat pelanggan.
 
@@ -118,7 +117,7 @@ Contoh tarif Tipe A pada hari kerja:
 | 16.00-17.00 | Rp75.000 |
 | 17.00-18.00 | Rp75.000 |
 
-Booking pukul 15.00-18.00 berisi tiga sesi dan berharga Rp200.000. Harga dihitung server dan rincian harga setiap sesi disimpan pada booking. Perubahan tarif hanya berlaku untuk booking atau reschedule berikutnya.
+Booking pukul 15.00-18.00 berisi tiga sesi dan berharga Rp200.000. Harga dihitung server dan rincian harga setiap sesi disimpan pada booking. Perubahan tarif hanya berlaku untuk booking berikutnya.
 
 ### 6.5 Pengecekan Ketersediaan
 
@@ -126,7 +125,7 @@ Booking pukul 15.00-18.00 berisi tiga sesi dan berharga Rp200.000. Harga dihitun
 - Pengecekan awal tidak membuat booking dan tidak mengunci jadwal.
 - Untuk booking multi-sesi, satu unit harus tersedia selama seluruh sesi yang dipilih.
 - Sistem memilih satu unit yang tersedia dari tipe pilihan dan menampilkannya kepada karyawan.
-- Sistem memeriksa ulang seluruh sesi ketika booking atau reschedule disimpan.
+- Sistem memeriksa ulang seluruh sesi ketika booking disimpan.
 - Pemilihan unit dan penyimpanan booking dilakukan secara atomik untuk mencegah double booking.
 
 ### 6.6 Pembuatan Booking
@@ -150,45 +149,36 @@ Setiap booking menyimpan pelanggan, sumber, tipe dan unit lapangan, tanggal, daf
 
 - Owner menentukan minimal DP sebagai persentase dari harga final.
 - Nilai awal minimal DP adalah 50%.
-- Booking hanya dapat dibuat jika Payment terverifikasi telah mencapai minimal DP.
+- Booking hanya dapat dibuat jika Payment telah mencapai minimal DP.
+- Pembayaran nol ditolak dan pembayaran melebihi harga final ditolak, sehingga booking baru selalu `PartiallyPaid` atau `Paid`.
 - Persentase dan nominal minimal DP disimpan pada booking.
 - Perubahan konfigurasi DP tidak mengubah booking lama.
-- Minimal DP adalah syarat saat booking dibuat, bukan status yang diperiksa ulang setelah Refund atau Void.
+- Minimal DP adalah syarat saat booking dibuat, bukan status yang diperiksa ulang setelah Void.
 
 ### 6.8 Pembayaran
 
-Jenis transaksi pada MVP:
+Jenis transaksi pada MVP hanya `Payment`, yaitu uang yang benar-benar diterima dari pelanggan. Pencatatan oleh karyawan langsung dianggap terverifikasi karena karyawan wajib memastikan uang sudah diterima sebelum mencatat.
 
-| Jenis     | Fungsi                                              |
-| --------- | --------------------------------------------------- |
-| `Payment` | Uang yang benar-benar diterima dari pelanggan       |
-| `Refund`  | Uang yang benar-benar dikembalikan kepada pelanggan |
+Transaksi memiliki status `Verified` atau `Void`. Status `Void` menonaktifkan catatan yang salah tanpa menghapus riwayat dan hanya dapat dilakukan oleh owner dengan alasan wajib. Hanya transaksi non-`Void` yang memengaruhi perhitungan.
 
-Transaksi memiliki status `Pending`, `Verified`, atau `Void`. Status `Void` menonaktifkan catatan yang salah tanpa menghapus riwayat. Hanya transaksi `Verified` yang memengaruhi perhitungan.
-
-- Owner dan karyawan dapat mencatat dan memverifikasi Payment.
-- Refund hanya digunakan ketika uang benar-benar dikembalikan, misalnya karena kelebihan pembayaran setelah reschedule.
-- Hanya owner yang dapat memverifikasi Refund.
-- Transaksi Pending dapat di-void oleh pencatat atau owner.
-- Transaksi Verified hanya dapat di-void oleh owner.
-- Refund tidak boleh membuat pembayaran bersih menjadi negatif.
+- Owner dan karyawan dapat mencatat Payment.
+- Pembayaran nol ditolak server.
+- Pembayaran melebihi harga final ditolak server.
 - Transaksi yang telah dibuat tidak boleh dihapus permanen.
 
 Perhitungan pembayaran:
 
 ```text
-Pembayaran bersih = total Payment terverifikasi - total Refund terverifikasi
+Pembayaran bersih = total Payment non-Void
 Sisa tagihan      = harga final - pembayaran bersih
 ```
 
-Status pembayaran:
+Status pembayaran (dihitung sistem, hanya dua):
 
-| Status          | Kondisi                                                      |
-| --------------- | ------------------------------------------------------------ |
-| `Unpaid`        | Pembayaran bersih sama dengan nol                            |
-| `PartiallyPaid` | Pembayaran bersih lebih dari nol dan kurang dari harga final |
-| `Paid`          | Pembayaran bersih sama dengan harga final                    |
-| `Overpaid`      | Pembayaran bersih lebih besar dari harga final               |
+| Status          | Kondisi                                   |
+| --------------- | ----------------------------------------- |
+| `PartiallyPaid` | Pembayaran bersih kurang dari harga final |
+| `Paid`          | Pembayaran bersih sama dengan harga final |
 
 ### 6.9 Status Booking
 
@@ -208,7 +198,9 @@ Booked -> NoShow
 
 Tidak ada status `Draft` atau `Cancelled`. Jika pelanggan tidak datang, booking menjadi `NoShow`; pembayaran tidak berubah dan jadwal yang sudah lewat tetap tercatat dalam riwayat.
 
-### 6.10 Reschedule
+### 6.10 Reschedule (DITUNDA)
+
+> Bagian ini DITUNDA dan tidak berlaku untuk MVP saat ini. Poin-poin di bawah disimpan sebagai referensi dan belum diimplementasikan.
 
 - Hanya booking `Booked` yang dapat di-reschedule.
 - Satu booking dapat di-reschedule maksimal dua kali.
@@ -216,7 +208,7 @@ Tidak ada status `Draft` atau `Cancelled`. Jika pelanggan tidak datang, booking 
 - Sistem menghitung ulang harga berdasarkan tipe, hari, dan jam baru.
 - Pembayaran lama tetap terhubung dengan booking.
 - Harga lebih tinggi menghasilkan sisa tagihan.
-- Harga lebih rendah dapat menghasilkan kelebihan pembayaran yang diselesaikan melalui Refund terverifikasi.
+- Harga lebih rendah tidak relevan selama reschedule ditunda (kelebihan bayar selalu ditolak).
 - Setiap reschedule wajib memiliki alasan dan menyimpan jadwal, unit, harga, pelaku, serta waktu sebelum dan sesudah perubahan.
 
 ### 6.11 CRM
@@ -243,12 +235,12 @@ Dashboard owner menampilkan:
 
 - Booking dan penggunaan sesi pada periode terpilih.
 - Nilai booking berdasarkan tanggal bermain.
-- Payment dan Refund berdasarkan tanggal transaksi.
+- Payment berdasarkan tanggal transaksi.
 - Pembayaran bersih dan sisa tagihan.
 - Performa tipe dan unit lapangan.
 - Pelanggan baru, aktif, loyal, pasif, dan repeat customer.
 
-Sistem menyimpan riwayat perubahan status, reschedule, verifikasi transaksi, Refund, dan Void. Riwayat memuat pelaku, waktu, tindakan, alasan jika diperlukan, serta nilai sebelum dan sesudah perubahan.
+Sistem menyimpan riwayat perubahan status dan Void. Riwayat memuat pelaku, waktu, tindakan, alasan jika diperlukan, serta nilai sebelum dan sesudah perubahan.
 
 ## 7. Skenario Utama
 
@@ -298,7 +290,7 @@ Sebagai karyawan, saya ingin mengecek harga dan ketersediaan tanpa membuat booki
 
 Sebagai karyawan, saya ingin mencatat pelanggan yang telah membayar DP agar jadwalnya dikunci.
 
-- Booking tidak dapat disimpan sebelum minimal DP terpenuhi.
+- Booking tidak dapat disimpan sebelum minimal DP terpenuhi; pembayaran nol dan pembayaran melebihi harga final ditolak.
 - Seluruh sesi harus berurutan dan tersedia pada satu unit.
 - Sistem memeriksa ulang ketersediaan saat menyimpan.
 - Booking langsung berstatus `Booked`.
@@ -312,7 +304,9 @@ Sebagai owner, saya ingin mengelompokkan unit dalam tipe dan mengatur tarif tipe
 - Tarif dapat berbeda berdasarkan tipe, hari, dan jam.
 - Aturan tarif yang bertumpuk ditolak.
 
-### US-04 Melakukan Reschedule
+### US-04 Melakukan Reschedule (DITUNDA)
+
+> DITUNDA, tidak berlaku untuk MVP saat ini. Kriteria di bawah disimpan sebagai referensi.
 
 Sebagai karyawan, saya ingin memindahkan booking agar perubahan jadwal dan harga tetap tercatat.
 
@@ -326,16 +320,16 @@ Sebagai karyawan, saya ingin memindahkan booking agar perubahan jadwal dan harga
 Sebagai owner, saya ingin melihat performa venue dan pelanggan untuk membantu pengambilan keputusan.
 
 - Nilai booking menggunakan tanggal bermain.
-- Payment dan Refund menggunakan tanggal transaksi.
+- Payment menggunakan tanggal transaksi.
 - Dashboard menampilkan performa tipe, unit, pembayaran, tagihan, dan segmen pelanggan.
 
 ## 9. Indikator Keberhasilan
 
 - Tidak terjadi double booking pada pengujian normal maupun konkurensi.
-- Booking tidak dapat dibuat tanpa minimal DP terverifikasi.
+- Booking tidak dapat dibuat tanpa minimal DP.
 - Harga multi-sesi dihitung sesuai tipe, hari, dan jam setiap sesi.
 - Satu booking multi-sesi menggunakan satu unit yang tersedia.
-- Reschedule ketiga selalu ditolak.
+- Booking dengan pembayaran nol atau melebihi total selalu ditolak.
 - Pembayaran, tagihan, dan laporan menghasilkan nilai yang konsisten.
 
 ## 10. Kebutuhan Nonfungsional
@@ -343,7 +337,7 @@ Sebagai owner, saya ingin melihat performa venue dan pelanggan untuk membantu pe
 - Kata sandi disimpan menggunakan hashing yang aman.
 - Setiap endpoint memvalidasi autentikasi dan role.
 - Harga, pembayaran, status, dan ketersediaan divalidasi server.
-- Pembuatan booking dan reschedule menggunakan transaksi basis data.
+- Pembuatan booking menggunakan transaksi basis data.
 - Zona waktu venue digunakan secara konsisten.
 - Aplikasi dapat digunakan pada desktop dan perangkat seluler.
 - Status tidak hanya dibedakan menggunakan warna.

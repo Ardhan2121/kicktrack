@@ -45,7 +45,7 @@ export function ReportKpiCards({ kilas = KILAS }: { kilas?: Kilas }) {
         </CardContent>
         <CardFooter>
           <p className="text-muted-foreground text-xs">
-            Payment {kilas.payment} − refund {kilas.refund}
+            Payment {kilas.payment}
           </p>
         </CardFooter>
       </Card>

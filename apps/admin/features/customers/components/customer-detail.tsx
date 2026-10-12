@@ -56,7 +56,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
 
-import { ApiError } from "@/lib/api/shared";
+import { toastApiError } from "@/lib/api/error-toast";
 import { useCustomer } from "@/features/customers/hooks/use-customer";
 import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
 
@@ -84,33 +84,23 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
   const customer = liveCustomer ?? initialCustomer;
   const [formOpen, setFormOpen] = useState(false);
 
-  function toastCustomerError(error: unknown) {
-    if (error instanceof ApiError && error.code === "CUSTOMER_PHONE_CONFLICT") {
-      toast.error("Nomor telepon sudah dipakai pelanggan lain.");
-    } else if (
-      error instanceof ApiError &&
-      error.code === "CUSTOMER_NOT_FOUND"
-    ) {
-      toast.error("Data sudah berubah, memuat ulang halaman.");
-      void mutate();
-    } else if (error instanceof ApiError && error.code === "FORBIDDEN") {
-      toast.error("Tidak punya akses untuk mengubah data pelanggan.");
-    } else if (error instanceof ApiError) {
-      toast.error(error.message);
-    } else {
-      toast.error("Gagal menyimpan. Silakan coba lagi.");
-    }
-  }
-
   async function saveCustomer(values: CustomerFormValues) {
     try {
       await persistCustomer(customer.id, values);
       toast.success("Pelanggan diperbarui.");
     } catch (error) {
-      toastCustomerError(error);
+      toastApiError(error, customerErrorOptions);
       throw error;
     }
   }
+
+  const customerErrorOptions = {
+    overrides: {
+      FORBIDDEN: "Tidak punya akses untuk mengubah data pelanggan.",
+      CUSTOMER_NOT_FOUND: "Data sudah berubah, memuat ulang halaman.",
+    },
+    onCode: { CUSTOMER_NOT_FOUND: () => void mutate() },
+  };
 
   async function confirmStatusChange() {
     try {
@@ -121,7 +111,7 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
           : "Pelanggan diaktifkan kembali.",
       );
     } catch (error) {
-      toastCustomerError(error);
+      toastApiError(error, customerErrorOptions);
     }
   }
 
@@ -205,7 +195,7 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
         <StatCard
           label="Pembayaran bersih"
           value={formatCurrency(customer.statistics.netPayments)}
-          description="Payment dikurangi refund"
+          description="Total Payment yang sah"
         />
         <StatCard
           label="Kunjungan terakhir"

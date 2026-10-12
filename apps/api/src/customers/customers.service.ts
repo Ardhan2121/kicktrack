@@ -207,9 +207,8 @@ export class CustomersService {
         ),
         lastCompletedAt:
           lastDate !== undefined ? `${lastDate}T00:00:00.000Z` : null,
-        noShows: row.bookings.filter(
-          (booking) => booking.status === "no-show",
-        ).length,
+        noShows: row.bookings.filter((booking) => booking.status === "no-show")
+          .length,
       },
       preferences: this.toPreferences(
         completed.length > 0 ? completed : row.bookings,
@@ -248,27 +247,23 @@ export class CustomersService {
       amount: transaction.amount,
     };
   }
-
   private netPaid(booking: BookingRow): number {
-    const settled = booking.transactions.filter(
-      (transaction) => transaction.status !== "void",
-    );
-    const payments = settled
-      .filter((transaction) => transaction.type === "payment")
+    return booking.transactions
+      .filter((transaction) => transaction.status !== "void")
+      .filter(
+        (transaction) =>
+          transaction.type === "payment" ||
+          // Backward-compat: booking lama bertipe "down-payment".
+          transaction.type === "down-payment",
+      )
       .reduce((sum, transaction) => sum + transaction.amount, 0);
-    const refunds = settled
-      .filter((transaction) => transaction.type === "refund")
-      .reduce((sum, transaction) => sum + transaction.amount, 0);
-    return Math.max(0, payments - refunds);
   }
 
   private toPreferences(bookings: BookingRow[]): Customer["preferences"] {
     return {
       fieldType: this.mode(bookings.map((booking) => booking.fieldType.name)),
       fieldUnit: this.mode(bookings.map((booking) => booking.fieldUnit.name)),
-      day: this.mode(
-        bookings.map((booking) => this.toDayLabel(booking.date)),
-      ),
+      day: this.mode(bookings.map((booking) => this.toDayLabel(booking.date))),
       time: this.mode(
         bookings.flatMap((booking) =>
           [...booking.sessions]
