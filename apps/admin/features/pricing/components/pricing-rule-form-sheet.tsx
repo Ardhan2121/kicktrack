@@ -52,7 +52,7 @@ interface PricingRuleFormSheetProps {
   initialFieldTypeId?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (values: CreatePricingRuleInput) => void;
+  onSave: (values: CreatePricingRuleInput) => Promise<void>;
 }
 
 export function PricingRuleFormSheet({
@@ -89,7 +89,7 @@ export function PricingRuleFormSheet({
     onOpenChange(nextOpen);
   }
 
-  function saveRule(values: CreatePricingRuleInput) {
+  async function saveRule(values: CreatePricingRuleInput) {
     const conflict = findOverlappingPricingRule(rules, {
       ...values,
       id: rule?.id,
@@ -103,7 +103,7 @@ export function PricingRuleFormSheet({
       return;
     }
 
-    onSave(values);
+    await onSave(values);
     changeOpen(false);
   }
 

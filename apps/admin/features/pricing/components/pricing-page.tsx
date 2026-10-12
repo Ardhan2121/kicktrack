@@ -32,6 +32,11 @@ import {
 } from "@repo/ui/components/select";
 import { CircleDollarSign, Plus, RotateCcw } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+
+import { ApiError } from "@/lib/api/shared";
+import { usePricing } from "@/features/pricing/hooks/use-pricing";
+import { usePricingMutations } from "@/features/pricing/hooks/use-pricing-mutations";
 
 import { PricingRuleFormSheet } from "./pricing-rule-form-sheet";
 import { PricingRuleStatusDialog } from "./pricing-rule-status-dialog";
@@ -47,7 +52,10 @@ interface PricingPageProps {
 type PricingStatusFilter = "all" | "active" | "inactive";
 
 export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
-  const [rules] = useState(initialPricing.rules);
+  const { pricing, mutate } = usePricing(initialPricing);
+  const { saveRule: persistRule, changeStatus: updateStatus } =
+    usePricingMutations();
+  const rules = pricing?.rules ?? initialPricing.rules;
   const [fieldTypeFilter, setFieldTypeFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<PricingStatusFilter>("all");
   const [selectedRule, setSelectedRule] = useState<PricingRule>();
@@ -56,8 +64,34 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function saveRule(_values: CreatePricingRuleInput) {
-    alert("TODO: simpan tarif ke backend");
+  function toastPricingError(error: unknown) {
+    if (error instanceof ApiError && error.code === "PRICING_RULE_OVERLAP") {
+      toast.error("Tarif bertumpuk dengan aturan aktif lain.");
+    } else if (
+      error instanceof ApiError &&
+      (error.code === "PRICING_RULE_NOT_FOUND" ||
+        error.code === "FIELD_TYPE_NOT_FOUND")
+    ) {
+      toast.error("Data sudah berubah, memuat ulang daftar.");
+      void mutate();
+    } else if (error instanceof ApiError) {
+      toast.error(error.message);
+    } else {
+      toast.error("Gagal menyimpan. Silakan coba lagi.");
+    }
+  }
+
+  async function saveRule(values: CreatePricingRuleInput) {
+    const isEditing = selectedRule !== undefined;
+    try {
+      await persistRule(selectedRule?.id, values);
+      toast.success(
+        isEditing ? "Tarif diperbarui." : "Tarif ditambahkan.",
+      );
+    } catch (error) {
+      toastPricingError(error);
+      throw error;
+    }
   }
 
   function addRule(fieldType?: FieldType) {
@@ -77,16 +111,23 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
     setStatusOpen(true);
   }
 
-  function confirmStatusChange(rule: PricingRule) {
+  async function confirmStatusChange(rule: PricingRule) {
     const conflict = findOverlappingPricingRule(rules, {
       ...rule,
       isActive: true,
     });
     if (!rule.isActive && conflict) return;
 
-    alert("TODO: ubah status tarif ke backend");
-    setStatusOpen(false);
-    setStatusTarget(undefined);
+    try {
+      await updateStatus(rule.id, !rule.isActive);
+      setStatusOpen(false);
+      setStatusTarget(undefined);
+      toast.success(
+        rule.isActive ? "Tarif dinonaktifkan." : "Tarif diaktifkan.",
+      );
+    } catch (error) {
+      toastPricingError(error);
+    }
   }
 
   function changeFormOpen(open: boolean) {
