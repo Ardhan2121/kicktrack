@@ -18,7 +18,7 @@ interface EmployeeStatusDialogProps {
   employee?: Employee;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onConfirm: (employee: Employee) => void;
+  onConfirm: (employee: Employee) => Promise<void>;
 }
 
 export function EmployeeStatusDialog({
@@ -52,7 +52,9 @@ export function EmployeeStatusDialog({
           <AlertDialogCancel>Batal</AlertDialogCancel>
           <AlertDialogAction
             variant={willDeactivate ? "destructive" : "default"}
-            onClick={() => onConfirm(employee)}
+            onClick={() => {
+              void onConfirm(employee);
+            }}
           >
             {willDeactivate ? "Nonaktifkan" : "Aktifkan"}
           </AlertDialogAction>

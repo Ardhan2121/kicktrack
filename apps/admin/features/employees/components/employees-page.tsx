@@ -26,15 +26,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@repo/ui/components/empty";
-import {
-  MoreHorizontal,
-  Pencil,
-  Plus,
-  UserCheck,
-  UsersRound,
-  UserX,
-} from "lucide-react";
+import { MoreHorizontal, Pencil, Plus, UserCheck, UsersRound, UserX } from "lucide-react";
 import { useState } from "react";
+import { toast } from "sonner";
+
+import { ApiError } from "@/lib/api/shared";
+import { useEmployees } from "@/features/employees/hooks/use-employees";
+import { useEmployeeMutations } from "@/features/employees/hooks/use-employee-mutations";
 
 import { EmployeeFormSheet } from "./employee-form-sheet";
 import { EmployeeStatusBadge } from "./employee-status-badge";
@@ -49,24 +47,66 @@ interface EmployeesPageProps {
 }
 
 export function EmployeesPage({ initialEmployees }: EmployeesPageProps) {
-  const [employees] = useState(initialEmployees);
+  const { employees: liveEmployees, mutate } = useEmployees(initialEmployees);
+  const { saveEmployee: persistEmployee, changeStatus } =
+    useEmployeeMutations();
+  const employees = liveEmployees ?? initialEmployees;
   const [selectedEmployee, setSelectedEmployee] = useState<Employee>();
   const [statusEmployee, setStatusEmployee] = useState<Employee>();
   const [formOpen, setFormOpen] = useState(false);
   const [statusOpen, setStatusOpen] = useState(false);
 
-  function createEmployee(_values: CreateEmployeeInput) {
-    alert("TODO: simpan karyawan ke backend");
+  function toastEmployeeError(error: unknown) {
+    if (error instanceof ApiError && error.code === "EMPLOYEE_EMAIL_CONFLICT") {
+      toast.error("Email sudah dipakai karyawan lain.");
+    } else if (
+      error instanceof ApiError &&
+      error.code === "EMPLOYEE_NOT_FOUND"
+    ) {
+      toast.error("Data sudah berubah, memuat ulang daftar.");
+      void mutate();
+    } else if (error instanceof ApiError && error.code === "FORBIDDEN") {
+      toast.error("Hanya owner yang dapat mengelola karyawan.");
+    } else if (error instanceof ApiError) {
+      toast.error(error.message);
+    } else {
+      toast.error("Gagal menyimpan. Silakan coba lagi.");
+    }
   }
 
-  function updateEmployee(_values: UpdateEmployeeInput) {
-    alert("TODO: simpan karyawan ke backend");
+  async function createEmployee(values: CreateEmployeeInput) {
+    try {
+      await persistEmployee(undefined, values);
+      toast.success("Karyawan ditambahkan.");
+    } catch (error) {
+      toastEmployeeError(error);
+      throw error;
+    }
   }
 
-  function confirmStatusChange(_employee: Employee) {
-    alert("TODO: ubah status aktif karyawan ke backend");
-    setStatusOpen(false);
-    setStatusEmployee(undefined);
+  async function updateEmployee(values: UpdateEmployeeInput) {
+    if (!selectedEmployee) return;
+    try {
+      await persistEmployee(selectedEmployee.id, values);
+      toast.success("Karyawan diperbarui.");
+    } catch (error) {
+      toastEmployeeError(error);
+      throw error;
+    }
+  }
+
+  async function confirmStatusChange(employee: Employee) {
+    try {
+      await changeStatus(employee.id, !employee.isActive);
+      toast.success(
+        employee.isActive ? "Akun dinonaktifkan." : "Akun diaktifkan.",
+      );
+      setStatusOpen(false);
+      setStatusEmployee(undefined);
+    } catch (error) {
+      toastEmployeeError(error);
+      throw error;
+    }
   }
 
   function editEmployee(employee: Employee) {

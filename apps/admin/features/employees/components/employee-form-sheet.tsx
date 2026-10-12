@@ -32,8 +32,8 @@ interface EmployeeFormSheetProps {
   employee?: Employee;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (values: CreateEmployeeInput) => void;
-  onUpdate: (values: UpdateEmployeeInput) => void;
+  onCreate: (values: CreateEmployeeInput) => Promise<void>;
+  onUpdate: (values: UpdateEmployeeInput) => Promise<void>;
 }
 
 interface EmployeeFormProps {
@@ -64,16 +64,16 @@ export function EmployeeFormSheet({
           <UpdateEmployeeForm
             employee={employee}
             onCancel={() => onOpenChange(false)}
-            onSave={(values) => {
-              onUpdate(values);
+            onSave={async (values) => {
+              await onUpdate(values);
               onOpenChange(false);
             }}
           />
         ) : (
           <CreateEmployeeForm
             onCancel={() => onOpenChange(false)}
-            onSave={(values) => {
-              onCreate(values);
+            onSave={async (values) => {
+              await onCreate(values);
               onOpenChange(false);
             }}
           />
@@ -87,11 +87,12 @@ function CreateEmployeeForm({
   onCancel,
   onSave,
 }: EmployeeFormProps & {
-  onSave: (values: CreateEmployeeInput) => void;
+  onSave: (values: CreateEmployeeInput) => Promise<void>;
 }) {
   const {
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<CreateEmployeeInput>({
     resolver: zodResolver(createEmployeeSchema),
@@ -102,7 +103,10 @@ function CreateEmployeeForm({
     <form
       className="flex min-h-0 flex-1 flex-col"
       noValidate
-      onSubmit={handleSubmit(onSave)}
+      onSubmit={handleSubmit(async (values) => {
+        await onSave(values);
+        reset();
+      })}
     >
       <div className="flex-1 overflow-y-auto px-6">
         <FieldGroup>
