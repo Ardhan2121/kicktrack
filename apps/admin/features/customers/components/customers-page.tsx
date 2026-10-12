@@ -11,10 +11,16 @@ import { DataTableToolbar } from "@repo/ui/components/data-table-toolbar";
 import { Pencil, Plus, UserRoundSearch } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
+
+import { ApiError } from "@/lib/api/shared";
+import { useCustomers } from "@/features/customers/hooks/use-customers";
+import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
 
 import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
 import { CustomerFormSheet } from "./customer-form-sheet";
+import { toE164 } from "../lib/phone";
 import {
   CUSTOMER_SEGMENT_OPTIONS,
   CUSTOMER_STATUS_OPTIONS,
@@ -26,12 +32,41 @@ interface CustomersPageProps {
 }
 
 export function CustomersPage({ initialCustomers }: CustomersPageProps) {
-  const [customers] = useState(initialCustomers);
+  const { customers: liveCustomers, mutate } = useCustomers(initialCustomers);
+  const { saveCustomer: persistCustomer } = useCustomerMutations();
+  const customers = liveCustomers ?? initialCustomers;
   const [selectedCustomer, setSelectedCustomer] = useState<Customer>();
   const [formOpen, setFormOpen] = useState(false);
 
-  function saveCustomer(_values: CustomerFormValues) {
-    alert("TODO: simpan pelanggan ke backend");
+  function toastCustomerError(error: unknown) {
+    if (error instanceof ApiError && error.code === "CUSTOMER_PHONE_CONFLICT") {
+      toast.error("Nomor telepon sudah dipakai pelanggan lain.");
+    } else if (
+      error instanceof ApiError &&
+      error.code === "CUSTOMER_NOT_FOUND"
+    ) {
+      toast.error("Data sudah berubah, memuat ulang daftar.");
+      void mutate();
+    } else if (error instanceof ApiError && error.code === "FORBIDDEN") {
+      toast.error("Tidak punya akses untuk mengubah data pelanggan.");
+    } else if (error instanceof ApiError) {
+      toast.error(error.message);
+    } else {
+      toast.error("Gagal menyimpan. Silakan coba lagi.");
+    }
+  }
+
+  async function saveCustomer(values: CustomerFormValues) {
+    const isEditing = selectedCustomer !== undefined;
+    try {
+      await persistCustomer(selectedCustomer?.id, values);
+      toast.success(
+        isEditing ? "Pelanggan diperbarui." : "Pelanggan ditambahkan.",
+      );
+    } catch (error) {
+      toastCustomerError(error);
+      throw error;
+    }
   }
 
   function editCustomer(customer: Customer) {
@@ -72,7 +107,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
             </Link>
             <p className="text-muted-foreground truncate text-xs">
               {row.original.teamName ||
-                formatPhoneNumberIntl(row.original.phone)}
+                formatPhoneNumberIntl(toE164(row.original.phone))}
             </p>
           </div>
         </div>

@@ -28,11 +28,13 @@ import { Textarea } from "@repo/ui/components/textarea";
 import { Save } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 
+import { toE164 } from "../lib/phone";
+
 interface CustomerFormSheetProps {
   customer?: Customer;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (values: CustomerFormValues) => void;
+  onSave: (values: CustomerFormValues) => Promise<void>;
 }
 
 export function CustomerFormSheet({
@@ -45,27 +47,33 @@ export function CustomerFormSheet({
     control,
     register,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm<CustomerFormValues>({
     resolver: zodResolver(customerFormSchema),
     defaultValues: {
       name: customer?.name ?? "",
-      phone: customer?.phone ?? "",
+      phone: customer ? toE164(customer.phone) : "",
       email: customer?.email ?? "",
       teamName: customer?.teamName ?? "",
       notes: customer?.notes ?? "",
     },
   });
 
-  function submit(values: CustomerFormValues) {
-    onSave(values);
-    onOpenChange(false);
+  function changeOpen(nextOpen: boolean) {
+    if (!nextOpen) reset();
+    onOpenChange(nextOpen);
+  }
+
+  async function submit(values: CustomerFormValues) {
+    await onSave(values);
+    changeOpen(false);
   }
 
   const title = customer ? "Edit pelanggan" : "Tambah pelanggan";
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
+    <Sheet open={open} onOpenChange={changeOpen}>
       <SheetContent className="sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>{title}</SheetTitle>
@@ -145,7 +153,7 @@ export function CustomerFormSheet({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => changeOpen(false)}
             >
               Batal
             </Button>

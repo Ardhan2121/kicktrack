@@ -136,7 +136,7 @@ export function CreateBookingPage({
     setSelection(undefined);
   }
 
-  function addCustomer(_values: CustomerFormValues) {
+  async function addCustomer(_values: CustomerFormValues) {
     alert("TODO: simpan pelanggan ke backend");
   }
 

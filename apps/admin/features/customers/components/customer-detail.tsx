@@ -53,7 +53,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "sonner";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
+
+import { ApiError } from "@/lib/api/shared";
+import { useCustomer } from "@/features/customers/hooks/use-customer";
+import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
 
 import {
   TransactionStatusBadge,
@@ -62,6 +67,7 @@ import {
 
 import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
 import { CustomerFormSheet } from "./customer-form-sheet";
+import { toE164 } from "../lib/phone";
 import { CUSTOMER_BOOKING_LABELS } from "../constants/customer-labels";
 
 interface CustomerDetailProps {
@@ -69,11 +75,54 @@ interface CustomerDetailProps {
 }
 
 export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
-  const [customer] = useState(initialCustomer);
+  const { customer: liveCustomer, mutate } = useCustomer(
+    initialCustomer.id,
+    initialCustomer,
+  );
+  const { saveCustomer: persistCustomer, changeStatus: updateStatus } =
+    useCustomerMutations();
+  const customer = liveCustomer ?? initialCustomer;
   const [formOpen, setFormOpen] = useState(false);
 
-  function saveCustomer(_values: CustomerFormValues) {
-    alert("TODO: simpan pelanggan ke backend");
+  function toastCustomerError(error: unknown) {
+    if (error instanceof ApiError && error.code === "CUSTOMER_PHONE_CONFLICT") {
+      toast.error("Nomor telepon sudah dipakai pelanggan lain.");
+    } else if (
+      error instanceof ApiError &&
+      error.code === "CUSTOMER_NOT_FOUND"
+    ) {
+      toast.error("Data sudah berubah, memuat ulang halaman.");
+      void mutate();
+    } else if (error instanceof ApiError && error.code === "FORBIDDEN") {
+      toast.error("Tidak punya akses untuk mengubah data pelanggan.");
+    } else if (error instanceof ApiError) {
+      toast.error(error.message);
+    } else {
+      toast.error("Gagal menyimpan. Silakan coba lagi.");
+    }
+  }
+
+  async function saveCustomer(values: CustomerFormValues) {
+    try {
+      await persistCustomer(customer.id, values);
+      toast.success("Pelanggan diperbarui.");
+    } catch (error) {
+      toastCustomerError(error);
+      throw error;
+    }
+  }
+
+  async function confirmStatusChange() {
+    try {
+      await updateStatus(customer.id, !customer.isActive);
+      toast.success(
+        customer.isActive
+          ? "Pelanggan dinonaktifkan."
+          : "Pelanggan diaktifkan kembali.",
+      );
+    } catch (error) {
+      toastCustomerError(error);
+    }
   }
 
   return (
@@ -137,9 +186,7 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
                 <AlertDialogCancel>Batal</AlertDialogCancel>
                 <AlertDialogAction
                   variant={customer.isActive ? "destructive" : "default"}
-                  onClick={() =>
-                    alert("TODO: ubah status aktif pelanggan ke backend")
-                  }
+                  onClick={confirmStatusChange}
                 >
                   Konfirmasi
                 </AlertDialogAction>
@@ -183,7 +230,7 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
           <CardContent className="grid gap-6 sm:grid-cols-2">
             <ProfileItem
               label="Nomor telepon"
-              value={formatPhoneNumberIntl(customer.phone)}
+              value={formatPhoneNumberIntl(toE164(customer.phone))}
             />
             <ProfileItem
               label="Email"
@@ -220,19 +267,19 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
           <CardContent className="flex flex-col gap-4">
             <ProfileItem
               label="Tipe favorit"
-              value={customer.preferences.fieldType}
+              value={customer.preferences.fieldType || "Belum tersedia"}
             />
             <ProfileItem
               label="Unit favorit"
-              value={customer.preferences.fieldUnit}
+              value={customer.preferences.fieldUnit || "Belum tersedia"}
             />
             <ProfileItem
               label="Hari favorit"
-              value={customer.preferences.day}
+              value={customer.preferences.day || "Belum tersedia"}
             />
             <ProfileItem
               label="Jam favorit"
-              value={customer.preferences.time}
+              value={customer.preferences.time || "Belum tersedia"}
             />
           </CardContent>
         </Card>
@@ -268,7 +315,7 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
       </Card>
 
       <CustomerFormSheet
-        key={customer.phone}
+        key={customer.id}
         customer={customer}
         open={formOpen}
         onOpenChange={setFormOpen}
