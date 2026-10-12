@@ -9,6 +9,7 @@ import { RolesGuard } from "./common/guards/roles/roles.guard.js";
 import { PrismaModule } from "./prisma/prisma.module.js";
 import { VenueSettingsModule } from "./venue-settings/venue-settings.module.js";
 import { FieldsModule } from "./fields/fields.module.js";
+import { PricingModule } from "./pricing/pricing.module.js";
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { FieldsModule } from "./fields/fields.module.js";
     AuthModule,
     VenueSettingsModule,
     FieldsModule,
+    PricingModule,
   ],
   controllers: [AppController],
   providers: [

@@ -115,4 +115,48 @@ describe("updateVenueSettingsSchema via ZodValidationPipe", () => {
       expect(error).toBeInstanceOf(BadRequestException);
     }
   });
+
+  it("menolak hari duplikat dengan code VALIDATION_ERROR", () => {
+    try {
+      pipe.transform(
+        {
+          ...validInput,
+          operatingHours: validInput.operatingHours.map((hour, index) => ({
+            ...hour,
+            day: index === 6 ? (1 as const) : hour.day,
+          })),
+        },
+        { type: "body" },
+      );
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(BadRequestException);
+      const res = (error as BadRequestException).getResponse() as {
+        code?: string;
+      };
+      expect(res.code).toBe("VALIDATION_ERROR");
+    }
+  });
+
+  it("menolak hari bolong dengan code VALIDATION_ERROR", () => {
+    try {
+      pipe.transform(
+        {
+          ...validInput,
+          operatingHours: validInput.operatingHours.map((hour, index) => ({
+            ...hour,
+            day: index === 6 ? (6 as const) : hour.day,
+          })),
+        },
+        { type: "body" },
+      );
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(BadRequestException);
+      const res = (error as BadRequestException).getResponse() as {
+        code?: string;
+      };
+      expect(res.code).toBe("VALIDATION_ERROR");
+    }
+  });
 });
