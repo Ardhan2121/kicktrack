@@ -3,7 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@repo/ui/lib/utils";
 import { Toaster } from "@repo/ui/components/sonner";
-import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeProvider } from "@teispace/next-themes";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -27,7 +27,13 @@ export default function RootLayout({
       className={cn("font-sans", sans.variable)}
     >
       <body className="antialiased">
-        <ThemeProvider>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          storage="local"
+          disableTransitionOnChange
+        >
           {children}
           <Toaster />
         </ThemeProvider>
