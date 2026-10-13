@@ -13,6 +13,7 @@ export const transactionBaseSchema = z.object({
   id: z.string().min(1),
   receiptNumber: z.string().min(1),
   bookingId: z.string().min(1),
+  bookingCode: z.string().min(1),
   createdAt: z.iso.datetime({ offset: true }),
   type: transactionTypeSchema,
   status: transactionStatusSchema,

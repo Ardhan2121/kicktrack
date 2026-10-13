@@ -23,8 +23,8 @@ export const TRANSACTION_STATUS_OPTIONS = [
 
 export const TRANSACTION_TABLE_COLUMN_LABELS = {
   createdAt: "Waktu",
-  id: "ID transaksi",
-  bookingId: "Booking",
+  receiptNumber: "Kwitansi",
+  bookingCode: "Kode booking",
   customer: "Pelanggan",
   type: "Jenis",
   status: "Status",

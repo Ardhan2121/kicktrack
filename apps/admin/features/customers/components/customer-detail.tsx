@@ -406,8 +406,8 @@ function TransactionsTable({ customer }: { customer: Customer }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>ID</TableHead>
-          <TableHead>Booking</TableHead>
+          <TableHead>Kwitansi</TableHead>
+          <TableHead>Kode booking</TableHead>
           <TableHead>Waktu</TableHead>
           <TableHead>Jenis</TableHead>
           <TableHead>Status</TableHead>
@@ -417,8 +417,10 @@ function TransactionsTable({ customer }: { customer: Customer }) {
       <TableBody>
         {customer.transactions.map((transaction) => (
           <TableRow key={transaction.id}>
-            <TableCell className="font-medium">{transaction.id}</TableCell>
-            <TableCell>{transaction.bookingId}</TableCell>
+            <TableCell className="font-medium">
+              {transaction.receiptNumber}
+            </TableCell>
+            <TableCell>{transaction.bookingCode}</TableCell>
             <TableCell>{formatDateTime(transaction.createdAt)}</TableCell>
             <TableCell>
               <TransactionTypeBadge type={transaction.type} />

@@ -38,6 +38,7 @@ interface TransactionRow {
 
 interface BookingRow {
   id: string;
+  code: string;
   date: string;
   status: string;
   totalPrice: number;
@@ -216,7 +217,7 @@ export class CustomersService {
       bookings: row.bookings.map((booking) => this.toBooking(booking)),
       transactions: row.bookings.flatMap((booking) =>
         booking.transactions.map((transaction) =>
-          this.toTransaction(transaction),
+          this.toTransaction(transaction, booking.code),
         ),
       ),
     };
@@ -236,11 +237,15 @@ export class CustomersService {
     };
   }
 
-  private toTransaction(transaction: TransactionRow): TransactionBase {
+  private toTransaction(
+    transaction: TransactionRow,
+    bookingCode: string,
+  ): TransactionBase {
     return {
       id: transaction.id,
       receiptNumber: transaction.receiptNumber,
       bookingId: transaction.bookingId,
+      bookingCode,
       createdAt: transaction.createdAt.toISOString(),
       type: transaction.type as TransactionBase["type"],
       status: transaction.status as TransactionBase["status"],

@@ -10,9 +10,10 @@ import { PrismaModule } from "./prisma/prisma.module.js";
 import { VenueSettingsModule } from "./venue-settings/venue-settings.module.js";
 import { FieldsModule } from "./fields/fields.module.js";
 import { PricingModule } from "./pricing/pricing.module.js";
-import { CustomersModule } from './customers/customers.module.js';
-import { EmployeesModule } from './employees/employees.module.js';
-import { BookingsModule } from './bookings/bookings.module.js';
+import { CustomersModule } from "./customers/customers.module.js";
+import { EmployeesModule } from "./employees/employees.module.js";
+import { BookingsModule } from "./bookings/bookings.module.js";
+import { TransactionsModule } from "./transactions/transactions.module.js";
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { BookingsModule } from './bookings/bookings.module.js';
     CustomersModule,
     EmployeesModule,
     BookingsModule,
+    TransactionsModule,
   ],
   controllers: [AppController],
   providers: [

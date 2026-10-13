@@ -16,6 +16,7 @@ import { ReceiptText } from "lucide-react";
 import Link from "next/link";
 
 import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { useTransactions } from "@/features/transactions/hooks/use-transactions";
 
 import {
   TransactionStatusBadge,
@@ -28,14 +29,14 @@ import {
 } from "../constants/transaction-labels";
 
 interface TransactionsPageProps {
-  transactions: Transaction[];
+  initialTransactions: Transaction[];
 }
 
 const columns: DataTableProps<Transaction>["columns"] = [
   {
     id: "search",
     accessorFn: (transaction) =>
-      `${transaction.id} ${transaction.bookingId} ${transaction.customer.name} ${transaction.customer.teamName}`,
+      `${transaction.receiptNumber} ${transaction.bookingCode} ${transaction.customer.name} ${transaction.customer.teamName}`,
     enableHiding: false,
     enableSorting: false,
   },
@@ -48,16 +49,18 @@ const columns: DataTableProps<Transaction>["columns"] = [
     cell: ({ row }) => formatDateTime(row.original.createdAt),
   },
   {
-    accessorKey: "id",
+    accessorKey: "receiptNumber",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="ID transaksi" />
+      <DataTableColumnHeader column={column} title="Kwitansi" />
     ),
-    cell: ({ row }) => <span className="font-medium">{row.original.id}</span>,
+    cell: ({ row }) => (
+      <span className="font-medium">{row.original.receiptNumber}</span>
+    ),
   },
   {
-    accessorKey: "bookingId",
+    accessorKey: "bookingCode",
     header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Booking" />
+      <DataTableColumnHeader column={column} title="Kode booking" />
     ),
   },
   {
@@ -105,7 +108,12 @@ const columns: DataTableProps<Transaction>["columns"] = [
   },
 ];
 
-export function TransactionsPage({ transactions }: TransactionsPageProps) {
+export function TransactionsPage({
+  initialTransactions,
+}: TransactionsPageProps) {
+  const { transactions: liveTransactions } =
+    useTransactions(initialTransactions);
+  const transactions = liveTransactions ?? initialTransactions;
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
       <section className="flex flex-col gap-1">
@@ -134,8 +142,8 @@ export function TransactionsPage({ transactions }: TransactionsPageProps) {
             searchPlaceholder="Cari transaksi, booking, pelanggan, atau tim..."
             columnLabels={{
               createdAt: TRANSACTION_TABLE_COLUMN_LABELS.createdAt,
-              id: TRANSACTION_TABLE_COLUMN_LABELS.id,
-              bookingId: TRANSACTION_TABLE_COLUMN_LABELS.bookingId,
+              receiptNumber: TRANSACTION_TABLE_COLUMN_LABELS.receiptNumber,
+              bookingCode: TRANSACTION_TABLE_COLUMN_LABELS.bookingCode,
               customer: TRANSACTION_TABLE_COLUMN_LABELS.customer,
               type: TRANSACTION_TABLE_COLUMN_LABELS.type,
               status: TRANSACTION_TABLE_COLUMN_LABELS.status,

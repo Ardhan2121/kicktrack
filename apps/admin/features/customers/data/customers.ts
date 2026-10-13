@@ -60,7 +60,9 @@ const customers = [
     transactions: [
       {
         id: "TRX-8821",
+        receiptNumber: "KW-20261001-8821",
         bookingId: "BKG-1061",
+        bookingCode: "BK-20261010-1061",
         createdAt: "2026-10-01T10:30:00+07:00",
         type: "payment",
         status: "verified",
@@ -68,7 +70,9 @@ const customers = [
       },
       {
         id: "TRX-8794",
+        receiptNumber: "KW-20260928-8794",
         bookingId: "BKG-1042",
+        bookingCode: "BK-20260928-1042",
         createdAt: "2026-09-28T18:45:00+07:00",
         type: "payment",
         status: "verified",
@@ -76,7 +80,9 @@ const customers = [
       },
       {
         id: "TRX-8832",
+        receiptNumber: "KW-20261001-8832",
         bookingId: "BKG-1042",
+        bookingCode: "BK-20260928-1042",
         createdAt: "2026-10-01T14:20:00+07:00",
         type: "payment",
         status: "void",
@@ -131,7 +137,9 @@ const customers = [
     transactions: [
       {
         id: "TRX-8825",
+        receiptNumber: "KW-20261001-8825",
         bookingId: "BKG-1064",
+        bookingCode: "BK-20261003-1064",
         createdAt: "2026-10-01T11:10:00+07:00",
         type: "payment",
         status: "verified",
@@ -139,7 +147,9 @@ const customers = [
       },
       {
         id: "TRX-8826",
+        receiptNumber: "KW-20261001-8826",
         bookingId: "BKG-1064",
+        bookingCode: "BK-20261003-1064",
         createdAt: "2026-10-01T11:18:00+07:00",
         type: "payment",
         status: "void",
@@ -194,7 +204,9 @@ const customers = [
     transactions: [
       {
         id: "TRX-8828",
+        receiptNumber: "KW-20261001-8828",
         bookingId: "BKG-1068",
+        bookingCode: "BK-20261004-1068",
         createdAt: "2026-10-01T12:25:00+07:00",
         type: "payment",
         status: "verified",
@@ -239,7 +251,9 @@ const customers = [
     transactions: [
       {
         id: "TRX-8830",
+        receiptNumber: "KW-20260930-8830",
         bookingId: "BKG-1070",
+        bookingCode: "BK-20261005-1070",
         createdAt: "2026-09-30T13:45:00+07:00",
         type: "payment",
         status: "verified",
@@ -284,7 +298,9 @@ const customers = [
     transactions: [
       {
         id: "TRX-7410",
+        receiptNumber: "KW-20260612-7410",
         bookingId: "BKG-0841",
+        bookingCode: "BK-20260612-0841",
         createdAt: "2026-06-12T17:30:00+07:00",
         type: "payment",
         status: "verified",
@@ -329,7 +345,9 @@ const customers = [
     transactions: [
       {
         id: "TRX-8613",
+        receiptNumber: "KW-20260913-8613",
         bookingId: "BKG-1015",
+        bookingCode: "BK-20260913-1015",
         createdAt: "2026-09-13T07:40:00+07:00",
         type: "payment",
         status: "verified",
