@@ -3,6 +3,7 @@ import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { cn } from "@repo/ui/lib/utils";
 import { Toaster } from "@repo/ui/components/sonner";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -20,10 +21,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={cn("dark font-sans", sans.variable)}>
+    <html
+      lang="id"
+      suppressHydrationWarning
+      className={cn("font-sans", sans.variable)}
+    >
       <body className="antialiased">
-        {children}
-        <Toaster />
+        <ThemeProvider>
+          {children}
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

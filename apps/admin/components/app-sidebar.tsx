@@ -12,9 +12,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@repo/ui/components/sidebar";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AppLogo } from "@/components/app-logo";
 
 export function AppSidebar() {
   const pathname = usePathname();
@@ -31,14 +31,7 @@ export function AppSidebar() {
               className="group-data-[collapsible=icon]:justify-center"
             >
               <Link href="/">
-                <Image
-                  src="/logo.svg"
-                  alt="Logo KickTrack"
-                  width={24}
-                  height={28}
-                  priority
-                  className="shrink-0"
-                />
+                <AppLogo width={24} height={28} priority />
                 <span className="font-semibold group-data-[collapsible=icon]:hidden">
                   KickTrack
                 </span>

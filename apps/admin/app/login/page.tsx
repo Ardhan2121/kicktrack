@@ -1,4 +1,6 @@
 import { LoginForm } from "@/features/auth/components/login-form";
+import { AppLogo } from "@/components/app-logo";
+import { ThemeToggle } from "@/components/theme-toggle";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { connection } from "next/server";
@@ -40,16 +42,15 @@ export default async function LoginPage() {
   return (
     <main className="grid min-h-svh lg:grid-cols-2">
       <section className="flex flex-col gap-4 p-6 md:p-10">
-        <div className="animate-in fade-in slide-in-from-top-2 fill-mode-both flex justify-center gap-2 duration-500 motion-reduce:animate-none md:justify-start">
+        <div className="animate-in fade-in slide-in-from-top-2 fill-mode-both flex items-center justify-between gap-2 duration-500 motion-reduce:animate-none">
           <div className="flex items-center gap-2 font-medium">
-            <Image
-              src="/logo.svg"
-              alt="Logo"
+            <AppLogo
               width={48}
               height={48}
               className="size-10 md:size-11 lg:size-12"
             />
           </div>
+          <ThemeToggle />
         </div>
 
         <div className="flex flex-1 items-center justify-center">
