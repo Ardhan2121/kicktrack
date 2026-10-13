@@ -19,11 +19,6 @@ import {
 } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@repo/ui/components/input-group";
-import {
   Select,
   SelectContent,
   SelectGroup,
@@ -42,6 +37,7 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@repo/ui/components/toggle-group";
 import { Save } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
+import { PriceInput } from "@/components/price-input";
 
 import { findOverlappingPricingRule, formatPricingDays } from "../lib/pricing";
 
@@ -224,18 +220,24 @@ export function PricingRuleFormSheet({
 
               <Field data-invalid={Boolean(errors.pricePerSession)}>
                 <FieldLabel htmlFor="pricing-price">Harga per sesi</FieldLabel>
-                <InputGroup>
-                  <InputGroupInput
-                    id="pricing-price"
-                    type="number"
-                    min={1}
-                    step={1000}
-                    inputMode="numeric"
-                    aria-invalid={Boolean(errors.pricePerSession)}
-                    {...register("pricePerSession", { valueAsNumber: true })}
-                  />
-                  <InputGroupAddon>Rp</InputGroupAddon>
-                </InputGroup>
+                <Controller
+                  control={control}
+                  name="pricePerSession"
+                  render={({ field }) => (
+                    <PriceInput
+                      id="pricing-price"
+                      aria-invalid={Boolean(errors.pricePerSession)}
+                      value={
+                        typeof field.value === "number" &&
+                        !Number.isNaN(field.value)
+                          ? field.value
+                          : undefined
+                      }
+                      onChange={field.onChange}
+                      onBlur={field.onBlur}
+                    />
+                  )}
+                />
                 <FieldDescription>
                   Harga berlaku untuk satu sesi berdurasi satu jam.
                 </FieldDescription>

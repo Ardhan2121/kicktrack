@@ -44,6 +44,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { PriceInput } from "@/components/price-input";
 
 import { toastApiError } from "@/lib/api/error-toast";
 
@@ -374,15 +375,10 @@ export function CreateBookingPage({
                     <FieldLabel htmlFor="booking-initial-payment">
                       Nominal Payment
                     </FieldLabel>
-                    <Input
+                    <PriceInput
                       id="booking-initial-payment"
-                      type="number"
-                      min={0}
-                      step={1000}
                       value={initialPayment}
-                      onChange={(event) =>
-                        setInitialPayment(Number(event.target.value) || 0)
-                      }
+                      onChange={(value) => setInitialPayment(value ?? 0)}
                     />
                     <FieldDescription>
                       Minimal DP mengikuti total harga slot yang dipilih.
