@@ -10,7 +10,6 @@ import { useSchedule } from "../hooks/use-schedule";
 import {
   buildHourlySlots,
   filterScheduleUnits,
-  formatDisplayDate,
   getIsoWeekday,
   todayDateString,
   type ScheduleSlotSelection,
@@ -131,10 +130,9 @@ export function SchedulePage({
           Jadwal Lapangan
         </h1>
         <p className="text-muted-foreground text-sm">
-          {formatDisplayDate(date)}
           {operatingHour && operatingHour.isOpen
-            ? ` · Operasional ${operatingHour.openTime}-${operatingHour.closeTime}`
-            : " · Venue tutup"}
+            ? `Operasional ${operatingHour.openTime}-${operatingHour.closeTime}`
+            : "Venue tutup"}
         </p>
       </div>
 

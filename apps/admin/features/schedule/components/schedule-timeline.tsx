@@ -5,10 +5,8 @@ import type {
   ScheduleEntry,
   ScheduleEntryStatus,
 } from "@repo/contracts/schedule";
-import { Badge } from "@repo/ui/components/badge";
 import {
   Empty,
-  EmptyDescription,
   EmptyHeader,
   EmptyTitle,
 } from "@repo/ui/components/empty";
@@ -74,10 +72,10 @@ const ScheduleUnitRow = memo(function ScheduleUnitRow({
   if (!unit.isActive) {
     return (
       <div
-        className="text-muted-foreground bg-muted/30 flex h-14 items-center justify-center border-b border-l px-2 text-center text-xs"
+        className="text-muted-foreground/60 bg-muted/30 flex h-14 items-center justify-center border-b border-l px-2 text-center text-xs"
         style={{ gridColumn: `span ${slots.length} / span ${slots.length}` }}
       >
-        Tidak menerima booking baru
+        Nonaktif
       </div>
     );
   }
@@ -100,13 +98,12 @@ const ScheduleUnitRow = memo(function ScheduleUnitRow({
           key={`${unit.id}-${index}`}
           type="button"
           style={{ gridColumn: `span ${span} / span ${span}` }}
-          className={`m-0.5 h-13 rounded-lg px-2 py-2 text-left text-xs font-medium transition-colors duration-75 ${statusStyles[entry.status]}`}
+          title={`${entry.customerName} ${entry.startTime}-${entry.endTime} · ${statusLabels[entry.status]}`}
+          aria-label={`${entry.customerName} ${entry.startTime}-${entry.endTime} ${statusLabels[entry.status]}`}
+          className={`m-0.5 flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium transition-colors duration-75 ${statusStyles[entry.status]}`}
           onClick={() => onEntrySelect(entry)}
         >
           <span className="block truncate">{entry.customerName}</span>
-          <span className="block text-[11px] opacity-80">
-            {entry.startTime}-{entry.endTime} · {statusLabels[entry.status]}
-          </span>
         </button>,
       );
       continue;
@@ -119,7 +116,7 @@ const ScheduleUnitRow = memo(function ScheduleUnitRow({
         key={`${unit.id}-${index}`}
         type="button"
         aria-label={`Slot kosong ${unit.name} pukul ${slot}`}
-        className={`hover:border-primary hover:bg-primary/5 hover:text-primary m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] transition-colors duration-75 hover:border-solid ${isSelected ? "border-primary bg-primary/10 text-primary border-solid" : "border-border text-muted-foreground/60"}`}
+        className={`m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal transition-colors duration-75 ${isSelected ? "border-primary bg-primary/10 text-primary border-solid" : "border-border text-muted-foreground/40 hover:border-muted-foreground/40"}`}
         onClick={() =>
           onSlotSelect({ fieldUnitId: unit.id, date, startTime: slot })
         }
@@ -135,19 +132,12 @@ const ScheduleUnitRow = memo(function ScheduleUnitRow({
 export const ScheduleTimeline = memo(function ScheduleTimeline({
   date,
   slots,
-  fieldTypes,
   fieldUnits,
   entries,
   selectedSlot,
   onSlotSelect,
   onEntrySelect,
 }: ScheduleTimelineProps) {
-  const fieldTypeNames = useMemo(
-    () =>
-      new Map(fieldTypes.map((fieldType) => [fieldType.id, fieldType.name])),
-    [fieldTypes],
-  );
-
   const entriesByUnit = useMemo(() => {
     const result = new Map<string, Map<number, PositionedEntry>>();
 
@@ -171,9 +161,6 @@ export const ScheduleTimeline = memo(function ScheduleTimeline({
       <Empty>
         <EmptyHeader>
           <EmptyTitle>Venue tutup</EmptyTitle>
-          <EmptyDescription>
-            Tidak ada sesi pada tanggal ini karena venue tutup.
-          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -184,9 +171,6 @@ export const ScheduleTimeline = memo(function ScheduleTimeline({
       <Empty>
         <EmptyHeader>
           <EmptyTitle>Tidak ada lapangan</EmptyTitle>
-          <EmptyDescription>
-            Tidak ada unit lapangan untuk filter tipe ini.
-          </EmptyDescription>
         </EmptyHeader>
       </Empty>
     );
@@ -195,8 +179,8 @@ export const ScheduleTimeline = memo(function ScheduleTimeline({
   return (
     <div className="flex overflow-hidden rounded-xl border">
       <div className="bg-background z-10 w-36 shrink-0 border-r">
-        <div className="bg-muted/60 flex h-9 items-center border-b px-3 text-xs font-medium">
-          Lapangan
+        <div className="bg-muted/60 border-b" aria-hidden="true">
+          <div className="flex h-9 items-center px-3" />
         </div>
         {fieldUnits.map((unit) => (
           <div
@@ -204,12 +188,11 @@ export const ScheduleTimeline = memo(function ScheduleTimeline({
             className="bg-background flex h-14 flex-col justify-center border-b px-3 last:border-b-0"
           >
             <div className="flex items-center gap-1.5">
-              <p className="text-sm font-medium">{unit.name}</p>
-              {!unit.isActive && <Badge variant="secondary">Nonaktif</Badge>}
+              {!unit.isActive && (
+                <span className="bg-muted-foreground/40 size-1.5 shrink-0 rounded-full" />
+              )}
+              <p className="truncate text-sm font-medium">{unit.name}</p>
             </div>
-            <p className="text-muted-foreground text-xs">
-              {fieldTypeNames.get(unit.fieldTypeId) ?? "-"}
-            </p>
           </div>
         ))}
       </div>
