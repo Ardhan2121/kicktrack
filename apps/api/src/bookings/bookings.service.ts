@@ -19,35 +19,12 @@ import {
   newReceiptNumber,
   todayIsoDate,
 } from "./booking-code.js";
+import { type BookingResponseRow, toBooking } from "./bookings.mapper.js";
 
 const MAX_CODE_ATTEMPTS = 5;
 const INITIAL_STATUS = "booked";
 const PAYMENT_TYPE = "payment";
 const VERIFIED_STATUS = "verified";
-
-interface BookingResponseRow {
-  id: string;
-  code: string;
-  source: string;
-  date: string;
-  status: string;
-  totalPrice: number;
-  minimumDownPaymentPercent: number;
-  minimumDownPayment: number;
-  createdAt: Date;
-  customer: { id: string; name: string; phone: string; teamName: string };
-  fieldType: { id: string; name: string };
-  fieldUnit: { id: string; name: string };
-  sessions: { startTime: string; endTime: string; pricePerSession: number }[];
-  transactions: {
-    id: string;
-    receiptNumber: string;
-    amount: number;
-    status: string;
-    createdAt: Date;
-  }[];
-  createdBy: { name: string };
-}
 
 function isUniqueViolation(error: unknown): string[] | null {
   if (
@@ -117,7 +94,7 @@ export class BookingsService {
     for (let attempt = 1; ; attempt += 1) {
       try {
         const created = await this.insertBooking(input, actorId, unitId, quote);
-        return this.toBooking(created as BookingResponseRow);
+        return toBooking(created as BookingResponseRow);
       } catch (error) {
         const target = isUniqueViolation(error);
         if (
@@ -147,7 +124,7 @@ export class BookingsService {
       },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     });
-    return rows.map((row) => this.toBooking(row as BookingResponseRow));
+    return rows.map((row) => toBooking(row as BookingResponseRow));
   }
 
   async findById(id: string): Promise<Booking> {
@@ -168,7 +145,7 @@ export class BookingsService {
         message: "Booking tidak ditemukan.",
       });
     }
-    return this.toBooking(row as BookingResponseRow);
+    return toBooking(row as BookingResponseRow);
   }
 
   private resolveUnitId(
@@ -254,41 +231,5 @@ export class BookingsService {
         message: "Slot baru saja dipesan pelanggan lain.",
       });
     }
-  }
-
-  private toBooking(row: BookingResponseRow): Booking {
-    return {
-      id: row.id,
-      code: row.code,
-      customer: {
-        id: row.customer.id,
-        name: row.customer.name,
-        phone: row.customer.phone,
-        teamName: row.customer.teamName,
-      },
-      source: row.source as Booking["source"],
-      fieldType: { id: row.fieldType.id, name: row.fieldType.name },
-      fieldUnit: { id: row.fieldUnit.id, name: row.fieldUnit.name },
-      date: row.date,
-      sessions: row.sessions.map((session) => ({
-        startTime: session.startTime,
-        endTime: session.endTime,
-        pricePerSession: session.pricePerSession,
-      })),
-      status: row.status as Booking["status"],
-      totalPrice: row.totalPrice,
-      minimumDownPaymentPercent: row.minimumDownPaymentPercent,
-      minimumDownPayment: row.minimumDownPayment,
-      payments: row.transactions.map((payment) => ({
-        id: payment.id,
-        receiptNumber: payment.receiptNumber,
-        amount: payment.amount,
-        status: payment.status as Booking["payments"][number]["status"],
-        createdAt: payment.createdAt.toISOString(),
-      })),
-      history: [],
-      createdBy: row.createdBy.name,
-      createdAt: row.createdAt.toISOString(),
-    };
   }
 }

@@ -1,7 +1,14 @@
-import { Controller, Get } from "@nestjs/common";
-import type { Transaction } from "@repo/contracts/transactions";
+import { Body, Controller, Get, HttpCode, Post } from "@nestjs/common";
+import {
+  addPaymentSchema,
+  type AddPaymentRequest,
+  type Transaction,
+} from "@repo/contracts/transactions";
 
+import { ActiveUser } from "../common/decorators/active-user/active-user.decorator.js";
+import type { JwtPayload } from "../auth/auth-jwt.strategy.js";
 import { Roles } from "../common/decorators/roles/roles.decorator.js";
+import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
 import { TransactionsService } from "./transactions.service.js";
 
 @Controller("transactions")
@@ -12,5 +19,19 @@ export class TransactionsController {
   @Get()
   list(): Promise<Transaction[]> {
     return this.transactions.list();
+  }
+
+  @Post()
+  @HttpCode(201)
+  addPayment(
+    @Body(new ZodValidationPipe(addPaymentSchema)) dto: AddPaymentRequest,
+    @ActiveUser() user: JwtPayload,
+  ): Promise<Transaction> {
+    return this.transactions.addPayment(
+      dto.bookingId,
+      dto.amount,
+      user.sub,
+      user.name,
+    );
   }
 }

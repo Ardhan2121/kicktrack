@@ -1,7 +1,9 @@
-import { Body, Controller, Get, HttpCode, Param, Post } from "@nestjs/common";
+import { Body, Controller, Get, HttpCode, Param, Patch, Post } from "@nestjs/common";
 import {
+  bookingStatusTransitionSchema,
   createBookingSchema,
   type Booking,
+  type BookingStatusTransition,
   type CreateBookingRequest,
 } from "@repo/contracts/bookings";
 
@@ -10,11 +12,15 @@ import type { JwtPayload } from "../auth/auth-jwt.strategy.js";
 import { Roles } from "../common/decorators/roles/roles.decorator.js";
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
 import { BookingsService } from "./bookings.service.js";
+import { BookingsStatusService } from "./bookings-status.service.js";
 
 @Controller("bookings")
 @Roles("owner", "employee")
 export class BookingsController {
-  constructor(private readonly bookings: BookingsService) {}
+  constructor(
+    private readonly bookings: BookingsService,
+    private readonly status: BookingsStatusService,
+  ) {}
 
   @Get()
   list(): Promise<Booking[]> {
@@ -33,5 +39,15 @@ export class BookingsController {
     @ActiveUser() user: JwtPayload,
   ): Promise<Booking> {
     return this.bookings.create(dto, user.sub);
+  }
+
+  @Patch(":id/status")
+  changeStatus(
+    @Param("id") id: string,
+    @Body(new ZodValidationPipe(bookingStatusTransitionSchema))
+    dto: BookingStatusTransition,
+    @ActiveUser() user: JwtPayload,
+  ): Promise<Booking> {
+    return this.status.changeStatus(id, dto, user.sub, user.name);
   }
 }

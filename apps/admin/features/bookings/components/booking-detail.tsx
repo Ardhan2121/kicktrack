@@ -1,9 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import type { Booking } from "@repo/contracts/bookings";
+import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
 import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { toast } from "sonner";
+import { toastApiError } from "@/lib/api/error-toast";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
+import { Alert, AlertDescription, AlertTitle } from "@repo/ui/components/alert";
 import {
   Card,
   CardAction,
@@ -21,29 +26,89 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, CircleCheck, LogIn, UserX, Wallet } from "lucide-react";
 import Link from "next/link";
 
 import { BookingStatusBadge } from "./booking-status-badge";
+import { BookingPaymentSheet } from "./booking-payment-sheet";
+import { BookingStatusDialog } from "./booking-status-dialog";
 import { useBooking } from "@/features/bookings/hooks/use-booking";
-import { BOOKING_SOURCE_LABELS } from "../constants/booking-labels";
+import { useBookingActions } from "@/features/bookings/hooks/use-booking-actions";
+import {
+  BOOKING_SOURCE_LABELS,
+  BOOKING_STATUS_LABELS,
+} from "../constants/booking-labels";
+import { getNetPayments, getOutstanding } from "../lib/payment-status";
 
 interface BookingDetailProps {
   initialBooking: Booking;
 }
 
 export function BookingDetail({ initialBooking }: BookingDetailProps) {
-  const { booking: liveBooking } = useBooking(
+  const { booking: liveBooking, mutate } = useBooking(
     initialBooking.id,
     initialBooking,
   );
+  const { changeStatus, addPayment, isStatusMutating, isPaymentMutating } =
+    useBookingActions();
+  const [target, setTarget] = useState<
+    BookingStatusTransition["status"] | null
+  >(null);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [paymentOpen, setPaymentOpen] = useState(false);
   const booking = liveBooking ?? initialBooking;
-  const verifiedPayments = booking.payments
-    .filter((payment) => payment.status !== "void")
-    .reduce((total, payment) => total + payment.amount, 0);
-  const outstanding = Math.max(booking.totalPrice - verifiedPayments, 0);
+  const verifiedPayments = getNetPayments(booking);
+  const outstanding = getOutstanding(booking);
   const startTime = booking.sessions[0]?.startTime ?? "-";
   const endTime = booking.sessions.at(-1)?.endTime ?? "-";
+  const canCheckIn = booking.status === "booked";
+  const canComplete = booking.status === "checked-in";
+  const canNoShow = booking.status === "booked";
+  const canPay =
+    outstanding > 0 &&
+    (booking.status === "booked" || booking.status === "checked-in");
+
+  function askStatus(next: BookingStatusTransition["status"]) {
+    setTarget(next);
+    setStatusOpen(true);
+  }
+
+  async function confirmStatus() {
+    if (!target) return;
+    try {
+      const updated = await changeStatus(booking.id, target);
+      await mutate(updated, false);
+      toast.success(`Status jadi ${BOOKING_STATUS_LABELS[updated.status]}.`);
+      setStatusOpen(false);
+      setTarget(null);
+    } catch (error) {
+      toastApiError(error, {
+        useServerMessage: [
+          "OUTSTANDING_PAYMENT_REQUIRED",
+          "PAYMENT_EXCEEDS_TOTAL",
+        ],
+        fallbackMessage: "Gagal ubah status. Silakan coba lagi.",
+      });
+    }
+  }
+
+  async function confirmPayment(amount: number) {
+    try {
+      await addPayment(booking.id, amount);
+      const refreshed = await mutate();
+      toast.success(
+        `Bayar ${formatCurrency(amount)} tercatat. Sisa ${formatCurrency(
+          getOutstanding(refreshed ?? booking),
+        )}.`,
+      );
+    } catch (error) {
+      toastApiError(error, {
+        useServerMessage: ["PAYMENT_EXCEEDS_TOTAL"],
+        fallbackMessage: "Gagal catat bayar. Silakan coba lagi.",
+      });
+      throw error;
+    }
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
@@ -68,6 +133,77 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
           <BookingStatusBadge status={booking.status} />
         </div>
       </section>
+
+      {(canCheckIn || canComplete || canNoShow || canPay) && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Aksi</CardTitle>
+            <CardDescription>
+              Kelola status dan pembayaran booking ini.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            {outstanding > 0 ? (
+              <Alert variant="destructive">
+                <Wallet data-icon="inline-start" />
+                <AlertTitle>Belum lunas</AlertTitle>
+                <AlertDescription>
+                  Sisa {formatCurrency(outstanding)}. Check-in dan selesai butuh
+                  pelunasan penuh.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <Alert>
+                <CircleCheck data-icon="inline-start" />
+                <AlertTitle>Lunas</AlertTitle>
+                <AlertDescription>
+                  Pembayaran sudah penuh, status bisa dilanjutkan.
+                </AlertDescription>
+              </Alert>
+            )}
+            <div className="flex flex-col gap-2 sm:flex-row">
+              {canCheckIn && (
+                <Button
+                  disabled={isStatusMutating}
+                  onClick={() => askStatus("checked-in")}
+                >
+                  <LogIn data-icon="inline-start" />
+                  Check-in
+                </Button>
+              )}
+              {canComplete && (
+                <Button
+                  disabled={isStatusMutating}
+                  onClick={() => askStatus("completed")}
+                >
+                  <CircleCheck data-icon="inline-start" />
+                  Selesaikan
+                </Button>
+              )}
+              {canNoShow && (
+                <Button
+                  variant="outline"
+                  disabled={isStatusMutating}
+                  onClick={() => askStatus("no-show")}
+                >
+                  <UserX data-icon="inline-start" />
+                  No-show
+                </Button>
+              )}
+              {canPay && (
+                <Button
+                  variant="secondary"
+                  disabled={isPaymentMutating}
+                  onClick={() => setPaymentOpen(true)}
+                >
+                  <Wallet data-icon="inline-start" />
+                  Catat pelunasan
+                </Button>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
@@ -255,6 +391,20 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
           </Card>
         </div>
       </div>
+      <BookingStatusDialog
+        booking={booking}
+        target={target}
+        open={statusOpen}
+        onOpenChange={setStatusOpen}
+        onConfirm={confirmStatus}
+      />
+      <BookingPaymentSheet
+        booking={booking}
+        outstanding={outstanding}
+        open={paymentOpen}
+        onOpenChange={setPaymentOpen}
+        onSave={confirmPayment}
+      />
     </div>
   );
 }

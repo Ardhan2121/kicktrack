@@ -33,6 +33,7 @@ export const ERROR_MESSAGES: Record<AppErrorCode, string> = {
   INSUFFICIENT_DOWN_PAYMENT: "Uang muka kurang dari minimal DP.",
   PAYMENT_EXCEEDS_TOTAL: "Pembayaran melebihi total tagihan.",
   INVALID_STATUS_TRANSITION: "Status tidak dapat diubah.",
+  OUTSTANDING_PAYMENT_REQUIRED: "Masih ada sisa tagihan. Lunasi dulu.",
   CUSTOMER_NOT_FOUND: "Data sudah berubah, memuat ulang daftar.",
   CUSTOMER_INACTIVE: "Pelanggan sudah dinonaktifkan.",
   CUSTOMER_PHONE_CONFLICT: "Nomor telepon sudah dipakai pelanggan lain.",

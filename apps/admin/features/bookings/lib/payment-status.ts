@@ -18,3 +18,7 @@ export function getPaymentStatus(booking: Booking): PaymentStatus {
   if (net < booking.totalPrice) return "partially_paid";
   return "paid";
 }
+
+export function getOutstanding(booking: Booking): number {
+  return Math.max(booking.totalPrice - getNetPayments(booking), 0);
+}
