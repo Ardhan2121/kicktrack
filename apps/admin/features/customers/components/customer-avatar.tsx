@@ -7,9 +7,9 @@ import {
 
 const AVATAR_URL = "https://api.dicebear.com/10.x/lorelei/svg?seed=";
 
-export function CustomerAvatar({ name }: { name: string }) {
+export function CustomerAvatar({ name, className }: { name: string; className?: string }) {
   return (
-    <Avatar>
+    <Avatar className={className}>
       <AvatarImage src={AVATAR_URL + name} alt={name} />
       <AvatarFallback>{getInitials(name)}</AvatarFallback>
     </Avatar>

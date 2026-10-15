@@ -1,8 +1,9 @@
-import type { CustomerSegment } from "@repo/contracts/customers";
+import type { CustomerBooking, CustomerSegment } from "@repo/contracts/customers";
 import { Badge } from "@repo/ui/components/badge";
 import { cn } from "@/lib/utils";
 import { Crown, MoonStar, Sparkles, Zap, type LucideIcon } from "lucide-react";
 
+import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
 import { CUSTOMER_SEGMENT_LABELS } from "../constants/customer-labels";
 
 const CUSTOMER_SEGMENT_CONFIG: Record<
@@ -28,6 +29,13 @@ const CUSTOMER_SEGMENT_CONFIG: Record<
     icon: MoonStar,
     className: "border-dashed bg-muted text-muted-foreground",
   },
+};
+
+export const CUSTOMER_SEGMENT_ICONS: Record<CustomerSegment, LucideIcon> = {
+  new: CUSTOMER_SEGMENT_CONFIG.new.icon,
+  active: CUSTOMER_SEGMENT_CONFIG.active.icon,
+  loyal: CUSTOMER_SEGMENT_CONFIG.loyal.icon,
+  passive: CUSTOMER_SEGMENT_CONFIG.passive.icon,
 };
 
 export function CustomerSegmentBadge({
@@ -56,6 +64,18 @@ export function CustomerStatusBadge({ isActive }: { isActive: boolean }) {
   return (
     <Badge variant={isActive ? "outline" : "destructive"}>
       {isActive ? "Aktif" : "Nonaktif"}
+    </Badge>
+  );
+}
+
+export function CustomerBookingBadge({
+  status,
+}: {
+  status: CustomerBooking["status"];
+}) {
+  return (
+    <Badge variant={status === "completed" ? "default" : "secondary"}>
+      {BOOKING_STATUS_LABELS[status]}
     </Badge>
   );
 }

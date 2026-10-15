@@ -1,5 +1,4 @@
 import type {
-  CustomerBooking,
   CustomerSegment,
 } from "@repo/contracts/customers";
 
@@ -9,6 +8,13 @@ export const CUSTOMER_SEGMENT_LABELS: Record<CustomerSegment, string> = {
   loyal: "Loyal",
   passive: "Pasif",
 };
+
+export const CUSTOMER_SEGMENT_ORDER: readonly CustomerSegment[] = [
+  "new",
+  "active",
+  "loyal",
+  "passive",
+];
 
 export const CUSTOMER_SEGMENT_OPTIONS = [
   { label: "Baru", value: "new" },
@@ -21,16 +27,6 @@ export const CUSTOMER_STATUS_OPTIONS = [
   { label: "Aktif", value: "active" },
   { label: "Nonaktif", value: "inactive" },
 ] as const;
-
-export const CUSTOMER_BOOKING_LABELS: Record<
-  CustomerBooking["status"],
-  string
-> = {
-  booked: "Booked",
-  "checked-in": "Checked-in",
-  completed: "Completed",
-  "no-show": "No-show",
-};
 
 export const CUSTOMER_TABLE_COLUMN_LABELS = {
   customer: "Pelanggan",

@@ -16,6 +16,7 @@ import { formatPhoneNumberIntl } from "react-phone-number-input";
 import { toastApiError } from "@/lib/api/error-toast";
 import { useCustomers } from "@/features/customers/hooks/use-customers";
 import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
+import { customerMutationErrorOptions } from "../lib/customer-errors";
 
 import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
 import { CustomerFormSheet } from "./customer-form-sheet";
@@ -46,12 +47,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
         isEditing ? "Pelanggan diperbarui." : "Pelanggan ditambahkan.",
       );
     } catch (error) {
-      toastApiError(error, {
-        overrides: {
-          FORBIDDEN: "Tidak punya akses untuk mengubah data pelanggan.",
-        },
-        onCode: { CUSTOMER_NOT_FOUND: () => void mutate() },
-      });
+      toastApiError(error, customerMutationErrorOptions(mutate));
       throw error;
     }
   }

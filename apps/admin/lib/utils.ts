@@ -32,6 +32,12 @@ export function formatDateTime(value: string | null): string {
   }).format(new Date(value));
 }
 
+export function formatMonthShort(year: number, monthIndex: number): string {
+  return new Intl.DateTimeFormat("id-ID", {
+    month: "short",
+  }).format(new Date(year, monthIndex, 1));
+}
+
 export function getInitials(name: string): string {
   return name
     .split(" ")
