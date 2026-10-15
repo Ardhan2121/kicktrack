@@ -1,15 +1,15 @@
 import { z } from "zod";
 
 import { weekdaySchema } from "@repo/contracts/shared/weekday";
-import { timeWithMessageSchema } from "@repo/contracts/shared/time";
+import { onTheHourTimeSchema } from "@repo/contracts/shared/time";
 import { timezoneSchema } from "@repo/contracts/shared/timezone";
 
 export const venueOperatingHourSchema = z
   .object({
     day: weekdaySchema,
     isOpen: z.boolean(),
-    openTime: timeWithMessageSchema,
-    closeTime: timeWithMessageSchema,
+    openTime: onTheHourTimeSchema,
+    closeTime: onTheHourTimeSchema,
   })
   .refine((value) => !value.isOpen || value.closeTime > value.openTime, {
     message: "Jam tutup harus setelah jam buka.",

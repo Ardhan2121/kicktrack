@@ -5,11 +5,7 @@ import { VenueSettingsPage } from "@/features/venue/components/venue-settings-pa
 import { getVenueSettings } from "@/features/venue/data/venue";
 
 export default async function VenueRoute() {
-  let initialSettings = getVenueSettings();
-  try {
-    initialSettings = await requestServer<VenueSettings>("/venue-settings");
-  } catch {
-    // Fallback mock saat API mati; dibersihkan di Fase 6.
-  }
+  const initialSettings = await requestServer<VenueSettings>("/venue-settings");
+
   return <VenueSettingsPage initialSettings={initialSettings} />;
 }
