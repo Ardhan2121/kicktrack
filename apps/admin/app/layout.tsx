@@ -1,3 +1,4 @@
+import { ReactScan } from "@/components/react-scan";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -27,6 +28,7 @@ export default function RootLayout({
       className={cn("font-sans", sans.variable)}
     >
       <body className="antialiased">
+        <ReactScan />
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
