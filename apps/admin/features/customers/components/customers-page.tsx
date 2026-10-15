@@ -1,8 +1,7 @@
 "use client";
 
 import type { Customer, CustomerFormValues } from "@repo/contracts/customers";
-import { formatCurrency, formatDateTime, getInitials } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@repo/ui/components/avatar";
+import { formatCurrency, formatDateTime } from "@/lib/utils";
 import { Button } from "@repo/ui/components/button";
 import { DataTable, type DataTableProps } from "@repo/ui/components/data-table";
 import { DataTableColumnHeader } from "@repo/ui/components/data-table-column-header";
@@ -10,7 +9,7 @@ import { DataTableSelectFilter } from "@repo/ui/components/data-table-select-fil
 import { DataTableToolbar } from "@repo/ui/components/data-table-toolbar";
 import { Pencil, Plus, UserRoundSearch } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
 
@@ -26,6 +25,7 @@ import {
   CUSTOMER_STATUS_OPTIONS,
   CUSTOMER_TABLE_COLUMN_LABELS,
 } from "../constants/customer-labels";
+import { CustomerAvatar } from "./customer-avatar";
 
 interface CustomersPageProps {
   initialCustomers: Customer[];
@@ -66,108 +66,109 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
     if (!open) setSelectedCustomer(undefined);
   }
 
-  const columns: DataTableProps<Customer>["columns"] = [
-    {
-      id: "search",
-      accessorFn: (customer) =>
-        `${customer.name} ${customer.phone} ${customer.teamName}`,
-      enableHiding: false,
-      enableSorting: false,
-    },
-    {
-      id: "customer",
-      accessorFn: (customer) => customer.name,
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Pelanggan" />
-      ),
-      cell: ({ row }) => (
-        <div className="flex items-center gap-3">
-          <Avatar>
-            <AvatarFallback>{getInitials(row.original.name)}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <Link
-              className="font-medium hover:underline"
-              href={`/customers/${row.original.id}`}
-            >
-              {row.original.name}
-            </Link>
-            <p className="text-muted-foreground truncate text-xs">
-              {row.original.teamName ||
-                formatPhoneNumberIntl(toE164(row.original.phone))}
-            </p>
+  const columns = useMemo<DataTableProps<Customer>["columns"]>(
+    () => [
+      {
+        id: "search",
+        accessorFn: (customer) =>
+          `${customer.name} ${customer.phone} ${customer.teamName}`,
+        enableHiding: false,
+        enableSorting: false,
+      },
+      {
+        id: "customer",
+        accessorFn: (customer) => customer.name,
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="Pelanggan" />
+        ),
+        cell: ({ row }) => (
+          <div className="flex items-center gap-3">
+            <CustomerAvatar name={row.original.name} />
+            <div className="min-w-0">
+              <Link
+                className="font-medium hover:underline"
+                href={`/customers/${row.original.id}`}
+              >
+                {row.original.name}
+              </Link>
+              <p className="text-muted-foreground truncate text-xs">
+                {row.original.teamName ||
+                  formatPhoneNumberIntl(toE164(row.original.phone))}
+              </p>
+            </div>
           </div>
-        </div>
-      ),
-    },
-    {
-      accessorKey: "segment",
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Segmen" />
-      ),
-      filterFn: "equalsString",
-      cell: ({ row }) => (
-        <CustomerSegmentBadge segment={row.original.segment} />
-      ),
-    },
-    {
-      id: "visits",
-      accessorFn: (customer) => customer.statistics.completedBookings,
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Kunjungan" />
-      ),
-      cell: ({ row }) => `${row.original.statistics.completedBookings} selesai`,
-    },
-    {
-      id: "payments",
-      accessorFn: (customer) => customer.statistics.netPayments,
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Pembayaran" />
-      ),
-      cell: ({ row }) => formatCurrency(row.original.statistics.netPayments),
-    },
-    {
-      id: "lastVisit",
-      accessorFn: (customer) => customer.statistics.lastCompletedAt ?? "",
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Terakhir" />
-      ),
-      cell: ({ row }) =>
-        formatDateTime(row.original.statistics.lastCompletedAt),
-    },
-    {
-      id: "status",
-      accessorFn: (customer) => (customer.isActive ? "active" : "inactive"),
-      header: ({ column }) => (
-        <DataTableColumnHeader column={column} title="Status" />
-      ),
-      filterFn: "equalsString",
-      cell: ({ row }) => (
-        <CustomerStatusBadge isActive={row.original.isActive} />
-      ),
-    },
-    {
-      id: "actions",
-      header: "",
-      enableHiding: false,
-      enableSorting: false,
-      cell: ({ row }) => (
-        <div className="flex justify-end gap-2">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => editCustomer(row.original)}
-          >
-            <Pencil />
-            <span className="sr-only">Edit {row.original.name}</span>
-          </Button>
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/customers/${row.original.id}`}>Detail</Link>
-          </Button>
-        </div>
-      ),
-    },
-  ];
+        ),
+      },
+      {
+        accessorKey: "segment",
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="Segmen" />
+        ),
+        filterFn: "equalsString",
+        cell: ({ row }) => (
+          <CustomerSegmentBadge segment={row.original.segment} />
+        ),
+      },
+      {
+        id: "visits",
+        accessorFn: (customer) => customer.statistics.completedBookings,
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="Kunjungan" />
+        ),
+        cell: ({ row }) => `${row.original.statistics.completedBookings} selesai`,
+      },
+      {
+        id: "payments",
+        accessorFn: (customer) => customer.statistics.netPayments,
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="Pembayaran" />
+        ),
+        cell: ({ row }) => formatCurrency(row.original.statistics.netPayments),
+      },
+      {
+        id: "lastVisit",
+        accessorFn: (customer) => customer.statistics.lastCompletedAt ?? "",
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="Terakhir" />
+        ),
+        cell: ({ row }) =>
+          formatDateTime(row.original.statistics.lastCompletedAt),
+      },
+      {
+        id: "status",
+        accessorFn: (customer) => (customer.isActive ? "active" : "inactive"),
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title="Status" />
+        ),
+        filterFn: "equalsString",
+        cell: ({ row }) => (
+          <CustomerStatusBadge isActive={row.original.isActive} />
+        ),
+      },
+      {
+        id: "actions",
+        header: "",
+        enableHiding: false,
+        enableSorting: false,
+        cell: ({ row }) => (
+          <div className="flex justify-end gap-2">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={() => editCustomer(row.original)}
+            >
+              <Pencil />
+              <span className="sr-only">Edit {row.original.name}</span>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/customers/${row.original.id}`}>Detail</Link>
+            </Button>
+          </div>
+        ),
+      },
+    ],
+    [],
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
