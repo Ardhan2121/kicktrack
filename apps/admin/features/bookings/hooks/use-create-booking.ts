@@ -20,9 +20,13 @@ export function useCreateBooking() {
         method: "POST",
         body: JSON.stringify(input),
       });
-      await mutateCache(
-        (key) => typeof key === "string" && key.startsWith("/schedule"),
-      );
+      await Promise.all([
+        mutateCache("/bookings"),
+        mutateCache("/transactions"),
+        mutateCache(
+          (key) => typeof key === "string" && key.startsWith("/schedule"),
+        ),
+      ]);
       return result;
     } finally {
       setIsMutating(false);
