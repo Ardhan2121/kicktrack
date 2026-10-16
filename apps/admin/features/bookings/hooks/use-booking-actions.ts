@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { mutate as mutateCache } from "swr";
 
 import type { Booking } from "@repo/contracts/bookings";
 import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
@@ -17,10 +18,18 @@ export function useBookingActions() {
   ): Promise<Booking> {
     setIsStatusMutating(true);
     try {
-      return await request<Booking>(`/bookings/${id}/status`, {
+      const updated = await request<Booking>(`/bookings/${id}/status`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
+      await Promise.all([
+        mutateCache(`/bookings/${id}`, updated, false),
+        mutateCache("/bookings"),
+        mutateCache(
+          (key) => typeof key === "string" && key.startsWith("/schedule"),
+        ),
+      ]);
+      return updated;
     } finally {
       setIsStatusMutating(false);
     }
@@ -33,6 +42,11 @@ export function useBookingActions() {
         method: "POST",
         body: JSON.stringify({ bookingId, amount }),
       });
+      await Promise.all([
+        mutateCache(`/bookings/${bookingId}`),
+        mutateCache("/bookings"),
+        mutateCache("/transactions"),
+      ]);
     } finally {
       setIsPaymentMutating(false);
     }
