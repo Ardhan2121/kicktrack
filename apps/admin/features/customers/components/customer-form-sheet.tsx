@@ -26,20 +26,16 @@ import {
 } from "@repo/ui/components/sheet";
 import { Textarea } from "@repo/ui/components/textarea";
 import { Save } from "lucide-react";
-import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import { request } from "@/lib/api/client";
-import { ApiError } from "@/lib/api/shared";
-import { normalizePhoneTo62 } from "@repo/contracts/shared/phone";
 import { toE164 } from "../lib/phone";
 
 interface CustomerFormSheetProps {
   customer?: Customer;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSave: (values: CustomerFormValues) => Promise<void>;
+  onSave: (values: CustomerFormValues) => Promise<Customer>;
 }
 
 export function CustomerFormSheet({
@@ -65,32 +61,16 @@ export function CustomerFormSheet({
       notes: customer?.notes ?? "",
     },
   });
-  const [conflict, setConflict] = useState<{ id: string; name: string } | null>(null);
-  const phoneValue = watch("phone");
-
-  useEffect(() => {
-    setConflict(null);
-  }, [phoneValue]);
 
   function changeOpen(nextOpen: boolean) {
     if (!nextOpen) {
       reset();
-      setConflict(null);
     }
     onOpenChange(nextOpen);
   }
 
   async function submit(values: CustomerFormValues) {
-    setConflict(null);
-    try {
-      await onSave(values);
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "CUSTOMER_PHONE_CONFLICT") {
-        const found = await findCustomerByPhone(values.phone, customer?.id);
-        if (found) setConflict(found);
-      }
-      throw error;
-    }
+    await onSave(values);
     changeOpen(false);
   }
 
@@ -138,24 +118,6 @@ export function CustomerFormSheet({
                   )}
                 />
                 <FieldError errors={[errors.phone]} />
-                {conflict ? (
-                  <p className="text-sm" role="alert">
-                    Pelanggan sudah ada:{" "}
-                    <Link
-                      href={`/customers/${conflict.id}`}
-                      className="font-medium underline underline-offset-2"
-                    >
-                      {conflict.name}
-                    </Link>{" "}
-                    —{" "}
-                    <Link
-                      href={`/customers/${conflict.id}`}
-                      className="underline underline-offset-2"
-                    >
-                      Lihat detail
-                    </Link>
-                  </p>
-                ) : null}
               </Field>
               <Field data-invalid={Boolean(errors.email)}>
                 <FieldLabel htmlFor="customer-email">Email</FieldLabel>
@@ -208,20 +170,4 @@ export function CustomerFormSheet({
       </SheetContent>
     </Sheet>
   );
-}
-
-async function findCustomerByPhone(
-  phone: string,
-  excludeId?: string,
-): Promise<{ id: string; name: string } | null> {
-  try {
-    const target = normalizePhoneTo62(phone);
-    const list = await request<Customer[]>("/customers");
-    const found = list.find(
-      (c) => normalizePhoneTo62(c.phone) === target && c.id !== excludeId,
-    );
-    return found ? { id: found.id, name: found.name } : null;
-  } catch {
-    return null;
-  }
 }
