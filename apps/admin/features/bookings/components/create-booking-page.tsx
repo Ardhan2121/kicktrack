@@ -9,6 +9,7 @@ import type { Customer, CustomerFormValues } from "@repo/contracts/customers";
 import type { FieldsData } from "@repo/contracts/fields";
 import type { VenueSettings } from "@repo/contracts/venue";
 import { CustomerFormSheet } from "@/features/customers/components/customer-form-sheet";
+import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
 import { useAvailability } from "@/features/schedule/hooks/use-availability";
 import { useSchedule } from "@/features/schedule/hooks/use-schedule";
 import {
@@ -81,7 +82,7 @@ export function CreateBookingPage({
         }
       : undefined;
 
-  const [customers] = useState(initialCustomers);
+  const [customers, setCustomers] = useState(initialCustomers);
   const [customerId, setCustomerId] = useState("");
   const [source, setSource] = useState<BookingSource>("whatsapp");
   const [date, setDate] = useState(initialDate);
@@ -92,6 +93,7 @@ export function CreateBookingPage({
   const [initialPayment, setInitialPayment] = useState(0);
   const [customerFormOpen, setCustomerFormOpen] = useState(false);
   const { createBooking, isMutating } = useCreateBooking();
+  const { saveCustomer } = useCustomerMutations();
   const router = useRouter();
 
   const activeCustomers = customers.filter((customer) => customer.isActive);
@@ -147,8 +149,22 @@ export function CreateBookingPage({
     setSelection(undefined);
   }
 
-  async function addCustomer(_values: CustomerFormValues) {
-    alert("TODO: simpan pelanggan ke backend");
+  async function addCustomer(values: CustomerFormValues): Promise<Customer> {
+    try {
+      const customer = await saveCustomer(undefined, values);
+      setCustomers((current) => [
+        customer,
+        ...current.filter((item) => item.id !== customer.id),
+      ]);
+      setCustomerId(customer.id);
+      toast.success("Pelanggan ditambahkan.");
+      return customer;
+    } catch (error) {
+      toastApiError(error, {
+        fallbackMessage: "Gagal menambahkan pelanggan. Silakan coba lagi.",
+      });
+      throw error;
+    }
   }
 
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
