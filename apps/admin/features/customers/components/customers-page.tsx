@@ -39,13 +39,14 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer>();
   const [formOpen, setFormOpen] = useState(false);
 
-  async function saveCustomer(values: CustomerFormValues) {
+  async function saveCustomer(values: CustomerFormValues): Promise<Customer> {
     const isEditing = selectedCustomer !== undefined;
     try {
-      await persistCustomer(selectedCustomer?.id, values);
+      const savedCustomer = await persistCustomer(selectedCustomer?.id, values);
       toast.success(
         isEditing ? "Pelanggan diperbarui." : "Pelanggan ditambahkan.",
       );
+      return savedCustomer;
     } catch (error) {
       toastApiError(error, customerMutationErrorOptions(mutate));
       throw error;
