@@ -27,7 +27,6 @@ import {
 import { Textarea } from "@repo/ui/components/textarea";
 import { Save } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
-import { useState } from "react";
 
 import { toE164 } from "../lib/phone";
 
@@ -49,7 +48,6 @@ export function CustomerFormSheet({
     register,
     handleSubmit,
     reset,
-    watch,
     formState: { errors },
   } = useForm<CustomerFormValues>({
     resolver: zodResolver(customerFormSchema),
