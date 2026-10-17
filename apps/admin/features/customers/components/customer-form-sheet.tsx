@@ -28,7 +28,7 @@ import { Textarea } from "@repo/ui/components/textarea";
 import { Save, UserRoundCheck } from "lucide-react";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { request } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/shared";
@@ -55,7 +55,6 @@ export function CustomerFormSheet({
     register,
     handleSubmit,
     reset,
-    watch,
     formState: { errors },
   } = useForm<CustomerFormValues>({
     resolver: zodResolver(customerFormSchema),
@@ -70,11 +69,6 @@ export function CustomerFormSheet({
   const [conflict, setConflict] = useState<{ id: string; name: string } | null>(
     null,
   );
-  const phoneValue = watch("phone");
-
-  useEffect(() => {
-    setConflict(null);
-  }, [phoneValue]);
 
   function changeOpen(nextOpen: boolean) {
     if (!nextOpen) {
@@ -141,6 +135,10 @@ export function CustomerFormSheet({
                       placeholder="0812 3456 7890"
                       aria-invalid={Boolean(errors.phone)}
                       {...field}
+                      onChange={(value: string) => {
+                        if (conflict) setConflict(null);
+                        field.onChange(value);
+                      }}
                     />
                   )}
                 />
