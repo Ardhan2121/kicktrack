@@ -14,7 +14,10 @@ import {
   buildHourlySlots,
   getIsoWeekday,
 } from "@/features/schedule/lib/schedule";
-import { useVenueToday } from "@/features/venue/hooks/use-venue-datetime";
+import {
+  useVenueNow,
+  useVenueToday,
+} from "@/features/venue/hooks/use-venue-datetime";
 import { useVenueSettingsRequired } from "@/features/venue/hooks/use-venue-settings";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -71,6 +74,7 @@ export function CreateBookingPage({
 }: CreateBookingPageProps) {
   const venue = useVenueSettingsRequired();
   const today = useVenueToday();
+  const now = useVenueNow();
   const initialDate = prefill.date ?? today;
   const initialSelection =
     prefill.fieldTypeId && prefill.fieldUnitId && prefill.startTime
@@ -173,6 +177,7 @@ export function CreateBookingPage({
         useServerMessage: [
           "INSUFFICIENT_DOWN_PAYMENT",
           "PAYMENT_EXCEEDS_TOTAL",
+          "SLOT_UNAVAILABLE",
         ],
         fallbackMessage: "Gagal menyimpan booking. Silakan coba lagi.",
       });
@@ -225,6 +230,7 @@ export function CreateBookingPage({
                 <Input
                   id="booking-date"
                   type="date"
+                  min={today}
                   value={date}
                   onChange={(event) => {
                     if (event.target.value) changeDate(event.target.value);
@@ -257,8 +263,10 @@ export function CreateBookingPage({
           </FieldGroup>
 
           <BookingSlotGrid
+            date={date}
             sessionCount={sessionCount}
             slots={slots}
+            now={now}
             fieldTypes={fields.types}
             fieldUnits={fields.units}
             entries={entries}

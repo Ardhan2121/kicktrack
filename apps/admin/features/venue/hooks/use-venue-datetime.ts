@@ -1,8 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 
-import { formatDate, formatDateTime, todayDateString } from "@/lib/datetime";
+import {
+  formatDate,
+  formatDateTime,
+  nowParts,
+  todayDateString,
+  type DateTimeParts,
+} from "@/lib/datetime";
 
 import { useVenueSettingsRequired } from "./use-venue-settings";
 
@@ -13,6 +19,20 @@ export function useVenueTimezone(): string {
 export function useVenueToday(): string {
   const timeZone = useVenueTimezone();
   return useMemo(() => todayDateString(timeZone), [timeZone]);
+}
+
+export function useVenueNow(): DateTimeParts | null {
+  const timeZone = useVenueTimezone();
+  const [now, setNow] = useState<DateTimeParts | null>(null);
+
+  useEffect(() => {
+    const update = () => setNow(nowParts(timeZone));
+    update();
+    const interval = setInterval(update, 60_000);
+    return () => clearInterval(interval);
+  }, [timeZone]);
+
+  return now;
 }
 
 export function useFormat() {

@@ -5,9 +5,11 @@ import type { ScheduleEntry } from "@repo/contracts/schedule";
 import {
   entriesOverlap,
   formatHourLabel,
+  isSlotInPast,
   minutesToTime,
   parseTimeToMinutes,
 } from "@/features/schedule/lib/schedule";
+import type { DateTimeParts } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import { Badge } from "@repo/ui/components/badge";
 
@@ -18,8 +20,10 @@ export interface BookingSlotSelection {
 }
 
 interface BookingSlotGridProps {
+  date: string;
   sessionCount: number;
   slots: string[];
+  now?: DateTimeParts | null;
   fieldTypes: FieldType[];
   fieldUnits: FieldUnit[];
   entries: ScheduleEntry[];
@@ -28,8 +32,10 @@ interface BookingSlotGridProps {
 }
 
 export function BookingSlotGrid({
+  date,
   sessionCount,
   slots,
+  now,
   fieldTypes,
   fieldUnits,
   entries,
@@ -58,6 +64,7 @@ export function BookingSlotGrid({
         <Badge>Dipilih</Badge>
         <Badge variant="secondary">Terisi</Badge>
         <Badge variant="secondary">Tidak tersedia</Badge>
+        <Badge variant="secondary">Lewat</Badge>
       </div>
 
       <div className="overflow-x-auto rounded-xl border">
@@ -133,30 +140,43 @@ export function BookingSlotGrid({
                         selection?.fieldUnitId === unit.id &&
                         selection.startTime === slot;
                       const isAvailable = !blockingEntry;
+                      const isPast = now
+                        ? isSlotInPast(date, slot, now)
+                        : false;
+                      const isDisabled =
+                        isPast || (!isAvailable && !isSelected);
 
                       return (
                         <button
                           key={`${unit.id}-${slot}`}
                           type="button"
-                          disabled={!isAvailable && !isSelected}
-                          aria-pressed={isSelected}
+                          disabled={isDisabled}
+                          aria-pressed={isSelected && !isPast}
                           title={
-                            blockingEntry
-                              ? `${blockingEntry.customerName} · ${blockingEntry.startTime}-${blockingEntry.endTime}`
-                              : "Kosong · klik untuk lihat harga"
+                            isPast && !blockingEntry
+                              ? "Waktu sudah lewat"
+                              : blockingEntry
+                                ? `${blockingEntry.customerName} · ${blockingEntry.startTime}-${blockingEntry.endTime}`
+                                : "Kosong · klik untuk lihat harga"
                           }
                           className={cn(
                             "flex h-16 min-w-0 flex-col items-center justify-center border-b border-l px-1 text-center text-xs transition-colors duration-75",
                             isAvailable &&
                               !isSelected &&
+                              !isPast &&
                               "hover:bg-primary/10 hover:text-primary",
                             isSelected &&
+                              !isPast &&
                               "bg-primary text-primary-foreground hover:bg-primary/90",
+                            isPast &&
+                              "bg-muted/40 text-muted-foreground/60 cursor-not-allowed",
                             !isAvailable &&
                               !isSelected &&
+                              !isPast &&
                               "bg-muted/40 text-muted-foreground cursor-not-allowed",
                           )}
                           onClick={() => {
+                            if (isPast) return;
                             if (isSelectionStart) {
                               onSelectionChange(undefined);
                               return;
@@ -169,7 +189,7 @@ export function BookingSlotGrid({
                             });
                           }}
                         >
-                          {isSelected ? (
+                          {isSelected && !isPast ? (
                             <>
                               <span className="font-medium">Dipilih</span>
                               {isSelectionStart ? (
@@ -180,6 +200,8 @@ export function BookingSlotGrid({
                             <span className="w-full truncate px-1">
                               {blockingEntry.customerName}
                             </span>
+                          ) : isPast ? (
+                            <span>Lewat</span>
                           ) : isAvailable ? (
                             <span className="font-medium">Kosong</span>
                           ) : (

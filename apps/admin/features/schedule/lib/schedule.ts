@@ -2,6 +2,8 @@ import type { FieldUnit } from "@repo/contracts/fields";
 import type { ScheduleEntry } from "@repo/contracts/schedule";
 import type { Weekday } from "@repo/contracts/weekdays";
 
+import type { DateTimeParts } from "@/lib/datetime";
+
 export interface ScheduleSlotSelection {
   fieldUnitId: string;
   date: string;
@@ -99,4 +101,13 @@ export function entriesOverlap(
   secondEnd: string,
 ): boolean {
   return firstStart < secondEnd && firstEnd > secondStart;
+}
+
+export function isSlotInPast(
+  date: string,
+  startTime: string,
+  now: DateTimeParts,
+): boolean {
+  if (date < now.date) return true;
+  return date === now.date && startTime <= now.time;
 }

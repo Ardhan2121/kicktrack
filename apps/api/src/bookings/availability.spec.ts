@@ -1,7 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PrismaService } from "../prisma/prisma.service.js";
 import { AvailabilityService } from "./availability.service.js";
+
+// Fake "now": Sabtu 17 Oktober 2026, 10:00 WIB (Asia/Jakarta).
+const NOW = new Date("2026-10-17T03:00:00Z");
 
 const QUERY = {
   date: "2026-10-17",
@@ -29,6 +32,7 @@ function mockPrisma(
     venueSettings: {
       findFirst: vi.fn().mockResolvedValue({
         minDownPaymentPercent: 50,
+        timezone: "Asia/Jakarta",
         operatingHours: [
           { day: 6, isOpen: true, openTime: "08:00", closeTime: "22:00" },
         ],
@@ -64,6 +68,15 @@ function codeOf(error: unknown) {
 }
 
 describe("AvailabilityService", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(NOW);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("slot bebas → harga, total, DP ceil, dan unit bebas", async () => {
     const prisma = mockPrisma({
       bookingSession: {
@@ -96,6 +109,7 @@ describe("AvailabilityService", () => {
       venueSettings: {
         findFirst: vi.fn().mockResolvedValue({
           minDownPaymentPercent: 50,
+          timezone: "Asia/Jakarta",
           operatingHours: [
             { day: 6, isOpen: false, openTime: "08:00", closeTime: "22:00" },
           ],
@@ -111,11 +125,53 @@ describe("AvailabilityService", () => {
     const prisma = mockPrisma();
     const result = await new AvailabilityService(prisma).getAvailability({
       ...QUERY,
+      date: "2026-10-24",
       startTime: "06:00",
       sessions: 1,
     });
     expect(result.isAvailable).toBe(false);
     expect(result.unavailableReason).toContain("jam operasional");
+  });
+
+  it("tanggal lampau → waktu mulai sudah lewat", async () => {
+    const prisma = mockPrisma();
+    const result = await new AvailabilityService(prisma).getAvailability({
+      ...QUERY,
+      date: "2026-10-16",
+    });
+    expect(result.isAvailable).toBe(false);
+    expect(result.unavailableReason).toBe("Waktu mulai sudah lewat.");
+  });
+
+  it("jam mulai sudah lewat hari ini → tidak tersedia", async () => {
+    const prisma = mockPrisma();
+    const result = await new AvailabilityService(prisma).getAvailability({
+      ...QUERY,
+      startTime: "09:00",
+      sessions: 1,
+    });
+    expect(result.isAvailable).toBe(false);
+    expect(result.unavailableReason).toBe("Waktu mulai sudah lewat.");
+  });
+
+  it("jam mulai tepat pada waktu sekarang → tidak tersedia", async () => {
+    const prisma = mockPrisma();
+    const result = await new AvailabilityService(prisma).getAvailability({
+      ...QUERY,
+      startTime: "10:00",
+      sessions: 1,
+    });
+    expect(result.isAvailable).toBe(false);
+    expect(result.unavailableReason).toBe("Waktu mulai sudah lewat.");
+  });
+
+  it("slot masa depan → tersedia", async () => {
+    const prisma = mockPrisma();
+    const result = await new AvailabilityService(prisma).getAvailability({
+      ...QUERY,
+      date: "2026-10-24",
+    });
+    expect(result.isAvailable).toBe(true);
   });
 
   it("sesi tanpa tarif → tidak tersedia", async () => {

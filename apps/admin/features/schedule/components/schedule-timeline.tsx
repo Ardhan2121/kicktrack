@@ -5,22 +5,22 @@ import type {
   ScheduleEntry,
   ScheduleEntryStatus,
 } from "@repo/contracts/schedule";
-import {
-  Empty,
-  EmptyHeader,
-  EmptyTitle,
-} from "@repo/ui/components/empty";
+import { Empty, EmptyHeader, EmptyTitle } from "@repo/ui/components/empty";
 import { memo, useMemo, type ReactNode } from "react";
+
+import type { DateTimeParts } from "@/lib/datetime";
 
 import {
   formatHourLabel,
   getEntryPlacement,
+  isSlotInPast,
   type ScheduleSlotSelection,
 } from "../lib/schedule";
 
 interface ScheduleTimelineProps {
   date: string;
   slots: string[];
+  now?: DateTimeParts | null;
   fieldTypes: FieldType[];
   fieldUnits: FieldUnit[];
   entries: ScheduleEntry[];
@@ -38,6 +38,7 @@ interface ScheduleUnitRowProps {
   date: string;
   unit: FieldUnit;
   slots: string[];
+  now?: DateTimeParts | null;
   entriesByStartIndex: Map<number, PositionedEntry>;
   selectedStartTime?: string;
   onSlotSelect: (selection: ScheduleSlotSelection) => void;
@@ -64,6 +65,7 @@ const ScheduleUnitRow = memo(function ScheduleUnitRow({
   date,
   unit,
   slots,
+  now,
   entriesByStartIndex,
   selectedStartTime,
   onSlotSelect,
@@ -111,17 +113,30 @@ const ScheduleUnitRow = memo(function ScheduleUnitRow({
 
     const slot = slots[index] ?? "08:00";
     const isSelected = selectedStartTime === slot;
+    const isPast = now ? isSlotInPast(date, slot, now) : false;
     cells.push(
       <button
         key={`${unit.id}-${index}`}
         type="button"
-        aria-label={`Slot kosong ${unit.name} pukul ${slot}`}
-        className={`m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal transition-colors duration-75 ${isSelected ? "border-primary bg-primary/10 text-primary border-solid" : "border-border text-muted-foreground/40 hover:border-muted-foreground/40"}`}
+        disabled={isPast}
+        aria-label={
+          isPast
+            ? `Slot lewat ${unit.name} pukul ${slot}`
+            : `Slot kosong ${unit.name} pukul ${slot}`
+        }
+        title={isPast ? "Waktu sudah lewat" : undefined}
+        className={`m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal transition-colors duration-75 ${
+          isPast
+            ? "bg-muted/40 text-muted-foreground/60 cursor-not-allowed"
+            : isSelected
+              ? "border-primary bg-primary/10 text-primary border-solid"
+              : "border-border text-muted-foreground/40 hover:border-muted-foreground/40"
+        }`}
         onClick={() =>
           onSlotSelect({ fieldUnitId: unit.id, date, startTime: slot })
         }
       >
-        Kosong
+        {isPast ? "Lewat" : "Kosong"}
       </button>,
     );
   }
@@ -132,6 +147,7 @@ const ScheduleUnitRow = memo(function ScheduleUnitRow({
 export const ScheduleTimeline = memo(function ScheduleTimeline({
   date,
   slots,
+  now,
   fieldUnits,
   entries,
   selectedSlot,
@@ -220,6 +236,7 @@ export const ScheduleTimeline = memo(function ScheduleTimeline({
               date={date}
               unit={unit}
               slots={slots}
+              now={now}
               entriesByStartIndex={
                 entriesByUnit.get(unit.id) ?? emptyPositionedEntries
               }

@@ -31,9 +31,14 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
+import {
+  useVenueNow,
+  useVenueToday,
+} from "@/features/venue/hooks/use-venue-datetime";
+
 import { useAvailability } from "../hooks/use-availability";
 import type { AvailabilityRequest } from "../lib/availability";
-import { buildHourlySlots, getIsoWeekday } from "../lib/schedule";
+import { buildHourlySlots, getIsoWeekday, isSlotInPast } from "../lib/schedule";
 
 interface AvailabilitySheetProps {
   open: boolean;
@@ -56,6 +61,8 @@ export function AvailabilitySheet({
   const [sessionCount, setSessionCount] = useState(
     initialSelection.sessionCount,
   );
+  const today = useVenueToday();
+  const now = useVenueNow();
 
   useEffect(() => {
     if (!open) return;
@@ -143,6 +150,7 @@ export function AvailabilitySheet({
                 <Input
                   id="availability-date"
                   type="date"
+                  min={today}
                   value={date}
                   onChange={(event) => {
                     if (event.target.value) setDate(event.target.value);
@@ -157,11 +165,17 @@ export function AvailabilitySheet({
                   </SelectTrigger>
                   <SelectContent>
                     <SelectGroup>
-                      {slotOptions.map((slot) => (
-                        <SelectItem key={slot} value={slot}>
-                          {slot}
-                        </SelectItem>
-                      ))}
+                      {slotOptions.map((slot) => {
+                        const isPast = now
+                          ? isSlotInPast(date, slot, now)
+                          : false;
+                        return (
+                          <SelectItem key={slot} value={slot} disabled={isPast}>
+                            {slot}
+                            {isPast ? " (lewat)" : ""}
+                          </SelectItem>
+                        );
+                      })}
                     </SelectGroup>
                   </SelectContent>
                 </Select>

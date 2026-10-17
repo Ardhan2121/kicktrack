@@ -7,8 +7,10 @@ import type {
 import type { VenueOperatingHour } from "@repo/contracts/venue";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { venueNowParts } from "./venue-clock.js";
 
 const CLOSED_REASON = "Venue tutup pada tanggal tersebut.";
+const PAST_REASON = "Waktu mulai sudah lewat.";
 const NO_TARIFF_REASON = "Ada sesi yang belum memiliki tarif aktif.";
 const NO_UNIT_REASON =
   "Tidak ada unit yang tersedia selama seluruh sesi tersebut.";
@@ -39,12 +41,19 @@ function toOperatingHours(value: unknown): VenueOperatingHour[] {
   return Array.isArray(value)
     ? (value as VenueOperatingHour[]).filter(
         (hour) =>
-          hour && typeof hour.day === "number" && typeof hour.isOpen === "boolean",
+          hour &&
+          typeof hour.day === "number" &&
+          typeof hour.isOpen === "boolean",
       )
     : [];
 }
 
-function timesOverlap(aStart: string, aEnd: string, bStart: string, bEnd: string) {
+function timesOverlap(
+  aStart: string,
+  aEnd: string,
+  bStart: string,
+  bEnd: string,
+) {
   return aStart < bEnd && bStart < aEnd;
 }
 
@@ -58,7 +67,9 @@ interface TakenSession {
 export class AvailabilityService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getAvailability(query: AvailabilityQuery): Promise<AvailabilityResponse> {
+  async getAvailability(
+    query: AvailabilityQuery,
+  ): Promise<AvailabilityResponse> {
     const type = await this.prisma.fieldType.findUnique({
       where: { id: query.fieldTypeId },
     });
@@ -70,6 +81,17 @@ export class AvailabilityService {
     }
 
     const settings = await this.prisma.venueSettings.findFirst();
+    const now = settings?.timezone
+      ? venueNowParts(settings.timezone)
+      : undefined;
+    if (
+      now &&
+      (query.date < now.date ||
+        (query.date === now.date && query.startTime <= now.time))
+    ) {
+      return this.unavailable([], 0, 0, PAST_REASON);
+    }
+
     const operatingHour = toOperatingHours(settings?.operatingHours).find(
       (hour) => hour.day === getIsoWeekday(query.date),
     );
@@ -112,7 +134,12 @@ export class AvailabilityService {
     );
     if (availableUnitIds.length === 0) {
       return {
-        ...this.unavailable(sessions, totalPrice, minimumDownPayment, NO_UNIT_REASON),
+        ...this.unavailable(
+          sessions,
+          totalPrice,
+          minimumDownPayment,
+          NO_UNIT_REASON,
+        ),
         minimumDownPaymentPercent,
       };
     }

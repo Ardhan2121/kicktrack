@@ -5,7 +5,10 @@ import type { ScheduleEntry } from "@repo/contracts/schedule";
 import { Button } from "@repo/ui/components/button";
 import { useCallback, useMemo, useState } from "react";
 
-import { useVenueToday } from "@/features/venue/hooks/use-venue-datetime";
+import {
+  useVenueNow,
+  useVenueToday,
+} from "@/features/venue/hooks/use-venue-datetime";
 import { useVenueSettingsRequired } from "@/features/venue/hooks/use-venue-settings";
 
 import { useSchedule } from "../hooks/use-schedule";
@@ -13,6 +16,7 @@ import {
   buildHourlySlots,
   filterScheduleUnits,
   getIsoWeekday,
+  isSlotInPast,
   type ScheduleSlotSelection,
 } from "../lib/schedule";
 import { AvailabilitySheet } from "./availability-sheet";
@@ -27,6 +31,7 @@ interface SchedulePageProps {
 export function SchedulePage({ initialFields }: SchedulePageProps) {
   const venueSettings = useVenueSettingsRequired();
   const today = useVenueToday();
+  const now = useVenueNow();
   const [date, setDate] = useState(today);
   const [fieldTypeId, setFieldTypeId] = useState("all");
   const [selectedSlot, setSelectedSlot] = useState<ScheduleSlotSelection>();
@@ -55,6 +60,11 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
     return buildHourlySlots(operatingHour.openTime, operatingHour.closeTime);
   }, [operatingHour]);
 
+  const firstUpcomingSlot = useMemo(() => {
+    if (!now) return slots[0];
+    return slots.find((slot) => !isSlotInPast(date, slot, now)) ?? slots[0];
+  }, [date, now, slots]);
+
   const visibleUnits = useMemo(
     () => filterScheduleUnits(initialFields.units, fieldTypeId),
     [initialFields, fieldTypeId],
@@ -63,10 +73,14 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
   const defaultTypeId =
     initialFields.types.find((type) => type.isActive)?.id ?? "all";
 
-  const selectSlot = useCallback((selection: ScheduleSlotSelection) => {
-    setSelectedSlot(selection);
-    setAvailabilityOpen(true);
-  }, []);
+  const selectSlot = useCallback(
+    (selection: ScheduleSlotSelection) => {
+      if (now && isSlotInPast(selection.date, selection.startTime, now)) return;
+      setSelectedSlot(selection);
+      setAvailabilityOpen(true);
+    },
+    [now],
+  );
 
   const selectEntry = useCallback((entry: ScheduleEntry) => {
     setSelectedEntry(entry);
@@ -99,16 +113,16 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
               )?.fieldTypeId ?? defaultTypeId)
             : defaultTypeId,
       date: selectedSlot?.date ?? date,
-      startTime: selectedSlot?.startTime ?? slots[0] ?? "08:00",
+      startTime: selectedSlot?.startTime ?? firstUpcomingSlot ?? "08:00",
       sessionCount: 1,
     }),
     [
       date,
       defaultTypeId,
       fieldTypeId,
+      firstUpcomingSlot,
       initialFields.units,
       selectedSlot,
-      slots,
     ],
   );
 
@@ -171,6 +185,7 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
       <ScheduleTimeline
         date={date}
         slots={slots}
+        now={now}
         fieldTypes={initialFields.types}
         fieldUnits={visibleUnits}
         entries={entries}
