@@ -8,6 +8,9 @@ import {
 import type { Customer, CustomerFormValues } from "@repo/contracts/customers";
 import type { FieldsData } from "@repo/contracts/fields";
 import { CustomerFormSheet } from "@/features/customers/components/customer-form-sheet";
+import { useCustomers } from "@/features/customers/hooks/use-customers";
+import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
+import { customerMutationErrorOptions } from "@/features/customers/lib/customer-errors";
 import { useAvailability } from "@/features/schedule/hooks/use-availability";
 import { useSchedule } from "@/features/schedule/hooks/use-schedule";
 import {
@@ -85,7 +88,9 @@ export function CreateBookingPage({
         }
       : undefined;
 
-  const [customers] = useState(initialCustomers);
+  const { customers: liveCustomers, mutate } = useCustomers(initialCustomers);
+  const { saveCustomer: persistCustomer } = useCustomerMutations();
+  const customers = liveCustomers ?? initialCustomers;
   const [customerId, setCustomerId] = useState("");
   const [source, setSource] = useState<BookingSource>("whatsapp");
   const [date, setDate] = useState(initialDate);
@@ -151,8 +156,27 @@ export function CreateBookingPage({
     setSelection(undefined);
   }
 
-  async function addCustomer(_values: CustomerFormValues) {
-    alert("TODO: simpan pelanggan ke backend");
+  async function addCustomer(values: CustomerFormValues) {
+    try {
+      const created = await persistCustomer(undefined, values);
+      setCustomerId(created.id);
+      toast.success("Pelanggan ditambahkan.");
+    } catch (error) {
+      toastApiError(error, customerMutationErrorOptions(mutate));
+      throw error;
+    }
+  }
+
+  function selectExistingCustomer(existing: { id: string; name: string }) {
+    const found = customers.find((customer) => customer.id === existing.id);
+    if (found && !found.isActive) {
+      toast.error(
+        "Pelanggan ini nonaktif. Aktifkan dulu di halaman Pelanggan.",
+      );
+      return false;
+    }
+    setCustomerId(existing.id);
+    return true;
   }
 
   async function submitBooking(event: FormEvent<HTMLFormElement>) {
@@ -422,6 +446,7 @@ export function CreateBookingPage({
         open={customerFormOpen}
         onOpenChange={setCustomerFormOpen}
         onSave={addCustomer}
+        onUseExisting={selectExistingCustomer}
       />
     </form>
   );

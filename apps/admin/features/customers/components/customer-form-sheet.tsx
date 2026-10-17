@@ -25,7 +25,7 @@ import {
   SheetTitle,
 } from "@repo/ui/components/sheet";
 import { Textarea } from "@repo/ui/components/textarea";
-import { Save } from "lucide-react";
+import { Save, UserRoundCheck } from "lucide-react";
 import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
@@ -40,6 +40,7 @@ interface CustomerFormSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSave: (values: CustomerFormValues) => Promise<void>;
+  onUseExisting?: (customer: { id: string; name: string }) => boolean | void;
 }
 
 export function CustomerFormSheet({
@@ -47,6 +48,7 @@ export function CustomerFormSheet({
   open,
   onOpenChange,
   onSave,
+  onUseExisting,
 }: CustomerFormSheetProps) {
   const {
     control,
@@ -65,7 +67,9 @@ export function CustomerFormSheet({
       notes: customer?.notes ?? "",
     },
   });
-  const [conflict, setConflict] = useState<{ id: string; name: string } | null>(null);
+  const [conflict, setConflict] = useState<{ id: string; name: string } | null>(
+    null,
+  );
   const phoneValue = watch("phone");
 
   useEffect(() => {
@@ -85,11 +89,14 @@ export function CustomerFormSheet({
     try {
       await onSave(values);
     } catch (error) {
-      if (error instanceof ApiError && error.code === "CUSTOMER_PHONE_CONFLICT") {
+      if (
+        error instanceof ApiError &&
+        error.code === "CUSTOMER_PHONE_CONFLICT"
+      ) {
         const found = await findCustomerByPhone(values.phone, customer?.id);
         if (found) setConflict(found);
       }
-      throw error;
+      return;
     }
     changeOpen(false);
   }
@@ -139,22 +146,47 @@ export function CustomerFormSheet({
                 />
                 <FieldError errors={[errors.phone]} />
                 {conflict ? (
-                  <p className="text-sm" role="alert">
-                    Pelanggan sudah ada:{" "}
-                    <Link
-                      href={`/customers/${conflict.id}`}
-                      className="font-medium underline underline-offset-2"
+                  onUseExisting ? (
+                    <div
+                      className="flex flex-wrap items-center justify-between gap-2"
+                      role="alert"
                     >
-                      {conflict.name}
-                    </Link>{" "}
-                    —{" "}
-                    <Link
-                      href={`/customers/${conflict.id}`}
-                      className="underline underline-offset-2"
-                    >
-                      Lihat detail
-                    </Link>
-                  </p>
+                      <p className="text-sm">
+                        Pelanggan sudah ada:{" "}
+                        <span className="font-medium">{conflict.name}</span>.
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          if (onUseExisting(conflict) !== false) {
+                            changeOpen(false);
+                          }
+                        }}
+                      >
+                        <UserRoundCheck data-icon="inline-start" />
+                        Pakai pelanggan ini
+                      </Button>
+                    </div>
+                  ) : (
+                    <p className="text-sm" role="alert">
+                      Pelanggan sudah ada:{" "}
+                      <Link
+                        href={`/customers/${conflict.id}`}
+                        className="font-medium underline underline-offset-2"
+                      >
+                        {conflict.name}
+                      </Link>{" "}
+                      —{" "}
+                      <Link
+                        href={`/customers/${conflict.id}`}
+                        className="underline underline-offset-2"
+                      >
+                        Lihat detail
+                      </Link>
+                    </p>
+                  )
                 ) : null}
               </Field>
               <Field data-invalid={Boolean(errors.email)}>
