@@ -13,7 +13,7 @@ export default function BookingNotFound() {
       <EmptyHeader>
         <EmptyTitle>Booking tidak ditemukan</EmptyTitle>
         <EmptyDescription>
-          ID booking tidak tersedia pada data demo.
+          ID booking tidak ditemukan di sistem.
         </EmptyDescription>
       </EmptyHeader>
       <Button asChild>

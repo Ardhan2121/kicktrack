@@ -1,9 +1,9 @@
 import type { Booking } from "@repo/contracts/bookings";
 import { notFound } from "next/navigation";
 
-import { requestServer } from "@/lib/api/server";
 import { BookingDetail } from "@/features/bookings/components/booking-detail";
-import { getBookingById } from "@/features/bookings/data/bookings";
+import { requestServer } from "@/lib/api/server";
+import { ApiError } from "@/lib/api/shared";
 
 export default async function BookingDetailRoute({
   params,
@@ -12,15 +12,15 @@ export default async function BookingDetailRoute({
 }) {
   const { id } = await params;
 
-  let booking: Booking | undefined;
+  let booking: Booking;
   try {
     booking = await requestServer<Booking>(`/bookings/${id}`);
-  } catch {
-    // Fallback mock saat API mati; dibersihkan di Fase 6.
-    booking = getBookingById(id);
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "BOOKING_NOT_FOUND") {
+      notFound();
+    }
+    throw error;
   }
-
-  if (!booking) notFound();
 
   return <BookingDetail initialBooking={booking} />;
 }

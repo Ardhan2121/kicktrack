@@ -1,9 +1,9 @@
 import type { Customer } from "@repo/contracts/customers";
 import { notFound } from "next/navigation";
 
-import { requestServer } from "@/lib/api/server";
 import { CustomerDetail } from "@/features/customers/components/customer-detail";
-import { getCustomerById } from "@/features/customers/data/customers";
+import { requestServer } from "@/lib/api/server";
+import { ApiError } from "@/lib/api/shared";
 
 export default async function CustomerDetailRoute({
   params,
@@ -12,15 +12,15 @@ export default async function CustomerDetailRoute({
 }) {
   const { id } = await params;
 
-  let customer: Customer | undefined;
+  let customer: Customer;
   try {
     customer = await requestServer<Customer>(`/customers/${id}`);
-  } catch {
-    // Fallback mock saat API mati; dibersihkan di Fase 6.
-    customer = getCustomerById(id);
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "CUSTOMER_NOT_FOUND") {
+      notFound();
+    }
+    throw error;
   }
-
-  if (!customer) notFound();
 
   return <CustomerDetail initialCustomer={customer} />;
 }
