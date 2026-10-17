@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { formatDate, getInitials } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
 import type { Employee } from "@repo/contracts/employees";
 import { Avatar, AvatarFallback } from "@repo/ui/components/avatar";
 import { Button } from "@repo/ui/components/button";
@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 
 import { EmployeeStatusBadge } from "./employee-status-badge";
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import {
   EMPLOYEE_STATUS_OPTIONS,
   EMPLOYEE_TABLE_COLUMN_LABELS,
@@ -49,6 +50,7 @@ export function EmployeesTable({
   onEdit,
   onStatusChange,
 }: EmployeesTableProps) {
+  const { formatDate } = useFormat();
   const columns = useMemo<DataTableProps<Employee>["columns"]>(
     () => [
       {
@@ -136,7 +138,7 @@ export function EmployeesTable({
         },
       },
     ],
-    [onEdit, onStatusChange],
+    [formatDate, onEdit, onStatusChange],
   );
 
   return (

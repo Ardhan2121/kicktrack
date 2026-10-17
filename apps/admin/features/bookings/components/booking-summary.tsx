@@ -1,5 +1,5 @@
 import type { AvailabilityResponse } from "@repo/contracts/bookings";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { Badge } from "@repo/ui/components/badge";
 import {
   Card,
@@ -9,6 +9,8 @@ import {
   CardTitle,
 } from "@repo/ui/components/card";
 import { Separator } from "@repo/ui/components/separator";
+
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
 interface BookingSummaryProps {
   quote: AvailabilityResponse | null | undefined;
@@ -25,6 +27,7 @@ export function BookingSummary({
   unitName,
   date,
 }: BookingSummaryProps) {
+  const { formatDate } = useFormat();
   const remainingBalance = quote
     ? Math.max(quote.totalPrice - initialPayment, 0)
     : 0;

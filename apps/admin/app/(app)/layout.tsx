@@ -1,8 +1,12 @@
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
+import type { VenueSettings } from "@repo/contracts/venue";
 import { SidebarInset, SidebarProvider } from "@repo/ui/components/sidebar";
 import { TooltipProvider } from "@repo/ui/components/tooltip";
 import { cookies } from "next/headers";
+
+import { requestServer } from "@/lib/api/server";
+import { VenueSettingsProvider } from "@/features/venue/components/venue-settings-provider";
 
 export default async function AppLayout({
   children,
@@ -11,16 +15,19 @@ export default async function AppLayout({
 }>) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
+  const initialSettings = await requestServer<VenueSettings>("/venue-settings");
 
   return (
     <TooltipProvider>
-      <SidebarProvider defaultOpen={defaultOpen}>
-        <AppSidebar />
-        <SidebarInset className="overflow-hidden">
-          <AppHeader />
-          <div className="flex flex-1 flex-col p-4 md:p-6">{children}</div>
-        </SidebarInset>
-      </SidebarProvider>
+      <VenueSettingsProvider initialSettings={initialSettings}>
+        <SidebarProvider defaultOpen={defaultOpen}>
+          <AppSidebar />
+          <SidebarInset className="overflow-hidden">
+            <AppHeader />
+            <div className="flex flex-1 flex-col p-4 md:p-6">{children}</div>
+          </SidebarInset>
+        </SidebarProvider>
+      </VenueSettingsProvider>
     </TooltipProvider>
   );
 }

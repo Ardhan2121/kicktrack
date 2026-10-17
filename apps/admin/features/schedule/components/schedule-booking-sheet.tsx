@@ -1,7 +1,7 @@
 "use client";
 
 import type { ScheduleEntry } from "@repo/contracts/schedule";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -13,6 +13,7 @@ import {
 } from "@repo/ui/components/sheet";
 
 import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
 interface ScheduleBookingSheetProps {
   entry?: ScheduleEntry;
@@ -27,6 +28,7 @@ export function ScheduleBookingSheet({
   open,
   onOpenChange,
 }: ScheduleBookingSheetProps) {
+  const { formatDate } = useFormat();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-lg">

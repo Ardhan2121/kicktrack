@@ -16,10 +16,6 @@ export function toDateString(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function todayDateString(): string {
-  return toDateString(new Date());
-}
-
 export function addDays(dateString: string, delta: number): string {
   const date = new Date(`${dateString}T12:00:00`);
   date.setDate(date.getDate() + delta);

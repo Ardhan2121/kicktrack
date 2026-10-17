@@ -7,15 +7,15 @@ import {
 } from "@repo/contracts/bookings";
 import type { Customer, CustomerFormValues } from "@repo/contracts/customers";
 import type { FieldsData } from "@repo/contracts/fields";
-import type { VenueSettings } from "@repo/contracts/venue";
 import { CustomerFormSheet } from "@/features/customers/components/customer-form-sheet";
 import { useAvailability } from "@/features/schedule/hooks/use-availability";
 import { useSchedule } from "@/features/schedule/hooks/use-schedule";
 import {
   buildHourlySlots,
   getIsoWeekday,
-  todayDateString,
 } from "@/features/schedule/lib/schedule";
+import { useVenueToday } from "@/features/venue/hooks/use-venue-datetime";
+import { useVenueSettingsRequired } from "@/features/venue/hooks/use-venue-settings";
 import { Button } from "@repo/ui/components/button";
 import {
   Card,
@@ -59,7 +59,6 @@ import { useCreateBooking } from "../hooks/use-create-booking";
 interface CreateBookingPageProps {
   initialCustomers: Customer[];
   fields: FieldsData;
-  venue: VenueSettings;
   prefill: BookingPrefill;
 }
 
@@ -68,10 +67,11 @@ const sessionOptions = Array.from({ length: 12 }, (_, index) => index + 1);
 export function CreateBookingPage({
   initialCustomers,
   fields,
-  venue,
   prefill,
 }: CreateBookingPageProps) {
-  const initialDate = prefill.date ?? todayDateString();
+  const venue = useVenueSettingsRequired();
+  const today = useVenueToday();
+  const initialDate = prefill.date ?? today;
   const initialSelection =
     prefill.fieldTypeId && prefill.fieldUnitId && prefill.startTime
       ? {

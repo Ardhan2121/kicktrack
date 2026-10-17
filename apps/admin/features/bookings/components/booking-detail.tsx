@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Booking } from "@repo/contracts/bookings";
 import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
-import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 import { toastApiError } from "@/lib/api/error-toast";
 import { Badge } from "@repo/ui/components/badge";
@@ -34,6 +34,7 @@ import { BookingPaymentSheet } from "./booking-payment-sheet";
 import { BookingStatusDialog } from "./booking-status-dialog";
 import { useBooking } from "@/features/bookings/hooks/use-booking";
 import { useBookingActions } from "@/features/bookings/hooks/use-booking-actions";
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import {
   BOOKING_SOURCE_LABELS,
   BOOKING_STATUS_LABELS,
@@ -45,6 +46,7 @@ interface BookingDetailProps {
 }
 
 export function BookingDetail({ initialBooking }: BookingDetailProps) {
+  const { formatDate, formatDateTime } = useFormat();
   const { booking: liveBooking, mutate } = useBooking(
     initialBooking.id,
     initialBooking,

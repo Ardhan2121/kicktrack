@@ -16,9 +16,11 @@ import {
 import { Input } from "@repo/ui/components/input";
 import { CalendarSearch, Plus } from "lucide-react";
 import Link from "next/link";
+import { useMemo } from "react";
 
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { useBookings } from "@/features/bookings/hooks/use-bookings";
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
 import { BookingStatusBadge } from "./booking-status-badge";
 import { PaymentStatusBadge } from "./payment-status-badge";
@@ -42,130 +44,136 @@ const paymentStatusOptions = (
   >
 ).map(([value, label]) => ({ label, value }));
 
-const columns: DataTableProps<Booking>["columns"] = [
-  {
-    id: "search",
-    accessorFn: (booking) =>
-      `${booking.code} ${booking.customer.name} ${booking.customer.teamName} ${booking.customer.phone}`,
-    enableHiding: false,
-    enableSorting: false,
-  },
-  {
-    id: "date",
-    accessorFn: (booking) => booking.date,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Tanggal" />
-    ),
-    filterFn: "equalsString",
-    cell: ({ row }) => {
-      const booking = row.original;
-      const startTime = booking.sessions[0]?.startTime ?? "-";
-      const endTime = booking.sessions.at(-1)?.endTime ?? "-";
-      return (
-        <div className="flex min-w-0 flex-col">
-          <span className="font-medium">{formatDate(booking.date)}</span>
-          <span className="text-muted-foreground text-xs">
-            {startTime}-{endTime}
-          </span>
-        </div>
-      );
+function buildColumns(
+  formatDate: (value: string | null) => string,
+): DataTableProps<Booking>["columns"] {
+  return [
+    {
+      id: "search",
+      accessorFn: (booking) =>
+        `${booking.code} ${booking.customer.name} ${booking.customer.teamName} ${booking.customer.phone}`,
+      enableHiding: false,
+      enableSorting: false,
     },
-  },
-  {
-    accessorKey: "code",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Kode booking" />
-    ),
-    cell: ({ row }) => (
-      <Link
-        className="font-medium hover:underline"
-        href={`/bookings/${row.original.id}`}
-      >
-        {row.original.code}
-      </Link>
-    ),
-  },
-  {
-    id: "customer",
-    accessorFn: (booking) => booking.customer.name,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Pelanggan" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex min-w-0 flex-col">
+    {
+      id: "date",
+      accessorFn: (booking) => booking.date,
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Tanggal" />
+      ),
+      filterFn: "equalsString",
+      cell: ({ row }) => {
+        const booking = row.original;
+        const startTime = booking.sessions[0]?.startTime ?? "-";
+        const endTime = booking.sessions.at(-1)?.endTime ?? "-";
+        return (
+          <div className="flex min-w-0 flex-col">
+            <span className="font-medium">{formatDate(booking.date)}</span>
+            <span className="text-muted-foreground text-xs">
+              {startTime}-{endTime}
+            </span>
+          </div>
+        );
+      },
+    },
+    {
+      accessorKey: "code",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Kode booking" />
+      ),
+      cell: ({ row }) => (
         <Link
           className="font-medium hover:underline"
-          href={`/customers/${row.original.customer.id}`}
+          href={`/bookings/${row.original.id}`}
         >
-          {row.original.customer.name}
+          {row.original.code}
         </Link>
-        <span className="text-muted-foreground truncate text-xs">
-          {row.original.customer.teamName || row.original.customer.phone}
-        </span>
-      </div>
-    ),
-  },
-  {
-    id: "field",
-    accessorFn: (booking) => booking.fieldUnit.name,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Lapangan" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex min-w-0 flex-col">
-        <span className="font-medium">
-          Lapangan {row.original.fieldUnit.name}
-        </span>
-        <span className="text-muted-foreground truncate text-xs">
-          {row.original.fieldType.name} · {row.original.sessions.length} sesi
-        </span>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "totalPrice",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Total" />
-    ),
-    cell: ({ row }) => formatCurrency(row.original.totalPrice),
-  },
-  {
-    accessorKey: "status",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Status" />
-    ),
-    filterFn: "equalsString",
-    cell: ({ row }) => <BookingStatusBadge status={row.original.status} />,
-  },
-  {
-    id: "paymentStatus",
-    accessorFn: (booking) => getPaymentStatus(booking),
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Pembayaran" />
-    ),
-    filterFn: "equalsString",
-    sortFn: (rowA, rowB) =>
-      getNetPayments(rowA.original) - getNetPayments(rowB.original),
-    cell: ({ row }) => (
-      <PaymentStatusBadge status={getPaymentStatus(row.original)} />
-    ),
-  },
-  {
-    id: "actions",
-    header: "",
-    enableHiding: false,
-    enableSorting: false,
-    cell: ({ row }) => (
-      <div className="flex justify-end">
-        <Button variant="outline" size="sm" asChild>
-          <Link href={`/bookings/${row.original.id}`}>Detail</Link>
-        </Button>
-      </div>
-    ),
-  },
-];
+      ),
+    },
+    {
+      id: "customer",
+      accessorFn: (booking) => booking.customer.name,
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Pelanggan" />
+      ),
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col">
+          <Link
+            className="font-medium hover:underline"
+            href={`/customers/${row.original.customer.id}`}
+          >
+            {row.original.customer.name}
+          </Link>
+          <span className="text-muted-foreground truncate text-xs">
+            {row.original.customer.teamName || row.original.customer.phone}
+          </span>
+        </div>
+      ),
+    },
+    {
+      id: "field",
+      accessorFn: (booking) => booking.fieldUnit.name,
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Lapangan" />
+      ),
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col">
+          <span className="font-medium">
+            Lapangan {row.original.fieldUnit.name}
+          </span>
+          <span className="text-muted-foreground truncate text-xs">
+            {row.original.fieldType.name} · {row.original.sessions.length} sesi
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "totalPrice",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Total" />
+      ),
+      cell: ({ row }) => formatCurrency(row.original.totalPrice),
+    },
+    {
+      accessorKey: "status",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Status" />
+      ),
+      filterFn: "equalsString",
+      cell: ({ row }) => <BookingStatusBadge status={row.original.status} />,
+    },
+    {
+      id: "paymentStatus",
+      accessorFn: (booking) => getPaymentStatus(booking),
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Pembayaran" />
+      ),
+      filterFn: "equalsString",
+      sortFn: (rowA, rowB) =>
+        getNetPayments(rowA.original) - getNetPayments(rowB.original),
+      cell: ({ row }) => (
+        <PaymentStatusBadge status={getPaymentStatus(row.original)} />
+      ),
+    },
+    {
+      id: "actions",
+      header: "",
+      enableHiding: false,
+      enableSorting: false,
+      cell: ({ row }) => (
+        <div className="flex justify-end">
+          <Button variant="outline" size="sm" asChild>
+            <Link href={`/bookings/${row.original.id}`}>Detail</Link>
+          </Button>
+        </div>
+      ),
+    },
+  ];
+}
 
 export function BookingsPage({ initialBookings }: BookingsPageProps) {
+  const { formatDate } = useFormat();
+  const columns = useMemo(() => buildColumns(formatDate), [formatDate]);
   const { bookings: liveBookings } = useBookings(initialBookings);
   const bookings = liveBookings ?? initialBookings;
 

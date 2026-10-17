@@ -1,7 +1,7 @@
 "use client";
 
 import type { Customer, CustomerFormValues } from "@repo/contracts/customers";
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { Button } from "@repo/ui/components/button";
 import { DataTable, type DataTableProps } from "@repo/ui/components/data-table";
 import { DataTableColumnHeader } from "@repo/ui/components/data-table-column-header";
@@ -16,6 +16,7 @@ import { formatPhoneNumberIntl } from "react-phone-number-input";
 import { toastApiError } from "@/lib/api/error-toast";
 import { useCustomers } from "@/features/customers/hooks/use-customers";
 import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import { customerMutationErrorOptions } from "../lib/customer-errors";
 
 import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
@@ -36,6 +37,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
   const { customers: liveCustomers, mutate } = useCustomers(initialCustomers);
   const { saveCustomer: persistCustomer } = useCustomerMutations();
   const customers = liveCustomers ?? initialCustomers;
+  const { formatDateTime } = useFormat();
   const [selectedCustomer, setSelectedCustomer] = useState<Customer>();
   const [formOpen, setFormOpen] = useState(false);
 
@@ -111,7 +113,8 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title="Kunjungan" />
         ),
-        cell: ({ row }) => `${row.original.statistics.completedBookings} selesai`,
+        cell: ({ row }) =>
+          `${row.original.statistics.completedBookings} selesai`,
       },
       {
         id: "payments",
@@ -163,7 +166,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
         ),
       },
     ],
-    [],
+    [formatDateTime],
   );
 
   return (

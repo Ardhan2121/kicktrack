@@ -8,30 +8,6 @@ export function formatCurrency(value: number): string {
   }).format(value);
 }
 
-export function formatDate(value: string | null): string {
-  if (!value) return "Belum ada";
-
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(value));
-}
-
-export function formatDateTime(value: string | null): string {
-  if (!value) return "Belum ada";
-
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(value));
-}
-
 export function formatMonthShort(year: number, monthIndex: number): string {
   return new Intl.DateTimeFormat("id-ID", {
     month: "short",

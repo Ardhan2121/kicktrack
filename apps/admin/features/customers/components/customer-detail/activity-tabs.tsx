@@ -1,5 +1,5 @@
 import type { Customer } from "@repo/contracts/customers";
-import { formatCurrency, formatDate, formatDateTime } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { Button } from "@repo/ui/components/button";
 import {
   Card,
@@ -61,7 +61,10 @@ import {
 } from "@/features/transactions/components/transaction-badges";
 
 import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
-import { todayDateString } from "@/features/schedule/lib/schedule";
+import {
+  useFormat,
+  useVenueToday,
+} from "@/features/venue/hooks/use-venue-datetime";
 import { buildTimeline } from "../../lib/detail-derive";
 import { CustomerBookingBadge } from "../customer-badges";
 import { EmptyBlock } from "./detail-fallbacks";
@@ -106,6 +109,7 @@ export function ActivityTabs({ customer }: { customer: Customer }) {
 const TIMELINE_LIMIT = 10;
 
 function TimelineFeed({ customer }: { customer: Customer }) {
+  const { formatDate, formatDateTime } = useFormat();
   const all = useMemo(() => buildTimeline(customer), [customer]);
   const items = all.slice(0, TIMELINE_LIMIT);
   return (
@@ -188,11 +192,12 @@ function TimelineFeed({ customer }: { customer: Customer }) {
 type BookingSort = "date-desc" | "date-asc" | "total-desc" | "outstanding-desc";
 
 function BookingsTab({ customer }: { customer: Customer }) {
+  const { formatDate } = useFormat();
+  const todayStr = useVenueToday();
   const [status, setStatus] = useState("all");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const [sort, setSort] = useState<BookingSort>("date-desc");
-  const todayStr = todayDateString();
 
   const rows = useMemo(() => {
     let list = [...customer.bookings];
@@ -346,6 +351,7 @@ function BookingsTab({ customer }: { customer: Customer }) {
 }
 
 function TransactionsTab({ customer }: { customer: Customer }) {
+  const { formatDateTime } = useFormat();
   if (customer.transactions.length === 0) {
     return (
       <Empty className="py-10">

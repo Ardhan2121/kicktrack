@@ -14,9 +14,11 @@ import {
 } from "@repo/ui/components/empty";
 import { ReceiptText } from "lucide-react";
 import Link from "next/link";
+import { useMemo } from "react";
 
-import { formatCurrency, formatDateTime } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { useTransactions } from "@/features/transactions/hooks/use-transactions";
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
 import {
   TransactionStatusBadge,
@@ -32,85 +34,93 @@ interface TransactionsPageProps {
   initialTransactions: Transaction[];
 }
 
-const columns: DataTableProps<Transaction>["columns"] = [
-  {
-    id: "search",
-    accessorFn: (transaction) =>
-      `${transaction.receiptNumber} ${transaction.bookingCode} ${transaction.customer.name} ${transaction.customer.teamName}`,
-    enableHiding: false,
-    enableSorting: false,
-  },
-  {
-    id: "createdAt",
-    accessorFn: (transaction) => new Date(transaction.createdAt).getTime(),
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Waktu" />
-    ),
-    cell: ({ row }) => formatDateTime(row.original.createdAt),
-  },
-  {
-    accessorKey: "receiptNumber",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Kwitansi" />
-    ),
-    cell: ({ row }) => (
-      <span className="font-medium">{row.original.receiptNumber}</span>
-    ),
-  },
-  {
-    accessorKey: "bookingCode",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Kode booking" />
-    ),
-  },
-  {
-    id: "customer",
-    accessorFn: (transaction) => transaction.customer.name,
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Pelanggan" />
-    ),
-    cell: ({ row }) => (
-      <div className="flex min-w-0 flex-col">
-        <Link
-          className="font-medium hover:underline"
-          href={`/customers/${row.original.customer.id}`}
-        >
-          {row.original.customer.name}
-        </Link>
-        <span className="text-muted-foreground truncate text-xs">
-          {row.original.customer.teamName || "Tanpa nama tim"}
-        </span>
-      </div>
-    ),
-  },
-  {
-    accessorKey: "type",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Jenis" />
-    ),
-    filterFn: "equalsString",
-    cell: ({ row }) => <TransactionTypeBadge type={row.original.type} />,
-  },
-  {
-    accessorKey: "status",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Status" />
-    ),
-    filterFn: "equalsString",
-    cell: ({ row }) => <TransactionStatusBadge status={row.original.status} />,
-  },
-  {
-    accessorKey: "amount",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Nominal" />
-    ),
-    cell: ({ row }) => formatCurrency(row.original.amount),
-  },
-];
+function buildColumns(
+  formatDateTime: (value: string | null) => string,
+): DataTableProps<Transaction>["columns"] {
+  return [
+    {
+      id: "search",
+      accessorFn: (transaction) =>
+        `${transaction.receiptNumber} ${transaction.bookingCode} ${transaction.customer.name} ${transaction.customer.teamName}`,
+      enableHiding: false,
+      enableSorting: false,
+    },
+    {
+      id: "createdAt",
+      accessorFn: (transaction) => new Date(transaction.createdAt).getTime(),
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Waktu" />
+      ),
+      cell: ({ row }) => formatDateTime(row.original.createdAt),
+    },
+    {
+      accessorKey: "receiptNumber",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Kwitansi" />
+      ),
+      cell: ({ row }) => (
+        <span className="font-medium">{row.original.receiptNumber}</span>
+      ),
+    },
+    {
+      accessorKey: "bookingCode",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Kode booking" />
+      ),
+    },
+    {
+      id: "customer",
+      accessorFn: (transaction) => transaction.customer.name,
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Pelanggan" />
+      ),
+      cell: ({ row }) => (
+        <div className="flex min-w-0 flex-col">
+          <Link
+            className="font-medium hover:underline"
+            href={`/customers/${row.original.customer.id}`}
+          >
+            {row.original.customer.name}
+          </Link>
+          <span className="text-muted-foreground truncate text-xs">
+            {row.original.customer.teamName || "Tanpa nama tim"}
+          </span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: "type",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Jenis" />
+      ),
+      filterFn: "equalsString",
+      cell: ({ row }) => <TransactionTypeBadge type={row.original.type} />,
+    },
+    {
+      accessorKey: "status",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Status" />
+      ),
+      filterFn: "equalsString",
+      cell: ({ row }) => (
+        <TransactionStatusBadge status={row.original.status} />
+      ),
+    },
+    {
+      accessorKey: "amount",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Nominal" />
+      ),
+      cell: ({ row }) => formatCurrency(row.original.amount),
+    },
+  ];
+}
 
 export function TransactionsPage({
   initialTransactions,
 }: TransactionsPageProps) {
+  const { formatDateTime } = useFormat();
+  const columns = useMemo(() => buildColumns(formatDateTime), [formatDateTime]);
   const { transactions: liveTransactions } =
     useTransactions(initialTransactions);
   const transactions = liveTransactions ?? initialTransactions;

@@ -2,16 +2,17 @@
 
 import type { FieldsData } from "@repo/contracts/fields";
 import type { ScheduleEntry } from "@repo/contracts/schedule";
-import type { VenueSettings } from "@repo/contracts/venue";
 import { Button } from "@repo/ui/components/button";
 import { useCallback, useMemo, useState } from "react";
+
+import { useVenueToday } from "@/features/venue/hooks/use-venue-datetime";
+import { useVenueSettingsRequired } from "@/features/venue/hooks/use-venue-settings";
 
 import { useSchedule } from "../hooks/use-schedule";
 import {
   buildHourlySlots,
   filterScheduleUnits,
   getIsoWeekday,
-  todayDateString,
   type ScheduleSlotSelection,
 } from "../lib/schedule";
 import { AvailabilitySheet } from "./availability-sheet";
@@ -21,14 +22,12 @@ import { ScheduleToolbar } from "./schedule-toolbar";
 
 interface SchedulePageProps {
   initialFields: FieldsData;
-  venueSettings: VenueSettings;
 }
 
-export function SchedulePage({
-  initialFields,
-  venueSettings,
-}: SchedulePageProps) {
-  const [date, setDate] = useState(todayDateString());
+export function SchedulePage({ initialFields }: SchedulePageProps) {
+  const venueSettings = useVenueSettingsRequired();
+  const today = useVenueToday();
+  const [date, setDate] = useState(today);
   const [fieldTypeId, setFieldTypeId] = useState("all");
   const [selectedSlot, setSelectedSlot] = useState<ScheduleSlotSelection>();
   const [selectedEntry, setSelectedEntry] = useState<ScheduleEntry>();

@@ -1,7 +1,4 @@
-import type {
-  Customer,
-  CustomerBooking,
-} from "@repo/contracts/customers";
+import type { Customer, CustomerBooking } from "@repo/contracts/customers";
 
 import { getIsoWeekday } from "@/features/schedule/lib/schedule";
 
@@ -23,7 +20,10 @@ export function toWaLink(phone: string): string {
   return `https://wa.me/${wa}`;
 }
 
-export function daysSince(dateIso: string | null, now = new Date()): number | null {
+export function daysSince(
+  dateIso: string | null,
+  now = new Date(),
+): number | null {
   if (!dateIso) return null;
   const then = new Date(dateIso).getTime();
   if (Number.isNaN(then)) return null;
@@ -71,9 +71,10 @@ export interface HeatCell {
   topUnit: string;
 }
 
-export function buildHeatmap(
-  bookings: CustomerBooking[],
-): { matrix: Map<string, HeatCell>; max: number } {
+export function buildHeatmap(bookings: CustomerBooking[]): {
+  matrix: Map<string, HeatCell>;
+  max: number;
+} {
   const matrix = new Map<string, HeatCell>();
   const unitCount = new Map<string, Map<string, number>>();
   let max = 0;
@@ -156,7 +157,7 @@ export function buildTimeline(customer: Customer): TimelineItem[] {
   for (const b of customer.bookings) {
     items.push({
       kind: "booking",
-      at: `${b.date}T00:00:00+07:00`,
+      at: b.date,
       booking: b,
     });
   }
@@ -175,12 +176,16 @@ export function buildTimeline(customer: Customer): TimelineItem[] {
   return items;
 }
 
-export function monthRange(monthsBack = 12, now = new Date()): { y: number; m: number }[] {
+export function monthRange(
+  monthsBack: number,
+  today: string,
+): { y: number; m: number }[] {
+  const [year = 0, month = 1] = today.split("-").map(Number);
+  const baseIndex = year * 12 + (month - 1);
   const out: { y: number; m: number }[] = [];
-  const base = new Date(now.getFullYear(), now.getMonth(), 1);
   for (let i = monthsBack - 1; i >= 0; i--) {
-    const d = new Date(base.getFullYear(), base.getMonth() - i, 1);
-    out.push({ y: d.getFullYear(), m: d.getMonth() });
+    const index = baseIndex - i;
+    out.push({ y: Math.floor(index / 12), m: index % 12 });
   }
   return out;
 }

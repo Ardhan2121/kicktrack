@@ -14,3 +14,11 @@ export function useVenueSettings(fallbackData?: VenueSettings) {
 
   return { settings: data, isLoading, isError: error, mutate };
 }
+
+export function useVenueSettingsRequired(): VenueSettings {
+  const { settings } = useVenueSettings();
+  if (!settings) {
+    throw new Error("Pengaturan venue belum tersedia.");
+  }
+  return settings;
+}
