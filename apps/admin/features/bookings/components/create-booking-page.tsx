@@ -11,11 +11,13 @@ import { CustomerFormSheet } from "@/features/customers/components/customer-form
 import { useCustomers } from "@/features/customers/hooks/use-customers";
 import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
 import { customerMutationErrorOptions } from "@/features/customers/lib/customer-errors";
+import { SlotGrid } from "@/features/schedule/components/slot-grid";
 import { useAvailability } from "@/features/schedule/hooks/use-availability";
 import { useSchedule } from "@/features/schedule/hooks/use-schedule";
 import {
   buildHourlySlots,
   getIsoWeekday,
+  type SlotSelection,
 } from "@/features/schedule/lib/schedule";
 import {
   useVenueNow,
@@ -54,10 +56,6 @@ import { PriceInput } from "@/components/price-input";
 
 import { toastApiError } from "@/lib/api/error-toast";
 
-import {
-  BookingSlotGrid,
-  type BookingSlotSelection,
-} from "./booking-slot-grid";
 import { BookingSummary } from "./booking-summary";
 import { BOOKING_SOURCE_OPTIONS } from "../constants/booking-labels";
 import { useCreateBooking } from "../hooks/use-create-booking";
@@ -95,7 +93,7 @@ export function CreateBookingPage({
   const [source, setSource] = useState<BookingSource>("whatsapp");
   const [date, setDate] = useState(initialDate);
   const [sessionCount, setSessionCount] = useState(prefill.sessionCount ?? 1);
-  const [selection, setSelection] = useState<BookingSlotSelection | undefined>(
+  const [selection, setSelection] = useState<SlotSelection | undefined>(
     initialSelection,
   );
   const [initialPayment, setInitialPayment] = useState(0);
@@ -286,7 +284,8 @@ export function CreateBookingPage({
             </div>
           </FieldGroup>
 
-          <BookingSlotGrid
+          <SlotGrid
+            variant="select"
             date={date}
             sessionCount={sessionCount}
             slots={slots}

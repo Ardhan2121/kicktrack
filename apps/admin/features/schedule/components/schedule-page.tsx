@@ -17,12 +17,12 @@ import {
   filterScheduleUnits,
   getIsoWeekday,
   isSlotInPast,
-  type ScheduleSlotSelection,
+  type SlotSelection,
 } from "../lib/schedule";
 import { AvailabilitySheet } from "./availability-sheet";
 import { ScheduleBookingSheet } from "./schedule-booking-sheet";
-import { ScheduleTimeline } from "./schedule-timeline";
 import { ScheduleToolbar } from "./schedule-toolbar";
+import { SlotGrid } from "./slot-grid";
 
 interface SchedulePageProps {
   initialFields: FieldsData;
@@ -34,7 +34,7 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
   const now = useVenueNow();
   const [date, setDate] = useState(today);
   const [fieldTypeId, setFieldTypeId] = useState("all");
-  const [selectedSlot, setSelectedSlot] = useState<ScheduleSlotSelection>();
+  const [selectedSlot, setSelectedSlot] = useState<SlotSelection>();
   const [selectedEntry, setSelectedEntry] = useState<ScheduleEntry>();
   const [availabilityOpen, setAvailabilityOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -74,12 +74,12 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
     initialFields.types.find((type) => type.isActive)?.id ?? "all";
 
   const selectSlot = useCallback(
-    (selection: ScheduleSlotSelection) => {
-      if (now && isSlotInPast(selection.date, selection.startTime, now)) return;
+    (selection: SlotSelection) => {
+      if (now && isSlotInPast(date, selection.startTime, now)) return;
       setSelectedSlot(selection);
       setAvailabilityOpen(true);
     },
-    [now],
+    [date, now],
   );
 
   const selectEntry = useCallback((entry: ScheduleEntry) => {
@@ -107,23 +107,12 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
       fieldTypeId:
         fieldTypeId !== "all"
           ? fieldTypeId
-          : selectedSlot
-            ? (initialFields.units.find(
-                (unit) => unit.id === selectedSlot.fieldUnitId,
-              )?.fieldTypeId ?? defaultTypeId)
-            : defaultTypeId,
-      date: selectedSlot?.date ?? date,
+          : (selectedSlot?.fieldTypeId ?? defaultTypeId),
+      date,
       startTime: selectedSlot?.startTime ?? firstUpcomingSlot ?? "08:00",
       sessionCount: 1,
     }),
-    [
-      date,
-      defaultTypeId,
-      fieldTypeId,
-      firstUpcomingSlot,
-      initialFields.units,
-      selectedSlot,
-    ],
+    [date, defaultTypeId, fieldTypeId, firstUpcomingSlot, selectedSlot],
   );
 
   const selectedUnitName = useMemo(
@@ -182,7 +171,8 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
         </div>
       ) : null}
 
-      <ScheduleTimeline
+      <SlotGrid
+        variant="preview"
         date={date}
         slots={slots}
         now={now}

@@ -4,9 +4,9 @@ import type { Weekday } from "@repo/contracts/weekdays";
 
 import type { DateTimeParts } from "@/lib/datetime";
 
-export interface ScheduleSlotSelection {
+export interface SlotSelection {
+  fieldTypeId: string;
   fieldUnitId: string;
-  date: string;
   startTime: string;
 }
 
