@@ -1,6 +1,6 @@
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
-import type { VenueSettings } from "@repo/contracts/venue";
+import { venueSettingsSchema } from "@repo/contracts/venue";
 import { SidebarInset, SidebarProvider } from "@repo/ui/components/sidebar";
 import { TooltipProvider } from "@repo/ui/components/tooltip";
 import { cookies } from "next/headers";
@@ -15,7 +15,10 @@ export default async function AppLayout({
 }>) {
   const cookieStore = await cookies();
   const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
-  const initialSettings = await requestServer<VenueSettings>("/venue-settings");
+  const initialSettings = await requestServer(
+    "/venue-settings",
+    venueSettingsSchema,
+  );
 
   return (
     <TooltipProvider>

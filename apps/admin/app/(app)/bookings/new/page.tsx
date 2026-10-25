@@ -1,6 +1,6 @@
 import { bookingPrefillSchema } from "@repo/contracts/bookings";
-import type { Customer } from "@repo/contracts/customers";
-import type { FieldsData } from "@repo/contracts/fields";
+import { customersSchema } from "@repo/contracts/customers";
+import { fieldsDataSchema } from "@repo/contracts/fields";
 import { CreateBookingPage } from "@/features/bookings/components/create-booking-page";
 import { requestServer } from "@/lib/api/server";
 
@@ -14,8 +14,8 @@ export default async function CreateBookingRoute({
   const result = bookingPrefillSchema.safeParse(await searchParams);
 
   const [initialCustomers, initialFields] = await Promise.all([
-    requestServer<Customer[]>("/customers"),
-    requestServer<FieldsData>("/fields"),
+    requestServer("/customers", customersSchema),
+    requestServer("/fields", fieldsDataSchema),
   ]);
 
   return (

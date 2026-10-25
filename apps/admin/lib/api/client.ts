@@ -1,48 +1,96 @@
-import type { AuthUser } from "@repo/contracts/auth";
+import { errorSchema } from "@repo/contracts/base/error";
+import { logoutResponseSchema, meResponseSchema } from "@repo/contracts/auth";
+import type { ZodType } from "zod";
 
 import type { AppErrorCode } from "./error-messages";
 import { ApiError } from "./shared";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"
+).replace(/\/+$/, "");
 
-export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+function buildUrl(path: string): string {
+  return `${API_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+function buildHeaders(init?: RequestInit): Headers {
+  const headers = new Headers(init?.headers);
+  const hasBody = init?.body !== undefined && init.body !== null;
+  if (
+    hasBody &&
+    !(init.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
+    headers.set("Content-Type", "application/json");
+  }
+  return headers;
+}
+
+async function readBody(res: Response): Promise<unknown> {
+  const text = await res.text();
+  if (text.length === 0) return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+function toApiError(body: unknown): ApiError {
+  const parsed = errorSchema.safeParse(body);
+  if (!parsed.success) {
+    return new ApiError("UNKNOWN", "Terjadi kesalahan.");
+  }
+  return new ApiError(parsed.data.code as AppErrorCode, parsed.data.message);
+}
+
+/**
+ * Fetch ke API NestJS dan validasi respons terhadap schema kontrak.
+ * Tipe hasil di-infer dari `schema`, jadi tidak ada generic manual.
+ */
+export async function request<T>(
+  path: string,
+  schema: ZodType<T>,
+  init?: RequestInit,
+): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${API_URL}${path}`, {
-      ...init,
+    res = await fetch(buildUrl(path), {
       credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        ...init?.headers,
-      },
+      ...init,
+      headers: buildHeaders(init),
     });
   } catch {
     throw new ApiError("NETWORK_ERROR", "Tidak dapat menghubungi server.");
   }
 
-  const body = (await res.json().catch(() => null)) as {
-    code?: string;
-    message?: string;
-  } | null;
+  const body = await readBody(res);
 
   if (!res.ok) {
     // Kode mentah dari server dipertahankan apa adanya; toastApiError yang
     // memutuskan katalog vs fallback saat ditampilkan.
-    const code = (
-      typeof body?.code === "string" ? body.code : "UNKNOWN"
-    ) as AppErrorCode;
+    throw toApiError(body);
+  }
+
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    if (process.env.NODE_ENV !== "production") {
+      console.error(`[api] respons tidak sesuai kontrak: ${path}`, {
+        issues: parsed.error.issues,
+      });
+    }
     throw new ApiError(
-      code,
-      typeof body?.message === "string" ? body.message : "Terjadi kesalahan.",
+      "INVALID_RESPONSE",
+      "Respons server tidak sesuai kontrak.",
     );
   }
-  return body as T;
+  return parsed.data;
 }
 
 export function getMe() {
-  return request<{ user: AuthUser }>("/auth/me");
+  return request("/auth/me", meResponseSchema);
 }
 
 export function logout() {
-  return request<{ ok: true }>("/auth/logout", { method: "POST" });
+  return request("/auth/logout", logoutResponseSchema, { method: "POST" });
 }

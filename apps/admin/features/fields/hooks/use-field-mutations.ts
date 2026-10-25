@@ -2,11 +2,10 @@
 
 import { useState } from "react";
 import { mutate as mutateCache } from "swr";
+import { fieldTypeSchema, fieldUnitSchema } from "@repo/contracts/fields";
 import type {
   CreateFieldTypeInput,
   CreateFieldUnitInput,
-  FieldType,
-  FieldUnit,
 } from "@repo/contracts/fields";
 
 import { request } from "@/lib/api/client";
@@ -21,11 +20,11 @@ export function useFieldMutations() {
     try {
       const result =
         id === undefined
-          ? await request<FieldType>("/field-types", {
+          ? await request("/field-types", fieldTypeSchema, {
               method: "POST",
               body: JSON.stringify(input),
             })
-          : await request<FieldType>(`/field-types/${id}`, {
+          : await request(`/field-types/${id}`, fieldTypeSchema, {
               method: "PATCH",
               body: JSON.stringify(input),
             });
@@ -41,11 +40,11 @@ export function useFieldMutations() {
     try {
       const result =
         id === undefined
-          ? await request<FieldUnit>("/field-units", {
+          ? await request("/field-units", fieldUnitSchema, {
               method: "POST",
               body: JSON.stringify(input),
             })
-          : await request<FieldUnit>(`/field-units/${id}`, {
+          : await request(`/field-units/${id}`, fieldUnitSchema, {
               method: "PATCH",
               body: JSON.stringify(input),
             });
@@ -63,14 +62,16 @@ export function useFieldMutations() {
   ) {
     setIsMutating(true);
     try {
-      const base = kind === "type" ? "/field-types" : "/field-units";
-      const result = await request<FieldType | FieldUnit>(
-        `${base}/${id}/status`,
-        {
-          method: "PATCH",
-          body: JSON.stringify({ isActive }),
-        },
-      );
+      const result =
+        kind === "type"
+          ? await request(`/field-types/${id}/status`, fieldTypeSchema, {
+              method: "PATCH",
+              body: JSON.stringify({ isActive }),
+            })
+          : await request(`/field-units/${id}/status`, fieldUnitSchema, {
+              method: "PATCH",
+              body: JSON.stringify({ isActive }),
+            });
       await mutateCache(FIELDS_KEY);
       return result;
     } finally {

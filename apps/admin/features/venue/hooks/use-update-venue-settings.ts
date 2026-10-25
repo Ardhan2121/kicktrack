@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import { mutate as mutateCache } from "swr";
-import type {
-  UpdateVenueSettingsInput,
-  VenueSettings,
-} from "@repo/contracts/venue";
+import { venueSettingsSchema } from "@repo/contracts/venue";
+import type { UpdateVenueSettingsInput } from "@repo/contracts/venue";
 
 import { request } from "@/lib/api/client";
 
@@ -15,7 +13,7 @@ export function useUpdateVenueSettings() {
   async function update(input: UpdateVenueSettingsInput) {
     setIsMutating(true);
     try {
-      const result = await request<VenueSettings>("/venue-settings", {
+      const result = await request("/venue-settings", venueSettingsSchema, {
         method: "PATCH",
         body: JSON.stringify(input),
       });

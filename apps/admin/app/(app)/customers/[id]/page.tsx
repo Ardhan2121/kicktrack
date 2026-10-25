@@ -1,3 +1,4 @@
+import { customerSchema } from "@repo/contracts/customers";
 import type { Customer } from "@repo/contracts/customers";
 import { notFound } from "next/navigation";
 
@@ -14,7 +15,7 @@ export default async function CustomerDetailRoute({
 
   let customer: Customer;
   try {
-    customer = await requestServer<Customer>(`/customers/${id}`);
+    customer = await requestServer(`/customers/${id}`, customerSchema);
   } catch (error) {
     if (error instanceof ApiError && error.code === "CUSTOMER_NOT_FOUND") {
       notFound();

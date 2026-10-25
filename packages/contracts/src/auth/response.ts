@@ -14,6 +14,12 @@ export const loginResponseSchema = z.object({
   user: authUserSchema,
 });
 
+export const meResponseSchema = loginResponseSchema;
+
+export const logoutResponseSchema = z.object({
+  ok: z.literal(true),
+});
+
 export const loginErrorCodeSchema = z.enum([
   "INVALID_CREDENTIALS",
   "ACCOUNT_INACTIVE",
@@ -25,5 +31,7 @@ export const loginErrorSchema = errorSchema.extend({
 
 export type AuthUser = z.infer<typeof authUserSchema>;
 export type LoginResponse = z.infer<typeof loginResponseSchema>;
+export type MeResponse = z.infer<typeof meResponseSchema>;
+export type LogoutResponse = z.infer<typeof logoutResponseSchema>;
 export type LoginErrorCode = z.infer<typeof loginErrorCodeSchema>;
 export type LoginError = z.infer<typeof loginErrorSchema>;

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 
+import { bookingSchema } from "@repo/contracts/bookings";
 import type { Booking } from "@repo/contracts/bookings";
 import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
+import { transactionSchema } from "@repo/contracts/transactions";
 
 import { request } from "@/lib/api/client";
 
@@ -17,7 +19,7 @@ export function useBookingActions() {
   ): Promise<Booking> {
     setIsStatusMutating(true);
     try {
-      return await request<Booking>(`/bookings/${id}/status`, {
+      return await request(`/bookings/${id}/status`, bookingSchema, {
         method: "PATCH",
         body: JSON.stringify({ status }),
       });
@@ -29,7 +31,7 @@ export function useBookingActions() {
   async function addPayment(bookingId: string, amount: number): Promise<void> {
     setIsPaymentMutating(true);
     try {
-      await request("/transactions", {
+      await request("/transactions", transactionSchema, {
         method: "POST",
         body: JSON.stringify({ bookingId, amount }),
       });

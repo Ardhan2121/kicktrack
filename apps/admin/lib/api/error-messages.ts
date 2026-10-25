@@ -8,7 +8,7 @@ import type { PricingErrorCode } from "@repo/contracts/pricing";
 import type { TransactionErrorCode } from "@repo/contracts/transactions";
 
 // Kode buatan sisi frontend (lib/api/client.ts), bukan dari backend.
-export type ClientErrorCode = "NETWORK_ERROR" | "UNKNOWN";
+export type ClientErrorCode = "NETWORK_ERROR" | "INVALID_RESPONSE" | "UNKNOWN";
 
 export type AppErrorCode =
   | LoginErrorCode
@@ -49,6 +49,7 @@ export const ERROR_MESSAGES: Record<AppErrorCode, string> = {
   UNAUTHORIZED: "Sesi berakhir, silakan login ulang.",
   VALIDATION_ERROR: "Data tidak valid, periksa kembali isian.",
   NETWORK_ERROR: "Tidak dapat menghubungi server.",
+  INVALID_RESPONSE: "Respons server tidak sesuai kontrak.",
   UNKNOWN: "Terjadi kesalahan.",
 };
 

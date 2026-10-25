@@ -2,6 +2,7 @@
 
 import useSWR from "swr";
 
+import { availabilityResponseSchema } from "@repo/contracts/bookings";
 import type { AvailabilityResponse } from "@repo/contracts/bookings";
 
 import { request } from "@/lib/api/client";
@@ -30,7 +31,7 @@ export function useAvailability(params: AvailabilityParams | null) {
 
   const { data, error, isLoading, mutate } = useSWR<AvailabilityResponse>(
     query,
-    (path: string) => request<AvailabilityResponse>(path),
+    (path: string) => request(path, availabilityResponseSchema),
   );
 
   return { quote: data, isLoading, isError: error, retry: mutate };

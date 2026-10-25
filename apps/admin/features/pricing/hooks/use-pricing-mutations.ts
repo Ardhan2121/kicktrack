@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { mutate as mutateCache } from "swr";
 
+import { pricingRuleSchema } from "@repo/contracts/pricing";
 import type {
   CreatePricingRuleInput,
-  PricingRule,
   UpdatePricingRuleInput,
 } from "@repo/contracts/pricing";
 
@@ -24,11 +24,11 @@ export function usePricingMutations() {
     try {
       const result =
         id === undefined
-          ? await request<PricingRule>(PRICING_KEY, {
+          ? await request(PRICING_KEY, pricingRuleSchema, {
               method: "POST",
               body: JSON.stringify(input),
             })
-          : await request<PricingRule>(`${PRICING_KEY}/${id}`, {
+          : await request(`${PRICING_KEY}/${id}`, pricingRuleSchema, {
               method: "PATCH",
               body: JSON.stringify(input),
             });
@@ -42,10 +42,14 @@ export function usePricingMutations() {
   async function changeStatus(id: string, isActive: boolean) {
     setIsMutating(true);
     try {
-      const result = await request<PricingRule>(`${PRICING_KEY}/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ isActive }),
-      });
+      const result = await request(
+        `${PRICING_KEY}/${id}/status`,
+        pricingRuleSchema,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ isActive }),
+        },
+      );
       await mutateCache(PRICING_KEY);
       return result;
     } finally {

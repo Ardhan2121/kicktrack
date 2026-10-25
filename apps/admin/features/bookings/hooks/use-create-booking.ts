@@ -3,10 +3,8 @@
 import { useState } from "react";
 import { mutate as mutateCache } from "swr";
 
-import type {
-  Booking,
-  CreateBookingRequest,
-} from "@repo/contracts/bookings";
+import { bookingSchema } from "@repo/contracts/bookings";
+import type { Booking, CreateBookingRequest } from "@repo/contracts/bookings";
 
 import { request } from "@/lib/api/client";
 
@@ -16,7 +14,7 @@ export function useCreateBooking() {
   async function createBooking(input: CreateBookingRequest): Promise<Booking> {
     setIsMutating(true);
     try {
-      const result = await request<Booking>("/bookings", {
+      const result = await request("/bookings", bookingSchema, {
         method: "POST",
         body: JSON.stringify(input),
       });

@@ -2,6 +2,7 @@
 
 import useSWR from "swr";
 
+import { scheduleDataSchema } from "@repo/contracts/schedule";
 import type { ScheduleData } from "@repo/contracts/schedule";
 
 import { request } from "@/lib/api/client";
@@ -22,7 +23,7 @@ export function useSchedule(params: ScheduleParams | null) {
 
   const { data, error, isLoading, mutate } = useSWR<ScheduleData>(
     query,
-    (path: string) => request<ScheduleData>(path),
+    (path: string) => request(path, scheduleDataSchema),
   );
 
   return { entries: data?.entries, isLoading, isError: error, retry: mutate };

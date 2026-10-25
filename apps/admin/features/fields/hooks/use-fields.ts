@@ -1,6 +1,7 @@
 "use client";
 
 import useSWR from "swr";
+import { fieldsDataSchema } from "@repo/contracts/fields";
 import type { FieldsData } from "@repo/contracts/fields";
 
 import { request } from "@/lib/api/client";
@@ -8,7 +9,7 @@ import { request } from "@/lib/api/client";
 export function useFields(fallbackData?: FieldsData) {
   const { data, error, isLoading, mutate } = useSWR<FieldsData>(
     "/fields",
-    (path) => request<FieldsData>(path),
+    (path) => request(path, fieldsDataSchema),
     { fallbackData },
   );
 

@@ -2,6 +2,7 @@
 
 import useSWR from "swr";
 
+import { bookingSchema } from "@repo/contracts/bookings";
 import type { Booking } from "@repo/contracts/bookings";
 
 import { request } from "@/lib/api/client";
@@ -9,7 +10,7 @@ import { request } from "@/lib/api/client";
 export function useBooking(id: string, fallbackData?: Booking) {
   const { data, error, isLoading, mutate } = useSWR<Booking>(
     `/bookings/${id}`,
-    (path) => request<Booking>(path),
+    (path) => request(path, bookingSchema),
     { fallbackData },
   );
 

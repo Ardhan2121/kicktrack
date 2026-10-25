@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { PhoneInput } from "@/components/phone-input";
 import {
   customerFormSchema,
+  customersSchema,
   type Customer,
   type CustomerFormValues,
 } from "@repo/contracts/customers";
@@ -246,7 +247,7 @@ async function findCustomerByPhone(
 ): Promise<{ id: string; name: string } | null> {
   try {
     const target = normalizePhoneTo62(phone);
-    const list = await request<Customer[]>("/customers");
+    const list = await request("/customers", customersSchema);
     const found = list.find(
       (c) => normalizePhoneTo62(c.phone) === target && c.id !== excludeId,
     );

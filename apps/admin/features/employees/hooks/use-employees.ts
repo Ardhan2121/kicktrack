@@ -2,6 +2,7 @@
 
 import useSWR from "swr";
 
+import { employeesSchema } from "@repo/contracts/employees";
 import type { Employee } from "@repo/contracts/employees";
 
 import { request } from "@/lib/api/client";
@@ -9,7 +10,7 @@ import { request } from "@/lib/api/client";
 export function useEmployees(fallbackData?: Employee[]) {
   const { data, error, isLoading, mutate } = useSWR<Employee[]>(
     "/employees",
-    (path) => request<Employee[]>(path),
+    (path) => request(path, employeesSchema),
     { fallbackData },
   );
 

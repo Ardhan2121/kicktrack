@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { LoginResponse } from "@repo/contracts/auth";
+import { loginResponseSchema } from "@repo/contracts/auth";
 
 import { request } from "@/lib/api/client";
 
@@ -11,7 +11,7 @@ export function useLogin() {
   async function login(email: string, password: string) {
     setIsMutating(true);
     try {
-      return await request<LoginResponse>("/auth/login", {
+      return await request("/auth/login", loginResponseSchema, {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });

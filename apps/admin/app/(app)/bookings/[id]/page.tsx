@@ -1,3 +1,4 @@
+import { bookingSchema } from "@repo/contracts/bookings";
 import type { Booking } from "@repo/contracts/bookings";
 import { notFound } from "next/navigation";
 
@@ -14,7 +15,7 @@ export default async function BookingDetailRoute({
 
   let booking: Booking;
   try {
-    booking = await requestServer<Booking>(`/bookings/${id}`);
+    booking = await requestServer(`/bookings/${id}`, bookingSchema);
   } catch (error) {
     if (error instanceof ApiError && error.code === "BOOKING_NOT_FOUND") {
       notFound();

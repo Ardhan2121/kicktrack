@@ -2,6 +2,7 @@
 
 import useSWR from "swr";
 
+import { pricingDataSchema } from "@repo/contracts/pricing";
 import type { PricingData } from "@repo/contracts/pricing";
 
 import { request } from "@/lib/api/client";
@@ -9,7 +10,7 @@ import { request } from "@/lib/api/client";
 export function usePricing(fallbackData?: PricingData) {
   const { data, error, isLoading, mutate } = useSWR<PricingData>(
     "/pricing-rules",
-    (path) => request<PricingData>(path),
+    (path) => request(path, pricingDataSchema),
     { fallbackData },
   );
 

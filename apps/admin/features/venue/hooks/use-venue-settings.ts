@@ -1,6 +1,7 @@
 "use client";
 
 import useSWR from "swr";
+import { venueSettingsSchema } from "@repo/contracts/venue";
 import type { VenueSettings } from "@repo/contracts/venue";
 
 import { request } from "@/lib/api/client";
@@ -8,7 +9,7 @@ import { request } from "@/lib/api/client";
 export function useVenueSettings(fallbackData?: VenueSettings) {
   const { data, error, isLoading, mutate } = useSWR<VenueSettings>(
     "/venue-settings",
-    (path) => request<VenueSettings>(path),
+    (path) => request(path, venueSettingsSchema),
     { fallbackData },
   );
 

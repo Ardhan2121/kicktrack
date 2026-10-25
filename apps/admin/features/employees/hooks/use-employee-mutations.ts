@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { mutate as mutateCache } from "swr";
 
+import { employeeSchema } from "@repo/contracts/employees";
 import type {
   CreateEmployeeInput,
-  Employee,
   UpdateEmployeeInput,
 } from "@repo/contracts/employees";
 
@@ -24,11 +24,11 @@ export function useEmployeeMutations() {
     try {
       const result =
         id === undefined
-          ? await request<Employee>(EMPLOYEES_KEY, {
+          ? await request(EMPLOYEES_KEY, employeeSchema, {
               method: "POST",
               body: JSON.stringify(input),
             })
-          : await request<Employee>(`${EMPLOYEES_KEY}/${id}`, {
+          : await request(`${EMPLOYEES_KEY}/${id}`, employeeSchema, {
               method: "PATCH",
               body: JSON.stringify(input),
             });
@@ -42,10 +42,14 @@ export function useEmployeeMutations() {
   async function changeStatus(id: string, isActive: boolean) {
     setIsMutating(true);
     try {
-      const result = await request<Employee>(`${EMPLOYEES_KEY}/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ isActive }),
-      });
+      const result = await request(
+        `${EMPLOYEES_KEY}/${id}/status`,
+        employeeSchema,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ isActive }),
+        },
+      );
       await mutateCache(EMPLOYEES_KEY);
       return result;
     } finally {
