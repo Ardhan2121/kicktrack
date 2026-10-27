@@ -1,73 +1,63 @@
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-} from "@repo/ui/components/card";
-import { Banknote, CalendarCheck2, ReceiptText } from "lucide-react";
-import { KILAS, type Kilas } from "../data/reports-preview";
+import { formatCurrencyAxis } from "@/lib/utils";
 
-export function ReportKpiCards({ kilas = KILAS }: { kilas?: Kilas }) {
+import type { ReportSummary } from "@repo/contracts/reports";
+
+interface StatCellProps {
+  label: string;
+  value: string;
+  hint: string;
+}
+
+function StatCell({ label, value, hint }: StatCellProps) {
   return (
-    <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <Card size="sm">
-        <CardHeader>
-          <CardDescription>Nilai booking</CardDescription>
-          <CardAction className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">
-            <CalendarCheck2 />
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-semibold tracking-tight">
-            {kilas.nilaiBooking}
-          </p>
-        </CardContent>
-        <CardFooter>
-          <p className="text-muted-foreground text-xs">
-            67 booking · ikut tanggal bermain
-          </p>
-        </CardFooter>
-      </Card>
+    <div className="flex flex-col gap-1.5 bg-card p-6">
+      <span className="text-muted-foreground text-xs font-medium">{label}</span>
+      <span className="text-2xl font-semibold tracking-tight tabular-nums">
+        {value}
+      </span>
+      <span className="text-muted-foreground text-xs">{hint}</span>
+    </div>
+  );
+}
 
-      <Card size="sm">
-        <CardHeader>
-          <CardDescription>Pembayaran bersih</CardDescription>
-          <CardAction className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">
-            <Banknote />
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-semibold tracking-tight">
-            {kilas.bersih}
-          </p>
-        </CardContent>
-        <CardFooter>
-          <p className="text-muted-foreground text-xs">
-            Payment {kilas.payment}
-          </p>
-        </CardFooter>
-      </Card>
+function money(value: number): string {
+  return `Rp${formatCurrencyAxis(value)}`;
+}
 
-      <Card size="sm">
-        <CardHeader>
-          <CardDescription>Sisa tagihan</CardDescription>
-          <CardAction className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">
-            <ReceiptText />
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <p className="text-2xl font-semibold tracking-tight">
-            {kilas.tagihan}
-          </p>
-        </CardContent>
-        <CardFooter>
-          <p className="text-muted-foreground text-xs">
-            Dari 9 booking · perlu ditagih
-          </p>
-        </CardFooter>
-      </Card>
-    </section>
+interface ReportKpiCardsProps {
+  summary: ReportSummary;
+  fieldCount: number;
+}
+
+export function ReportKpiCards({
+  summary,
+  fieldCount,
+}: ReportKpiCardsProps) {
+  return (
+    <div
+      className="grid grid-cols-2 gap-px overflow-hidden rounded-4xl bg-border ring-1 ring-foreground/5 xl:grid-cols-4"
+      aria-label="Ikhtisar periode"
+    >
+      <StatCell
+        label="Nilai booking"
+        value={money(summary.bookingValue)}
+        hint={`${summary.bookingCount} booking · ikut tanggal bermain`}
+      />
+      <StatCell
+        label="Pembayaran bersih"
+        value={money(summary.netPayments)}
+        hint={`${summary.paymentCount} payment · ikut tanggal transaksi`}
+      />
+      <StatCell
+        label="Sisa tagihan"
+        value={money(summary.outstanding)}
+        hint={`${summary.outstandingCount} booking`}
+      />
+      <StatCell
+        label="Okupansi rata-rata"
+        value={`${summary.avgOccupancy}%`}
+        hint={`${fieldCount} unit lapangan`}
+      />
+    </div>
   );
 }

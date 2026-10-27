@@ -163,6 +163,18 @@
     "./weekdays": {
       "types": "./dist/weekdays.d.ts",
       "default": "./dist/weekdays.js"
+    },
+    "./reports": {
+      "types": "./dist/reports/index.d.ts",
+      "default": "./dist/reports/index.js"
+    },
+    "./reports/request": {
+      "types": "./dist/reports/request.d.ts",
+      "default": "./dist/reports/request.js"
+    },
+    "./reports/response": {
+      "types": "./dist/reports/response.d.ts",
+      "default": "./dist/reports/response.js"
     }
   },
   "scripts": {

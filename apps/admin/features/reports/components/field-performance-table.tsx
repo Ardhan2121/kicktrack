@@ -15,13 +15,21 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
-import { FIELD_ROWS, type FieldRow } from "../data/reports-preview";
 
-export function FieldPerformanceTable({
-  rows = FIELD_ROWS,
-}: {
-  rows?: readonly FieldRow[];
-}) {
+import { formatCurrency } from "@/lib/utils";
+
+import { toFieldRows } from "../lib/report-derive";
+import type { ReportFieldRow } from "@repo/contracts/reports";
+
+interface FieldPerformanceTableProps {
+  rows: ReportFieldRow[];
+}
+
+export function FieldPerformanceTable({ rows }: FieldPerformanceTableProps) {
+  const display = toFieldRows(rows);
+  const totalBookings = display.reduce((sum, row) => sum + row.booking, 0);
+  const totalRevenue = display.reduce((sum, row) => sum + row.revenue, 0);
+
   return (
     <Card className="xl:col-span-7">
       <CardHeader>
@@ -31,50 +39,58 @@ export function FieldPerformanceTable({
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Unit</TableHead>
-              <TableHead>Booking</TableHead>
-              <TableHead>Okupansi</TableHead>
-              <TableHead className="text-right">Revenue</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {rows.map((row) => (
-              <TableRow key={row.unit}>
-                <TableCell>
-                  <div className="flex min-w-0 flex-col">
-                    <span className="font-medium">{row.unit}</span>
-                    <span className="text-muted-foreground text-xs">
-                      {row.tipe} · {row.sesi}
-                    </span>
-                  </div>
+        {display.length === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            Belum ada unit lapangan aktif.
+          </p>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Unit</TableHead>
+                <TableHead>Booking</TableHead>
+                <TableHead>Okupansi</TableHead>
+                <TableHead className="text-right">Revenue</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {display.map((row) => (
+                <TableRow key={row.unit}>
+                  <TableCell>
+                    <div className="flex min-w-0 flex-col">
+                      <span className="font-medium">{row.unit}</span>
+                      <span className="text-muted-foreground text-xs">
+                        {row.tipe} · {row.sesi}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="tabular-nums">{row.booking}</TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Progress value={row.ok} className="h-2 w-24" />
+                      <span className="text-xs tabular-nums">{row.ok}%</span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right font-medium tabular-nums">
+                    {row.revenueLabel}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell className="font-medium">
+                  Total {display.length} unit
                 </TableCell>
-                <TableCell className="tabular-nums">{row.booking}</TableCell>
-                <TableCell>
-                  <div className="flex items-center gap-3">
-                    <Progress value={row.ok} className="h-2 w-24" />
-                    <span className="text-xs tabular-nums">{row.ok}%</span>
-                  </div>
-                </TableCell>
+                <TableCell className="tabular-nums">{totalBookings}</TableCell>
+                <TableCell />
                 <TableCell className="text-right font-medium tabular-nums">
-                  {row.revenue}
+                  {formatCurrency(totalRevenue)}
                 </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-          <TableFooter>
-            <TableRow>
-              <TableCell className="font-medium">Total 5 unit</TableCell>
-              <TableCell className="tabular-nums">67</TableCell>
-              <TableCell />
-              <TableCell className="text-right font-medium tabular-nums">
-                Rp11,2jt
-              </TableCell>
-            </TableRow>
-          </TableFooter>
-        </Table>
+            </TableFooter>
+          </Table>
+        )}
       </CardContent>
     </Card>
   );

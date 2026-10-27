@@ -7,16 +7,26 @@ import {
   type ChartConfig,
 } from "@repo/ui/components/chart";
 import { Cell, Pie, PieChart } from "recharts";
-import { SEGMENTS, SEGMENT_TOTAL } from "../data/reports-preview";
 
-const chartConfig = {
-  baru: { label: "Baru", color: "var(--chart-1)" },
-  aktif: { label: "Aktif", color: "var(--chart-2)" },
-  loyal: { label: "Loyal", color: "var(--chart-4)" },
-  pasif: { label: "Pasif", color: "var(--chart-3)" },
-} satisfies ChartConfig;
+import type { SegmentSlice } from "../lib/report-derive";
 
-export function SegmentDonut() {
+function buildConfig(segments: SegmentSlice[]): ChartConfig {
+  return Object.fromEntries(
+    segments.map((segment) => [
+      segment.key,
+      { label: segment.name, color: segment.fill },
+    ]),
+  );
+}
+
+interface SegmentDonutProps {
+  segments: SegmentSlice[];
+  total: number;
+}
+
+export function SegmentDonut({ segments, total }: SegmentDonutProps) {
+  const chartConfig = buildConfig(segments);
+
   return (
     <div className="flex items-center gap-6">
       <div className="relative size-40 shrink-0">
@@ -30,7 +40,7 @@ export function SegmentDonut() {
                 <ChartTooltipContent
                   nameKey="key"
                   formatter={(value, name) => {
-                    const segment = SEGMENTS.find(
+                    const segment = segments.find(
                       (s) => s.key === String(name ?? ""),
                     );
                     return (
@@ -43,7 +53,7 @@ export function SegmentDonut() {
                           {segment?.name ?? String(name ?? "")}
                         </span>
                         <span className="ml-auto font-medium tabular-nums">
-                          {value} pelanggan
+                          {String(value ?? "0")} pelanggan
                         </span>
                       </div>
                     );
@@ -52,14 +62,14 @@ export function SegmentDonut() {
               }
             />
             <Pie
-              data={[...SEGMENTS]}
+              data={segments.map((segment) => ({ ...segment }))}
               dataKey="count"
               nameKey="key"
               innerRadius={54}
               outerRadius={78}
               paddingAngle={4}
             >
-              {SEGMENTS.map((s) => (
+              {segments.map((s) => (
                 <Cell
                   key={s.key}
                   fill={s.fill}
@@ -71,14 +81,12 @@ export function SegmentDonut() {
           </PieChart>
         </ChartContainer>
         <div className="bg-card pointer-events-none absolute inset-6 flex flex-col items-center justify-center rounded-full">
-          <span className="text-2xl font-semibold tabular-nums">
-            {SEGMENT_TOTAL}
-          </span>
+          <span className="text-2xl font-semibold tabular-nums">{total}</span>
           <span className="text-muted-foreground text-xs">pelanggan</span>
         </div>
       </div>
       <ul className="flex min-w-0 flex-1 flex-col gap-3">
-        {SEGMENTS.map((s) => (
+        {segments.map((s) => (
           <li key={s.key} className="flex items-center gap-3 text-sm">
             <span
               className="size-3 shrink-0 rounded-full"

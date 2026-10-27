@@ -1,28 +1,48 @@
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
-import { Users } from "lucide-react";
+
+import { CUSTOMER_SEGMENT_LABELS } from "@/lib/labels";
+
 import { SegmentDonut } from "./segment-donut-chart";
 import { TopCustomers } from "./top-customers";
+import { toSegments } from "../lib/report-derive";
+import type { ReportResponse } from "@repo/contracts/reports";
 
-export function CustomerSegmentCard() {
+interface CustomerSegmentCardProps {
+  segments: ReportResponse["segments"];
+  customerTotal: number;
+  topCustomers: ReportResponse["topCustomers"];
+  repeatCustomers: number;
+}
+
+export function CustomerSegmentCard({
+  segments,
+  customerTotal,
+  topCustomers,
+  repeatCustomers,
+}: CustomerSegmentCardProps) {
   return (
     <Card className="xl:col-span-5">
       <CardHeader>
         <CardTitle>Segmen pelanggan</CardTitle>
-        <CardDescription>Hanya booking selesai yang dihitung.</CardDescription>
-        <CardAction className="bg-muted text-muted-foreground flex size-9 items-center justify-center rounded-full">
-          <Users />
-        </CardAction>
+        <CardDescription>
+          Segmen dinilai per akhir rentang, hanya booking selesai yang dihitung.
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <SegmentDonut />
-        <TopCustomers />
+        {customerTotal === 0 ? (
+          <p className="text-muted-foreground text-sm">
+            Belum ada pelanggan terdaftar.
+          </p>
+        ) : (
+          <SegmentDonut segments={toSegments(segments)} total={customerTotal} />
+        )}
+        <TopCustomers topCustomers={topCustomers} repeatCustomers={repeatCustomers} />
       </CardContent>
     </Card>
   );

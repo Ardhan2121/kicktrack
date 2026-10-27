@@ -1,5 +1,13 @@
-import { ReportsPage } from "@/features/reports/components/reports-page";
+import {
+  reportResponseSchema,
+  type ReportResponse,
+} from "@repo/contracts/reports";
+import { venueSettingsSchema } from "@repo/contracts/venue";
 import type { Metadata } from "next";
+
+import { ReportsPage } from "@/features/reports/components/reports-page";
+import { todayDateString } from "@/lib/datetime";
+import { requestServer } from "@/lib/api/server";
 
 export const metadata: Metadata = {
   title: "Laporan",
@@ -7,6 +15,20 @@ export const metadata: Metadata = {
     "Analitik periode venue: booking, pembayaran, lapangan, dan pelanggan.",
 };
 
-export default function ReportsRoute() {
-  return <ReportsPage />;
+function shiftIsoDays(date: string, days: number): string {
+  const shifted = new Date(`${date}T00:00:00.000Z`);
+  shifted.setUTCDate(shifted.getUTCDate() + days);
+  return shifted.toISOString().slice(0, 10);
+}
+
+export default async function ReportsRoute() {
+  const settings = await requestServer("/venue-settings", venueSettingsSchema);
+  const end = todayDateString(settings.timezone);
+  const start = shiftIsoDays(end, -29);
+  const report: ReportResponse = await requestServer(
+    `/reports?start=${start}&end=${end}`,
+    reportResponseSchema,
+  );
+
+  return <ReportsPage initialReport={report} />;
 }

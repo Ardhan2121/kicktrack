@@ -1,50 +1,70 @@
 "use client";
 
-import { useState } from "react";
-import { BookingTrendChart } from "./booking-trend-chart";
+import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
+import type { ReportResponse } from "@repo/contracts/reports";
+
 import { CustomerSegmentCard } from "./customer-segment-card";
 import { FieldPerformanceTable } from "./field-performance-table";
 import { OutstandingTable } from "./outstanding-table";
-import { PaymentTrendChart } from "./payment-trend-chart";
+import { PeriodTrendChart } from "./period-trend-chart";
+import { ReportDateRange } from "./report-date-range";
 import { ReportKpiCards } from "./report-kpi-cards";
-import { ReportPresetFilter } from "./report-preset-filter";
-import { PRESETS, type Preset } from "../data/reports-preview";
+import { ReportSection } from "./report-section";
+import { useReports } from "../hooks/use-reports";
 
-export function ReportsPage() {
-  const [preset, setPreset] = useState<Preset>("30 hari");
+interface ReportsPageProps {
+  initialReport: ReportResponse;
+}
+
+export function ReportsPage({ initialReport }: ReportsPageProps) {
+  const { report, range, setRange, isValidating } = useReports(initialReport);
+  const { formatDate } = useFormat();
 
   return (
-    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
-          <p className="text-primary text-sm font-medium">
-            3 Sep – 2 Okt 2026 · preview hardcoded
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Laporan venue
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Nilai booking ikut tanggal bermain, payment ikut tanggal transaksi.
-          </p>
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-8">
+      <section className="flex flex-col gap-1">
+        <p className="text-primary text-sm font-medium">
+          {formatDate(report.range.start, "medium")} –{" "}
+          {formatDate(report.range.end, "medium")}
+          {isValidating ? " · memeriksa…" : ""}
+        </p>
+        <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+          Laporan venue
+        </h1>
+      </section>
+
+      <ReportSection
+        title="Ikhtisar"
+        action={<ReportDateRange range={range} onChange={setRange} />}
+      >
+        <ReportKpiCards
+          summary={report.summary}
+          fieldCount={report.fieldRows.length}
+        />
+      </ReportSection>
+
+      <ReportSection title="Tren periode">
+        <PeriodTrendChart trend={report.trend} />
+      </ReportSection>
+
+      <ReportSection
+        title="Lapangan & pelanggan"
+        description="Revenue lapangan ikut tanggal bermain, segmen dihitung dari booking selesai."
+      >
+        <div className="grid gap-4 xl:grid-cols-12">
+          <FieldPerformanceTable rows={report.fieldRows} />
+          <CustomerSegmentCard
+            segments={report.segments}
+            customerTotal={report.customerTotal}
+            topCustomers={report.topCustomers}
+            repeatCustomers={report.repeatCustomers}
+          />
         </div>
-        <ReportPresetFilter value={preset} onChange={setPreset} />
-      </section>
+      </ReportSection>
 
-      <ReportKpiCards />
-
-      <section className="grid gap-4 xl:grid-cols-2">
-        <BookingTrendChart />
-        <PaymentTrendChart />
-      </section>
-
-      <section className="grid gap-4 xl:grid-cols-12">
-        <FieldPerformanceTable />
-        <CustomerSegmentCard />
-      </section>
-
-      <section>
-        <OutstandingTable />
-      </section>
+      <ReportSection title="Tagihan">
+        <OutstandingTable rows={report.outstandingRows} />
+      </ReportSection>
     </div>
   );
 }
