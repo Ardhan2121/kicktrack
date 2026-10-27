@@ -228,6 +228,7 @@ export class CustomersService {
     const paid = this.netPaid(booking);
     return {
       id: booking.id,
+      code: booking.code,
       date: booking.date,
       time: this.toTimeLabel(booking.sessions),
       field: booking.fieldUnit.name,

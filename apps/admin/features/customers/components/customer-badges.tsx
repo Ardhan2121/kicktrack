@@ -31,13 +31,6 @@ const CUSTOMER_SEGMENT_CONFIG: Record<
   },
 };
 
-export const CUSTOMER_SEGMENT_ICONS: Record<CustomerSegment, LucideIcon> = {
-  new: CUSTOMER_SEGMENT_CONFIG.new.icon,
-  active: CUSTOMER_SEGMENT_CONFIG.active.icon,
-  loyal: CUSTOMER_SEGMENT_CONFIG.loyal.icon,
-  passive: CUSTOMER_SEGMENT_CONFIG.passive.icon,
-};
-
 export function CustomerSegmentBadge({
   segment,
 }: {

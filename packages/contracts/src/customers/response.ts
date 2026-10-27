@@ -15,6 +15,7 @@ export type { CustomerSegment } from "@repo/contracts/enums/customer-segment";
 
 const customerBookingSchema = z.object({
   id: z.string().min(1),
+  code: z.string().min(1),
   date: z.iso.date(),
   time: z.string().min(1),
   field: z.string().min(1),

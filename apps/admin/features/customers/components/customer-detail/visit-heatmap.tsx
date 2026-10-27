@@ -100,9 +100,19 @@ export function HeatmapSection({ customer }: { customer: Customer }) {
           </div>
         ) : null}
         {isLoading ? (
-          <div className="flex flex-col gap-2" aria-label="Memuat pola main">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-36 w-full" />
+          <div
+            className="flex flex-col gap-4"
+            aria-label="Memuat pola main"
+          >
+            <div className="grid grid-cols-2 gap-px overflow-hidden rounded-md border bg-border md:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="flex flex-col gap-2 bg-card p-4">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-5 w-20" />
+                </div>
+              ))}
+            </div>
+            <Skeleton className="h-40 w-full" />
           </div>
         ) : isError || !settings ? (
           <BlockError message="Jam operasional gagal dimuat." onRetry={() => void mutate()} />

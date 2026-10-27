@@ -1,9 +1,12 @@
+"use client";
+
 import type { Customer } from "@repo/contracts/customers";
 import { formatCurrency } from "@/lib/utils";
 import { Button } from "@repo/ui/components/button";
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
@@ -46,12 +49,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@repo/ui/components/tabs";
-import {
-  ArrowUpDown,
-  CalendarCheck2,
-  CircleDollarSign,
-  History,
-} from "lucide-react";
+import { ArrowUpDown } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -59,7 +57,6 @@ import {
   TransactionStatusBadge,
   TransactionTypeBadge,
 } from "@/features/transactions/components/transaction-badges";
-
 import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
 import {
   useFormat,
@@ -67,124 +64,48 @@ import {
 } from "@/features/venue/hooks/use-venue-datetime";
 import { buildTimeline } from "../../lib/detail-derive";
 import { CustomerBookingBadge } from "../customer-badges";
-import { EmptyBlock } from "./detail-fallbacks";
 
-export function ActivityTabs({ customer }: { customer: Customer }) {
+import { EmptyBlock } from "./detail-fallbacks";
+import { HeatmapSection } from "./visit-heatmap";
+import { CalendarUnitSection } from "./visit-calendar";
+import { ProfileCards } from "./profile-cards";
+import { FieldUsageCard, PaymentsAreaCard } from "./detail-charts";
+
+export function DetailTabs({ customer }: { customer: Customer }) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Aktivitas pelanggan</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <Tabs defaultValue="timeline">
-          <TabsList className="mb-4">
-            <TabsTrigger value="timeline">
-              <History data-icon="inline-start" />
-              Timeline
-            </TabsTrigger>
-            <TabsTrigger value="bookings">
-              <CalendarCheck2 data-icon="inline-start" />
-              Booking
-            </TabsTrigger>
-            <TabsTrigger value="transactions">
-              <CircleDollarSign data-icon="inline-start" />
-              Pembayaran
-            </TabsTrigger>
-          </TabsList>
-          <TabsContent value="timeline">
-            <TimelineFeed customer={customer} />
-          </TabsContent>
-          <TabsContent value="bookings">
-            <BookingsTab customer={customer} />
-          </TabsContent>
-          <TabsContent value="transactions">
-            <TransactionsTab customer={customer} />
-          </TabsContent>
-        </Tabs>
-      </CardContent>
-    </Card>
+    <Tabs defaultValue="pola">
+      <TabsList>
+        <TabsTrigger value="pola">Pola Main</TabsTrigger>
+        <TabsTrigger value="finansial">Finansial</TabsTrigger>
+        <TabsTrigger value="riwayat">Riwayat Booking</TabsTrigger>
+        <TabsTrigger value="profil">Profil & Catatan</TabsTrigger>
+      </TabsList>
+      <TabsContent value="pola">
+        <PolaTab customer={customer} />
+      </TabsContent>
+      <TabsContent value="finansial">
+        <FinanceTab customer={customer} />
+      </TabsContent>
+      <TabsContent value="riwayat">
+        <BookingsTab customer={customer} />
+      </TabsContent>
+      <TabsContent value="profil">
+        <ProfileTab customer={customer} />
+      </TabsContent>
+    </Tabs>
   );
 }
 
-const TIMELINE_LIMIT = 10;
-
-function TimelineFeed({ customer }: { customer: Customer }) {
-  const { formatDate, formatDateTime } = useFormat();
-  const all = useMemo(() => buildTimeline(customer), [customer]);
-  const items = all.slice(0, TIMELINE_LIMIT);
+function PolaTab({ customer }: { customer: Customer }) {
   return (
     <div className="flex flex-col gap-4">
-      <Timeline value={items.length} aria-label="Timeline aktivitas">
-        {items.map((item, idx) => {
-          if (item.kind === "registered") {
-            return (
-              <TimelineItem key="registered" step={idx + 1}>
-                <TimelineHeader>
-                  <TimelineDate>{formatDate(item.at)}</TimelineDate>
-                  <TimelineTitle>{item.title}</TimelineTitle>
-                </TimelineHeader>
-                <TimelineIndicator />
-                <TimelineSeparator />
-                <TimelineContent>{item.description}</TimelineContent>
-              </TimelineItem>
-            );
-          }
-          if (item.kind === "booking") {
-            const b = item.booking;
-            return (
-              <TimelineItem key={`booking-${b.id}`} step={idx + 1}>
-                <TimelineHeader>
-                  <TimelineDate>
-                    {formatDate(b.date)} · {b.time}
-                  </TimelineDate>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <TimelineTitle>Booking · {b.field}</TimelineTitle>
-                    <CustomerBookingBadge status={b.status} />
-                  </div>
-                </TimelineHeader>
-                <TimelineIndicator />
-                <TimelineSeparator />
-                <TimelineContent>
-                  {formatCurrency(b.total)} ·{" "}
-                  {b.outstanding > 0
-                    ? `sisa ${formatCurrency(b.outstanding)}`
-                    : "lunas"}{" "}
-                  ·{" "}
-                  <Link
-                    href={`/bookings/${b.id}`}
-                    className="underline underline-offset-2"
-                  >
-                    Detail
-                  </Link>
-                </TimelineContent>
-              </TimelineItem>
-            );
-          }
-          return (
-            <TimelineItem key={`payment-${item.id}`} step={idx + 1}>
-              <TimelineHeader>
-                <TimelineDate>{formatDateTime(item.at)}</TimelineDate>
-                <div className="flex flex-wrap items-center gap-2">
-                  <TimelineTitle>
-                    Pembayaran {formatCurrency(item.amount)}
-                  </TimelineTitle>
-                  <TransactionStatusBadge status={item.status} />
-                </div>
-              </TimelineHeader>
-              <TimelineIndicator />
-              <TimelineSeparator />
-              <TimelineContent>
-                {item.receiptNumber} · {item.bookingCode}
-              </TimelineContent>
-            </TimelineItem>
-          );
-        })}
-      </Timeline>
-      {all.length > TIMELINE_LIMIT && (
-        <p className="text-muted-foreground text-xs">
-          Menampilkan {TIMELINE_LIMIT} aktivitas terbaru.
-        </p>
-      )}
+      <div className="grid gap-4 xl:grid-cols-3">
+        <div className="xl:col-span-2">
+          <HeatmapSection customer={customer} />
+        </div>
+        <FieldUsageCard customer={customer} />
+      </div>
+      <CalendarUnitSection customer={customer} />
     </div>
   );
 }
@@ -305,7 +226,7 @@ function BookingsTab({ customer }: { customer: Customer }) {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/40">
-                <TableHead>ID</TableHead>
+                <TableHead>Kode</TableHead>
                 <TableHead>Jadwal</TableHead>
                 <TableHead>Lapangan</TableHead>
                 <TableHead>Status</TableHead>
@@ -320,9 +241,9 @@ function BookingsTab({ customer }: { customer: Customer }) {
                     <Link
                       href={`/bookings/${b.id}`}
                       className="underline underline-offset-2"
-                      aria-label={`Detail booking ${b.id}`}
+                      aria-label={`Detail booking ${b.code}`}
                     >
-                      {b.id}
+                      {b.code}
                     </Link>
                   </TableCell>
                   <TableCell>
@@ -346,6 +267,131 @@ function BookingsTab({ customer }: { customer: Customer }) {
           </Table>
         </div>
       )}
+    </div>
+  );
+}
+
+function FinanceTab({ customer }: { customer: Customer }) {
+  return (
+    <div className="flex flex-col gap-4">
+      <PaymentsAreaCard customer={customer} />
+      <Card>
+        <CardHeader className="border-b">
+          <CardTitle>Riwayat pembayaran</CardTitle>
+          <CardDescription>Semua kwitansi, termasuk yang di-void.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <TransactionsTab customer={customer} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+const TIMELINE_LIMIT = 10;
+
+function TimelineFeed({ customer }: { customer: Customer }) {
+  const { formatDate, formatDateTime } = useFormat();
+  const all = useMemo(() => buildTimeline(customer), [customer]);
+  const items = all.slice(0, TIMELINE_LIMIT);
+  return (
+    <div className="flex flex-col gap-4">
+      <Timeline value={items.length} aria-label="Timeline aktivitas">
+        {items.map((item, idx) => {
+          if (item.kind === "registered") {
+            return (
+              <TimelineItem key="registered" step={idx + 1}>
+                <TimelineHeader>
+                  <TimelineDate>{formatDate(item.at)}</TimelineDate>
+                  <TimelineTitle>{item.title}</TimelineTitle>
+                </TimelineHeader>
+                <TimelineIndicator />
+                <TimelineSeparator />
+                <TimelineContent>{item.description}</TimelineContent>
+              </TimelineItem>
+            );
+          }
+          if (item.kind === "booking") {
+            const b = item.booking;
+            return (
+              <TimelineItem key={`booking-${b.id}`} step={idx + 1}>
+                <TimelineHeader>
+                  <TimelineDate>
+                    {formatDate(b.date)} · {b.time}
+                  </TimelineDate>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <TimelineTitle>
+                      {b.code} · {b.field}
+                    </TimelineTitle>
+                    <CustomerBookingBadge status={b.status} />
+                  </div>
+                </TimelineHeader>
+                <TimelineIndicator />
+                <TimelineSeparator />
+                <TimelineContent>
+                  {formatCurrency(b.total)} ·{" "}
+                  {b.outstanding > 0
+                    ? `sisa ${formatCurrency(b.outstanding)}`
+                    : "lunas"}{" "}
+                  ·{" "}
+                  <Link
+                    href={`/bookings/${b.id}`}
+                    className="underline underline-offset-2"
+                  >
+                    Detail
+                  </Link>
+                </TimelineContent>
+              </TimelineItem>
+            );
+          }
+          return (
+            <TimelineItem key={`payment-${item.id}`} step={idx + 1}>
+              <TimelineHeader>
+                <TimelineDate>{formatDateTime(item.at)}</TimelineDate>
+                <div className="flex flex-wrap items-center gap-2">
+                  <TimelineTitle>
+                    Pembayaran {formatCurrency(item.amount)}
+                  </TimelineTitle>
+                  <TransactionStatusBadge status={item.status} />
+                </div>
+              </TimelineHeader>
+              <TimelineIndicator />
+              <TimelineSeparator />
+              <TimelineContent>
+                {item.receiptNumber} · {item.bookingCode}
+              </TimelineContent>
+            </TimelineItem>
+          );
+        })}
+      </Timeline>
+      {all.length > TIMELINE_LIMIT && (
+        <p className="text-muted-foreground text-xs">
+          Menampilkan {TIMELINE_LIMIT} aktivitas terbaru.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ProfileTab({ customer }: { customer: Customer }) {
+  const all = buildTimeline(customer);
+  return (
+    <div className="flex flex-col gap-4">
+      <ProfileCards customer={customer} />
+      <Card>
+        <CardHeader className="border-b">
+          <CardTitle>Aktivitas terbaru</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {all.length <= 1 ? (
+            <p className="text-muted-foreground text-sm">
+              Belum ada aktivitas; pelanggan baru terdaftar.
+            </p>
+          ) : (
+            <TimelineFeed customer={customer} />
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }
@@ -386,7 +432,19 @@ function TransactionsTab({ customer }: { customer: Customer }) {
           {rows.map((t) => (
             <TableRow key={t.id}>
               <TableCell className="font-medium">{t.receiptNumber}</TableCell>
-              <TableCell>{t.bookingCode}</TableCell>
+              <TableCell>
+                {t.bookingId ? (
+                  <Link
+                    href={`/bookings/${t.bookingId}`}
+                    className="underline underline-offset-2"
+                    aria-label={`Detail booking ${t.bookingCode}`}
+                  >
+                    {t.bookingCode}
+                  </Link>
+                ) : (
+                  t.bookingCode
+                )}
+              </TableCell>
               <TableCell>{formatDateTime(t.createdAt)}</TableCell>
               <TableCell>
                 <TransactionTypeBadge type={t.type} />

@@ -9,13 +9,6 @@ export const CUSTOMER_SEGMENT_LABELS: Record<CustomerSegment, string> = {
   passive: "Pasif",
 };
 
-export const CUSTOMER_SEGMENT_ORDER: readonly CustomerSegment[] = [
-  "new",
-  "active",
-  "loyal",
-  "passive",
-];
-
 export const CUSTOMER_SEGMENT_OPTIONS = [
   { label: "Baru", value: "new" },
   { label: "Aktif", value: "active" },

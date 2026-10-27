@@ -1,4 +1,5 @@
 import type { Customer, CustomerBooking } from "@repo/contracts/customers";
+import type { TransactionBase } from "@repo/contracts/transactions";
 
 import { getIsoWeekday } from "@/features/schedule/lib/schedule";
 
@@ -38,25 +39,141 @@ export function daysSinceLabel(dateIso: string | null): string {
   return `${d} hari lalu`;
 }
 
-export interface CustomerKpis {
-  avgPerBooking: number | null;
-  outstandingActive: number;
-  noShowRatio: number;
-  totalBookings: number;
+export interface OutstandingEntry {
+  code: string;
+  amount: number;
 }
 
-export function deriveKpis(customer: Customer): CustomerKpis {
-  const totalBookings = customer.bookings.length;
-  const avgPerBooking =
-    customer.statistics.completedBookings > 0
-      ? customer.statistics.netPayments / customer.statistics.completedBookings
-      : null;
-  const outstandingActive = customer.bookings
-    .filter((b) => b.status === "booked" || b.status === "checked-in")
-    .reduce((sum, b) => sum + b.outstanding, 0);
-  const noShowRatio =
-    totalBookings > 0 ? customer.statistics.noShows / totalBookings : 0;
-  return { avgPerBooking, outstandingActive, noShowRatio, totalBookings };
+export interface CustomerInsights {
+  avgPerVisit: number | null;
+  avgGapDays: number | null;
+  visitsLast30: number;
+  noShowRatioHistorical: number;
+  outstandingEntries: OutstandingEntry[];
+  outstandingTotal: number;
+}
+
+export function deriveInsights(
+  customer: Customer,
+  today: string,
+): CustomerInsights {
+  const completed = customer.bookings.filter(
+    (b) => b.status === "completed",
+  );
+  const paid = completed.reduce((sum, b) => sum + b.netPaid, 0);
+  const avgPerVisit = completed.length > 0 ? paid / completed.length : null;
+
+  const dates = completed
+    .map((b) => b.date)
+    .sort();
+  let avgGapDays: number | null = null;
+  if (dates.length >= 2) {
+    const gaps = dates.slice(1).map((date, i) => {
+      const before = dates[i] ?? date;
+      return Math.round(
+        (Date.parse(`${date}T00:00:00Z`) -
+          Date.parse(`${before}T00:00:00Z`)) /
+          86_400_000,
+      );
+    });
+    avgGapDays = Math.round(
+      gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length,
+    );
+  }
+
+  const cutoff = shiftDate(today, -30);
+  const visitsLast30 = completed.filter((b) => b.date >= cutoff).length;
+
+  const settled = customer.statistics.completedBookings + customer.statistics.noShows;
+  const noShowRatioHistorical =
+    settled > 0 ? customer.statistics.noShows / settled : 0;
+
+  const outstandingEntries = customer.bookings
+    .filter(
+      (b) =>
+        b.outstanding > 0 &&
+        (b.status === "booked" || b.status === "checked-in"),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map((b) => ({ code: b.code, amount: b.outstanding }));
+
+  return {
+    avgPerVisit: avgPerVisit === null ? null : Math.round(avgPerVisit),
+    avgGapDays,
+    visitsLast30,
+    noShowRatioHistorical,
+    outstandingEntries,
+    outstandingTotal: outstandingEntries.reduce(
+      (sum, entry) => sum + entry.amount,
+      0,
+    ),
+  };
+}
+
+export function shiftDate(date: string, days: number): string {
+  return new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000)
+    .toISOString()
+    .slice(0, 10);
+}
+
+export interface MonthActivity {
+  y: number;
+  m: number;
+  visits: number;
+  payments: number;
+}
+
+export function monthlyActivity(bookings: CustomerBooking[], transactions: TransactionBase[], today: string): MonthActivity[] {
+  const months = monthRange(12, today);
+  const visits = new Map<string, number>();
+  for (const b of bookings) {
+    if (b.status !== "completed") continue;
+    const key = b.date.slice(0, 7);
+    visits.set(key, (visits.get(key) ?? 0) + 1);
+  }
+  const payments = new Map<string, number>();
+  for (const t of transactions) {
+    if (t.status === "void") continue;
+    const key = t.createdAt.slice(0, 7);
+    payments.set(key, (payments.get(key) ?? 0) + t.amount);
+  }
+  return months.map(({ y, m }) => {
+    const key = `${y}-${String(m + 1).padStart(2, "0")}`;
+    return {
+      y,
+      m,
+      visits: visits.get(key) ?? 0,
+      payments: payments.get(key) ?? 0,
+    };
+  });
+}
+
+export interface UsageItem {
+  key: string;
+  name: string;
+  count: number;
+  fill: string;
+}
+
+export function fieldUsage(bookings: CustomerBooking[]): UsageItem[] {
+  const counts = buildCounts(bookings.map((b) => b.field));
+  return [...counts.entries()]
+    .sort(([, a], [, b]) => b - a)
+    .map(([name, count], i) => ({
+      key: `unit${i}`,
+      name,
+      count,
+      fill: `var(--chart-${(i % 4) + 1})`,
+    }));
+}
+
+export function buildCounts(values: string[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const value of values) {
+    if (!value) continue;
+    counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return counts;
 }
 
 function bookingStartHour(time: string): number | null {

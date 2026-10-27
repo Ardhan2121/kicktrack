@@ -14,12 +14,8 @@ import { customerMutationErrorOptions } from "../lib/customer-errors";
 
 import { CustomerFormSheet } from "./customer-form-sheet";
 import { DetailHeader } from "./customer-detail/detail-header";
-import { KpiStrip } from "./customer-detail/kpi-strip";
-import { ProfileCards } from "./customer-detail/profile-cards";
-import { SegmentTrack } from "./customer-detail/segment-track";
-import { HeatmapSection } from "./customer-detail/visit-heatmap";
-import { CalendarUnitSection } from "./customer-detail/visit-calendar";
-import { ActivityTabs } from "./customer-detail/activity-tabs";
+import { ValueHero } from "./customer-detail/value-hero";
+import { DetailTabs } from "./customer-detail/detail-tabs";
 
 interface CustomerDetailProps {
   initialCustomer: Customer;
@@ -67,23 +63,11 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
       {/* 1. Header profil — sticky */}
       <DetailHeader customer={customer} onEdit={() => setFormOpen(true)} onConfirmStatusChange={confirmStatusChange} />
 
-      {/* 2. Strip KPI — 6 kartu, bahasa grid slot */}
-      <KpiStrip customer={customer} />
+      {/* 2. Hero nilai pelanggan: angka + tren 12 bulan + sisa tagihan aktif */}
+      <ValueHero customer={customer} />
 
-      {/* Profil ringkas + preferensi (data yang sudah ada, tanpa field baru) */}
-      <ProfileCards customer={customer} />
-
-      {/* 3. Jalur segmen */}
-      <SegmentTrack customer={customer} />
-
-      {/* 4. Heatmap pola main */}
-      <HeatmapSection customer={customer} />
-
-      {/* 5. Kalender 12 bulan */}
-      <CalendarUnitSection customer={customer} />
-
-      {/* 6. Tab */}
-      <ActivityTabs customer={customer} />
+      {/* 3. Tab konten: pola · finansial · riwayat booking · profil & catatan */}
+      <DetailTabs customer={customer} />
 
       <CustomerFormSheet key={customer.id} customer={customer} open={formOpen} onOpenChange={setFormOpen} onSave={saveCustomer} />
     </div>

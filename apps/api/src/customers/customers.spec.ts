@@ -25,6 +25,7 @@ function codeOf(error: unknown) {
 function bookingRow(overrides: Record<string, unknown> = {}) {
   return {
     id: "b1",
+    code: "FUT-0412",
     date: "2026-09-01",
     status: "completed",
     totalPrice: 100000,
