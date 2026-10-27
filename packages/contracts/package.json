@@ -175,6 +175,18 @@
     "./reports/response": {
       "types": "./dist/reports/response.d.ts",
       "default": "./dist/reports/response.js"
+    },
+    "./dashboard": {
+      "types": "./dist/dashboard/index.d.ts",
+      "default": "./dist/dashboard/index.js"
+    },
+    "./dashboard/request": {
+      "types": "./dist/dashboard/request.d.ts",
+      "default": "./dist/dashboard/request.js"
+    },
+    "./dashboard/response": {
+      "types": "./dist/dashboard/response.d.ts",
+      "default": "./dist/dashboard/response.js"
     }
   },
   "scripts": {

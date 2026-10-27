@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-interface ReportSectionProps {
+interface PageSectionProps {
   title: string;
   description?: string;
   action?: ReactNode;
@@ -10,13 +10,13 @@ interface ReportSectionProps {
   className?: string;
 }
 
-export function ReportSection({
+export function PageSection({
   title,
   description,
   action,
   children,
   className,
-}: ReportSectionProps) {
+}: PageSectionProps) {
   return (
     <section className={cn("flex flex-col gap-4", className)}>
       <div className="flex flex-wrap items-end justify-between gap-3">

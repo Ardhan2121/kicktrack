@@ -1,16 +1,55 @@
-import { Button } from "@repo/ui/components/button";
+"use client";
+
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { TodayKpiCards } from "./today-kpi-cards";
-import { TodaySchedule } from "./today-schedule";
-import { TODAY_LABEL } from "../data/dashboard-preview";
 
-export function DashboardPage() {
+import { Button } from "@repo/ui/components/button";
+
+import { PageSection } from "@/components/page-section";
+import type { DashboardResponse } from "@repo/contracts/dashboard";
+
+import {
+  useFormat,
+  useVenueToday,
+} from "@/features/venue/hooks/use-venue-datetime";
+import { BOOKING_STATUS_LABELS } from "@/lib/labels";
+import { cn } from "@/lib/utils";
+
+import { useDashboard } from "../hooks/use-dashboard";
+import { DashboardKpiCards } from "./dashboard-kpi-cards";
+import { DashboardTimeline } from "./dashboard-timeline";
+import { NextUpBooking } from "./next-up-booking";
+import { PendingPayments } from "./pending-payments";
+
+const LEGEND_ITEMS: Array<{
+  status: keyof typeof BOOKING_STATUS_LABELS;
+  className: string;
+}> = [
+  { status: "checked-in", className: "bg-(--chart-1)" },
+  { status: "booked", className: "bg-(--chart-2)" },
+  { status: "completed", className: "bg-muted border border-border" },
+  { status: "no-show", className: "bg-destructive/40" },
+];
+
+interface DashboardPageProps {
+  initialDashboard: DashboardResponse;
+}
+
+export function DashboardPage({ initialDashboard }: DashboardPageProps) {
+  const { dashboard, isValidating } = useDashboard(initialDashboard);
+  const today = useVenueToday();
+  const { formatDate } = useFormat();
+  const dateLabel = formatDate(dashboard.date, "fullWeekday") ||
+    formatDate(today, "fullWeekday");
+
   return (
-    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-8">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1">
-          <p className="text-primary text-sm font-medium">{TODAY_LABEL}</p>
+          <p className="text-primary text-sm font-medium">
+            {dateLabel}
+            {isValidating ? " · memeriksa…" : ""}
+          </p>
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
             Dashboard
           </h1>
@@ -26,9 +65,42 @@ export function DashboardPage() {
         </Button>
       </section>
 
-      <TodayKpiCards />
+      <PageSection
+        title="Ikhtisar"
+        description="Angka sementar, masih bisa naik turun sampai hari berganti."
+      >
+        <DashboardKpiCards summary={dashboard.summary} />
+      </PageSection>
 
-      <TodaySchedule />
+      <PageSection
+        title="Jadwal hari ini"
+        description="Klik blok buat buka detail booking."
+        action={
+          <div className="flex flex-wrap items-center gap-3">
+            {LEGEND_ITEMS.map((item) => (
+              <span
+                key={item.status}
+                className="text-muted-foreground flex items-center gap-1.5 text-xs"
+              >
+                <span
+                  className={cn("size-2.5 rounded-full", item.className)}
+                  aria-hidden
+                />
+                {BOOKING_STATUS_LABELS[item.status]}
+              </span>
+            ))}
+          </div>
+        }
+      >
+        <DashboardTimeline timeline={dashboard.timeline} />
+      </PageSection>
+
+      <PageSection title="Perlu perhatian">
+        <div className="grid gap-4 xl:grid-cols-12">
+          <PendingPayments rows={dashboard.pendingPayments} />
+          <NextUpBooking nextUp={dashboard.nextUp} />
+        </div>
+      </PageSection>
     </div>
   );
 }

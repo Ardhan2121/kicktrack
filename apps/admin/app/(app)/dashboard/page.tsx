@@ -1,5 +1,8 @@
-import { DashboardPage } from "@/features/dashboard/components/dashboard-page";
+import { dashboardResponseSchema } from "@repo/contracts/dashboard";
 import type { Metadata } from "next";
+
+import { DashboardPage } from "@/features/dashboard/components/dashboard-page";
+import { requestServer } from "@/lib/api/server";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -7,6 +10,8 @@ export const metadata: Metadata = {
     "Aktivitas venue hari ini: jadwal, pembayaran, tagihan, dan yang perlu perhatian.",
 };
 
-export default function DashboardRoute() {
-  return <DashboardPage />;
+export default async function DashboardRoute() {
+  const dashboard = await requestServer("/dashboard", dashboardResponseSchema);
+
+  return <DashboardPage initialDashboard={dashboard} />;
 }

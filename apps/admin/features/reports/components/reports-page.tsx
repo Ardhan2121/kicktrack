@@ -1,5 +1,6 @@
 "use client";
 
+import { PageSection } from "@/components/page-section";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import type { ReportResponse } from "@repo/contracts/reports";
 
@@ -9,7 +10,7 @@ import { OutstandingTable } from "./outstanding-table";
 import { PeriodTrendChart } from "./period-trend-chart";
 import { ReportDateRange } from "./report-date-range";
 import { ReportKpiCards } from "./report-kpi-cards";
-import { ReportSection } from "./report-section";
+
 import { useReports } from "../hooks/use-reports";
 
 interface ReportsPageProps {
@@ -33,7 +34,7 @@ export function ReportsPage({ initialReport }: ReportsPageProps) {
         </h1>
       </section>
 
-      <ReportSection
+      <PageSection
         title="Ikhtisar"
         action={<ReportDateRange range={range} onChange={setRange} />}
       >
@@ -41,13 +42,13 @@ export function ReportsPage({ initialReport }: ReportsPageProps) {
           summary={report.summary}
           fieldCount={report.fieldRows.length}
         />
-      </ReportSection>
+      </PageSection>
 
-      <ReportSection title="Tren periode">
+      <PageSection title="Tren periode">
         <PeriodTrendChart trend={report.trend} />
-      </ReportSection>
+      </PageSection>
 
-      <ReportSection
+      <PageSection
         title="Lapangan & pelanggan"
         description="Revenue lapangan ikut tanggal bermain, segmen dihitung dari booking selesai."
       >
@@ -60,11 +61,11 @@ export function ReportsPage({ initialReport }: ReportsPageProps) {
             repeatCustomers={report.repeatCustomers}
           />
         </div>
-      </ReportSection>
+      </PageSection>
 
-      <ReportSection title="Tagihan">
+      <PageSection title="Tagihan">
         <OutstandingTable rows={report.outstandingRows} />
-      </ReportSection>
+      </PageSection>
     </div>
   );
 }

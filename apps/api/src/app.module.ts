@@ -15,6 +15,7 @@ import { EmployeesModule } from "./employees/employees.module.js";
 import { BookingsModule } from "./bookings/bookings.module.js";
 import { TransactionsModule } from "./transactions/transactions.module.js";
 import { ReportsModule } from "./reports/reports.module.js";
+import { DashboardModule } from "./dashboard/dashboard.module.js";
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { ReportsModule } from "./reports/reports.module.js";
     BookingsModule,
     TransactionsModule,
     ReportsModule,
+    DashboardModule,
   ],
   controllers: [AppController],
   providers: [
