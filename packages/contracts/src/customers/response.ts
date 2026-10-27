@@ -4,6 +4,7 @@ import { errorSchema } from "@repo/contracts/base/error";
 import { bookingStatusSchema } from "@repo/contracts/enums/booking-status";
 import { customerSegmentSchema } from "@repo/contracts/enums/customer-segment";
 import { customerPhoneSchema } from "@repo/contracts/shared/phone";
+import { weekdaySchema } from "@repo/contracts/shared/weekday";
 import { customerEmailSchema } from "@repo/contracts/customers/request";
 import { transactionBaseSchema } from "@repo/contracts/transactions";
 
@@ -42,7 +43,7 @@ export const customerSchema = z.object({
   preferences: z.object({
     fieldType: z.string(),
     fieldUnit: z.string(),
-    day: z.string(),
+    day: weekdaySchema.nullable(),
     time: z.string(),
   }),
   bookings: z.array(customerBookingSchema),

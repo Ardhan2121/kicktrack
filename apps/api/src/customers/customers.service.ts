@@ -14,6 +14,7 @@ import type {
   UpdateCustomerInput,
 } from "@repo/contracts/customers";
 import { normalizePhoneTo62 } from "@repo/contracts/shared/phone";
+import type { Weekday } from "@repo/contracts/shared/weekday";
 import type { TransactionBase } from "@repo/contracts/transactions/response";
 import { Prisma } from "@prisma/client";
 
@@ -268,7 +269,9 @@ export class CustomersService {
     return {
       fieldType: this.mode(bookings.map((booking) => booking.fieldType.name)),
       fieldUnit: this.mode(bookings.map((booking) => booking.fieldUnit.name)),
-      day: this.mode(bookings.map((booking) => this.toDayLabel(booking.date))),
+      day: this.isoWeekdayMode(
+        bookings.map((booking) => this.toIsoWeekday(booking.date)),
+      ),
       time: this.mode(
         bookings.flatMap((booking) =>
           [...booking.sessions]
@@ -291,11 +294,24 @@ export class CustomersService {
     return `${first.startTime}-${last.endTime}`;
   }
 
-  private toDayLabel(date: string): string {
-    return new Intl.DateTimeFormat("id-ID", {
-      weekday: "long",
-      timeZone: "UTC",
-    }).format(new Date(`${date}T00:00:00Z`));
+  private toIsoWeekday(date: string): Weekday {
+    const day = new Date(`${date}T00:00:00Z`).getUTCDay();
+    return (day === 0 ? 7 : day) as Weekday;
+  }
+
+  private isoWeekdayMode(days: Weekday[]): Weekday | null {
+    const counts = new Map<Weekday, number>();
+    let best: Weekday | null = null;
+    let bestCount = 0;
+    for (const day of days) {
+      const count = (counts.get(day) ?? 0) + 1;
+      counts.set(day, count);
+      if (count > bestCount) {
+        best = day;
+        bestCount = count;
+      }
+    }
+    return bestCount > 0 ? best : null;
   }
 
   private toDateMs(date: string): number {

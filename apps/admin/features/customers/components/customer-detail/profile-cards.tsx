@@ -1,4 +1,5 @@
 import type { Customer } from "@repo/contracts/customers";
+import { weekdayLabels } from "@repo/contracts/weekdays";
 import {
   Card,
   CardContent,
@@ -23,6 +24,7 @@ function ProfileItem({ label, value }: { label: string; value: string }) {
 }
 
 export function ProfileCards({ customer }: { customer: Customer }) {
+  const day = customer.preferences.day;
   return (
     <section className="grid gap-4 lg:grid-cols-3">
       <Card className="lg:col-span-2">
@@ -53,7 +55,10 @@ export function ProfileCards({ customer }: { customer: Customer }) {
         <CardContent className="flex flex-col gap-4">
           <ProfileItem label="Tipe favorit" value={customer.preferences.fieldType || "Belum tersedia"} />
           <ProfileItem label="Unit favorit" value={customer.preferences.fieldUnit || "Belum tersedia"} />
-          <ProfileItem label="Hari favorit" value={customer.preferences.day || "Belum tersedia"} />
+          <ProfileItem
+            label="Hari favorit"
+            value={day ? weekdayLabels[day].long : "Belum tersedia"}
+          />
           <ProfileItem label="Jam favorit" value={customer.preferences.time || "Belum tersedia"} />
         </CardContent>
       </Card>

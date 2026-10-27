@@ -1,5 +1,5 @@
 import type { Customer } from "@repo/contracts/customers";
-import { formatMonthShort } from "@/lib/utils";
+import { formatMonth } from "@/lib/datetime";
 import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import {
@@ -74,12 +74,12 @@ export function CalendarUnitSection({ customer }: { customer: Customer }) {
             {months.map(({ y, m }) => (
               <div key={`${y}-${m}`} className="flex flex-col gap-1.5">
                 <CardDescription className="text-xs font-medium">
-                  {formatMonthShort(y, m)} {String(y).slice(2)}
+                  {formatMonth(y, m)} {String(y).slice(2)}
                 </CardDescription>
                 <div
                   className="grid grid-cols-4 gap-1"
                   role="group"
-                  aria-label={`${formatMonthShort(y, m)} ${y}`}
+                  aria-label={`${formatMonth(y, m)} ${y}`}
                 >
                   {daysInMonth(y, m).map((d) => {
                     const st = dayStatus(byDate.get(d) ?? [], todayStr);

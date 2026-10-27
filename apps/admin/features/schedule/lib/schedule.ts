@@ -61,15 +61,6 @@ export function formatHourLabel(time: string): string {
   return time.replace(":", ".");
 }
 
-export function formatDisplayDate(dateString: string): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(new Date(`${dateString}T12:00:00`));
-}
-
 export function filterScheduleUnits(
   units: FieldUnit[],
   fieldTypeId: string,

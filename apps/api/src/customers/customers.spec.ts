@@ -166,7 +166,23 @@ describe("CustomersService", () => {
       lastCompletedAt: null,
       noShows: 0,
     });
+    expect(result.preferences.day).toBeNull();
     expect(result.registeredAt).toBe(tenDaysAgo.toISOString());
+  });
+
+  it("preferences.day kirim ISO weekday mentah (Senin=1) sesuai booking terbanyak", async () => {
+    const bookings = [
+      bookingRow({ id: "b1", date: "2026-09-07" }),
+      bookingRow({ id: "b2", date: "2026-09-14" }),
+      bookingRow({ id: "b3", date: "2026-09-08" }),
+    ];
+    const prisma = mockPrisma({
+      customer: {
+        findUnique: vi.fn().mockResolvedValue(customerRow({ bookings })),
+      },
+    });
+    const result = await new CustomersService(prisma).get("c1");
+    expect(result.preferences.day).toBe(1);
   });
 
   it("5 completed + 1 dalam 30 hari → loyal", async () => {

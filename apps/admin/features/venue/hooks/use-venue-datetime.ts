@@ -7,6 +7,7 @@ import {
   formatDateTime,
   nowParts,
   todayDateString,
+  type DateFormatType,
   type DateTimeParts,
 } from "@/lib/datetime";
 
@@ -39,7 +40,8 @@ export function useFormat() {
   const timeZone = useVenueTimezone();
   return useMemo(
     () => ({
-      formatDate: (value: string | null) => formatDate(value, timeZone),
+      formatDate: (value: string | null, formatType: DateFormatType = "medium") =>
+        formatDate(value, formatType, timeZone),
       formatDateTime: (value: string | null) => formatDateTime(value, timeZone),
     }),
     [timeZone],

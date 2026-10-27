@@ -1,4 +1,30 @@
+const DEFAULT_LOCALE = "id-ID";
+
+const FORMATS = {
+  short: { day: "2-digit", month: "2-digit", year: "numeric" },
+  medium: { day: "numeric", month: "short", year: "numeric" },
+  long: { day: "numeric", month: "long", year: "numeric" },
+  full: { weekday: "long", day: "numeric", month: "long", year: "numeric" },
+  fullWeekday: {
+    weekday: "long",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  },
+  mediumTime: {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  },
+} as const;
+
+export type DateFormatType = keyof typeof FORMATS;
+
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const DEFAULT_PLACEHOLDER = "Belum ada";
+const INVALID_PLACEHOLDER = "Tanggal tidak valid";
 
 export interface DateTimeParts {
   date: string;
@@ -9,29 +35,37 @@ export function isDateOnly(value: string): boolean {
   return DATE_ONLY_PATTERN.test(value);
 }
 
-export function formatDate(value: string | null, timeZone: string): string {
-  if (!value) return "Belum ada";
+function parseDatetime(value: string): Date {
+  const dateOnly = isDateOnly(value);
+  return new Date(dateOnly ? `${value}T00:00:00Z` : value);
+}
+
+export function formatDate(
+  value: string | null,
+  formatType: DateFormatType = "medium",
+  timeZone?: string,
+): string {
+  if (!value) return DEFAULT_PLACEHOLDER;
+
+  const parsed = parseDatetime(value);
+  if (Number.isNaN(parsed.getTime())) return INVALID_PLACEHOLDER;
 
   const dateOnly = isDateOnly(value);
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
+  const options = FORMATS[formatType] ?? FORMATS.medium;
+  return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
+    ...options,
     timeZone: dateOnly ? "UTC" : timeZone,
-  }).format(new Date(dateOnly ? `${value}T00:00:00Z` : value));
+  }).format(parsed);
 }
 
 export function formatDateTime(value: string | null, timeZone: string): string {
-  if (!value) return "Belum ada";
+  return formatDate(value, "mediumTime", timeZone);
+}
 
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
+export function formatMonth(year: number, monthIndex: number): string {
+  return new Intl.DateTimeFormat(DEFAULT_LOCALE, {
     month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone,
-  }).format(new Date(value));
+  }).format(new Date(year, monthIndex, 1));
 }
 
 export function todayDateString(timeZone: string): string {
@@ -66,3 +100,4 @@ export function nowParts(timeZone: string): DateTimeParts {
     time: `${value("hour")}:${value("minute")}`,
   };
 }
+
