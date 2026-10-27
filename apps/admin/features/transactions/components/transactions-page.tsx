@@ -28,7 +28,7 @@ import {
   TRANSACTION_STATUS_OPTIONS,
   TRANSACTION_TABLE_COLUMN_LABELS,
   TRANSACTION_TYPE_OPTIONS,
-} from "../constants/transaction-labels";
+} from "@/lib/labels";
 
 interface TransactionsPageProps {
   initialTransactions: Transaction[];

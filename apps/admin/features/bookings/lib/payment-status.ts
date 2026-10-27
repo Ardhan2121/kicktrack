@@ -1,11 +1,8 @@
 import type { Booking } from "@repo/contracts/bookings";
 
-export type PaymentStatus = "partially_paid" | "paid";
+import type { PaymentSettlement } from "@/lib/labels";
 
-export const paymentStatusLabels: Record<PaymentStatus, string> = {
-  partially_paid: "Partially paid",
-  paid: "Paid",
-};
+export type PaymentStatus = PaymentSettlement;
 
 export function getNetPayments(booking: Booking): number {
   return booking.payments

@@ -58,7 +58,7 @@ export function CalendarUnitSection({ customer }: { customer: Customer }) {
               <Check aria-hidden className="size-3 text-emerald-600" /> Selesai
             </Badge>
             <Badge variant="destructive" role="listitem">
-              <X aria-hidden className="size-3" /> No-show
+              <X aria-hidden className="size-3" /> Absen
             </Badge>
             <Badge variant="secondary" role="listitem">
               <Clock3 aria-hidden className="size-3" /> Mendatang
@@ -102,7 +102,7 @@ export function CalendarUnitSection({ customer }: { customer: Customer }) {
                         type="button"
                         onClick={() => setSelectedDay(d)}
                         aria-pressed={selectedDay === d}
-                        aria-label={`${d}: ${st === "empty" ? "tanpa booking" : st === "completed" ? "selesai" : st === "noshow" ? "no-show" : "mendatang"}`}
+                        aria-label={`${d}: ${st === "empty" ? "tanpa booking" : st === "completed" ? "selesai" : st === "noshow" ? "absen" : "mendatang"}`}
                         title={d}
                         className={`focus-visible:ring-ring flex h-5 items-center justify-center rounded-[4px] border text-[9px] focus-visible:ring-2 focus-visible:outline-none ${
                           st === "completed"

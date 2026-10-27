@@ -26,7 +26,7 @@ import {
   CUSTOMER_SEGMENT_OPTIONS,
   CUSTOMER_STATUS_OPTIONS,
   CUSTOMER_TABLE_COLUMN_LABELS,
-} from "../constants/customer-labels";
+} from "@/lib/labels";
 import { CustomerAvatar } from "./customer-avatar";
 
 interface CustomersPageProps {

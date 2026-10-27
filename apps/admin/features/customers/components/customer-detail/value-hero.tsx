@@ -77,8 +77,8 @@ export function ValueHero({ customer }: { customer: Customer }) {
 
   const metaParts: string[] = [
     customer.statistics.noShows > 0
-      ? `No-show ${customer.statistics.noShows}× (${Math.round(insights.noShowRatioHistorical * 100)}% dari kunjungan terjadwal)`
-      : "No-show belum pernah",
+      ? `Absen ${customer.statistics.noShows}× (${Math.round(insights.noShowRatioHistorical * 100)}% dari kunjungan terjadwal)`
+      : "Belum pernah absen",
     customer.statistics.lastCompletedAt
       ? `Terakhir main ${daysSinceLabel(customer.statistics.lastCompletedAt)} · ${formatDate(customer.statistics.lastCompletedAt)}`
       : "Belum ada kunjungan selesai",

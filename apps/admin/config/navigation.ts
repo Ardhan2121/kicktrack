@@ -39,7 +39,6 @@ export const navigationGroups: readonly NavigationGroup[] = [
     label: "Analitik",
     items: [
       { title: "Laporan", href: "/reports", icon: BarChart3 },
-      { title: "Riwayat Aktivitas", href: "/activity", icon: History },
     ],
   },
   {

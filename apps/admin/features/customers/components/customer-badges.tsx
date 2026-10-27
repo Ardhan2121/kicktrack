@@ -3,8 +3,11 @@ import { Badge } from "@repo/ui/components/badge";
 import { cn } from "@/lib/utils";
 import { Crown, MoonStar, Sparkles, Zap, type LucideIcon } from "lucide-react";
 
-import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
-import { CUSTOMER_SEGMENT_LABELS } from "../constants/customer-labels";
+import {
+  BOOKING_STATUS_LABELS,
+  CUSTOMER_SEGMENT_LABELS,
+  ENTITY_STATUS_LABELS,
+} from "@/lib/labels";
 
 const CUSTOMER_SEGMENT_CONFIG: Record<
   CustomerSegment,
@@ -56,7 +59,9 @@ export function CustomerSegmentBadge({
 export function CustomerStatusBadge({ isActive }: { isActive: boolean }) {
   return (
     <Badge variant={isActive ? "outline" : "destructive"}>
-      {isActive ? "Aktif" : "Nonaktif"}
+      {isActive
+        ? ENTITY_STATUS_LABELS.active
+        : ENTITY_STATUS_LABELS.inactive}
     </Badge>
   );
 }

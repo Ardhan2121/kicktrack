@@ -7,7 +7,7 @@ import { Badge } from "@repo/ui/components/badge";
 import {
   TRANSACTION_STATUS_LABELS,
   TRANSACTION_TYPE_LABELS,
-} from "../constants/transaction-labels";
+} from "@/lib/labels";
 
 export function TransactionTypeBadge({ type }: { type: TransactionType }) {
   return <Badge variant="outline">{TRANSACTION_TYPE_LABELS[type]}</Badge>;

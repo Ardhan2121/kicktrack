@@ -24,25 +24,19 @@ import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
 import { BookingStatusBadge } from "./booking-status-badge";
 import { PaymentStatusBadge } from "./payment-status-badge";
-import {
-  getNetPayments,
-  getPaymentStatus,
-  paymentStatusLabels,
-} from "../lib/payment-status";
+import { getNetPayments, getPaymentStatus } from "../lib/payment-status";
 import {
   BOOKING_STATUS_OPTIONS,
   BOOKING_TABLE_COLUMN_LABELS,
-} from "../constants/booking-labels";
+  PAYMENT_SETTLEMENT_LABELS,
+  toOptions,
+} from "@/lib/labels";
 
 interface BookingsPageProps {
   initialBookings: Booking[];
 }
 
-const paymentStatusOptions = (
-  Object.entries(paymentStatusLabels) as Array<
-    [keyof typeof paymentStatusLabels, string]
-  >
-).map(([value, label]) => ({ label, value }));
+const paymentStatusOptions = toOptions(PAYMENT_SETTLEMENT_LABELS);
 
 function buildColumns(
   formatDate: (value: string | null) => string,

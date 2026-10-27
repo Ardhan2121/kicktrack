@@ -12,7 +12,7 @@ import {
   SheetTitle,
 } from "@repo/ui/components/sheet";
 
-import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
+import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
 interface ScheduleBookingSheetProps {

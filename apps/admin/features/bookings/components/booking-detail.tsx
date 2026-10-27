@@ -38,8 +38,14 @@ import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import {
   BOOKING_SOURCE_LABELS,
   BOOKING_STATUS_LABELS,
-} from "../constants/booking-labels";
-import { getNetPayments, getOutstanding } from "../lib/payment-status";
+  PAYMENT_SETTLEMENT_LABELS,
+  TRANSACTION_STATUS_LABELS,
+} from "@/lib/labels";
+import {
+  getNetPayments,
+  getOutstanding,
+  getPaymentStatus,
+} from "../lib/payment-status";
 
 interface BookingDetailProps {
   initialBooking: Booking;
@@ -150,7 +156,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
                 <Wallet data-icon="inline-start" />
                 <AlertTitle>Belum lunas</AlertTitle>
                 <AlertDescription>
-                  Sisa {formatCurrency(outstanding)}. Check-in dan selesai butuh
+                  Sisa {formatCurrency(outstanding)}. Masuk dan selesai butuh
                   pelunasan penuh.
                 </AlertDescription>
               </Alert>
@@ -170,7 +176,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
                   onClick={() => askStatus("checked-in")}
                 >
                   <LogIn data-icon="inline-start" />
-                  Check-in
+                  Masuk
                 </Button>
               )}
               {canComplete && (
@@ -189,7 +195,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
                   onClick={() => askStatus("no-show")}
                 >
                   <UserX data-icon="inline-start" />
-                  No-show
+                  Absen
                 </Button>
               )}
               {canPay && (
@@ -281,7 +287,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
 
           <Card>
             <CardHeader>
-              <CardTitle>Payment</CardTitle>
+              <CardTitle>Pembayaran</CardTitle>
               <CardDescription>
                 Transaksi yang tercatat untuk booking ini.
               </CardDescription>
@@ -305,7 +311,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
                       <TableCell>{formatDateTime(payment.createdAt)}</TableCell>
                       <TableCell>
                         <Badge variant="outline">
-                          {payment.status === "void" ? "Void" : "Verified"}
+                          {TRANSACTION_STATUS_LABELS[payment.status]}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-right">
@@ -343,7 +349,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
               <CardTitle>Ringkasan pembayaran</CardTitle>
               <CardAction>
                 <Badge variant={outstanding === 0 ? "outline" : "secondary"}>
-                  {outstanding === 0 ? "Paid" : "Partially paid"}
+                  {PAYMENT_SETTLEMENT_LABELS[getPaymentStatus(booking)]}
                 </Badge>
               </CardAction>
             </CardHeader>

@@ -57,7 +57,7 @@ import {
   TransactionStatusBadge,
   TransactionTypeBadge,
 } from "@/features/transactions/components/transaction-badges";
-import { BOOKING_STATUS_LABELS } from "@/features/bookings/constants/booking-labels";
+import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import {
   useFormat,
   useVenueToday,

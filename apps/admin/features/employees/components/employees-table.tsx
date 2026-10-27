@@ -34,9 +34,9 @@ import {
 import { EmployeeStatusBadge } from "./employee-status-badge";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import {
-  EMPLOYEE_STATUS_OPTIONS,
+  ENTITY_STATUS_OPTIONS,
   EMPLOYEE_TABLE_COLUMN_LABELS,
-} from "../constants/employee-labels";
+} from "@/lib/labels";
 import { EmployeeAvatar } from "./employee-avatar";
 
 interface EmployeesTableProps {
@@ -165,7 +165,7 @@ export function EmployeesTable({
           <DataTableSelectFilter
             table={table}
             columnId="status"
-            options={EMPLOYEE_STATUS_OPTIONS}
+            options={ENTITY_STATUS_OPTIONS}
             allLabel="Semua status"
             ariaLabel="Filter status karyawan"
           />

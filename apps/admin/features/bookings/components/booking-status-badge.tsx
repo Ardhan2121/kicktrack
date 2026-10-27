@@ -1,7 +1,7 @@
 import type { ScheduleEntryStatus } from "@repo/contracts/schedule";
 import { Badge } from "@repo/ui/components/badge";
 
-import { BOOKING_STATUS_LABELS } from "../constants/booking-labels";
+import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 
 export function BookingStatusBadge({
   status,

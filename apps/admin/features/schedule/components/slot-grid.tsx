@@ -10,6 +10,7 @@ import { Empty, EmptyHeader, EmptyTitle } from "@repo/ui/components/empty";
 import { Fragment, memo, useMemo, type ReactNode } from "react";
 
 import type { DateTimeParts } from "@/lib/datetime";
+import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 import {
@@ -59,12 +60,8 @@ const statusStyles: Record<ScheduleEntryStatus, string> = {
   "no-show": "bg-destructive/15 text-destructive hover:bg-destructive/25",
 };
 
-const statusLabels: Record<ScheduleEntryStatus, string> = {
-  booked: "Booked",
-  "checked-in": "Check-in",
-  completed: "Selesai",
-  "no-show": "No-show",
-};
+const statusLabels: Record<ScheduleEntryStatus, string> =
+  BOOKING_STATUS_LABELS;
 
 const statusDots: Record<ScheduleEntryStatus, string> = {
   booked: "bg-primary",

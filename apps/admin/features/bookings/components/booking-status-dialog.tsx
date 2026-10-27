@@ -14,7 +14,7 @@ import {
 } from "@repo/ui/components/alert-dialog";
 import { formatCurrency } from "@/lib/utils";
 
-import { BOOKING_STATUS_LABELS } from "../constants/booking-labels";
+import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { getNetPayments } from "../lib/payment-status";
 
 interface BookingStatusDialogProps {

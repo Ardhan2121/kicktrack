@@ -56,8 +56,9 @@ import { PriceInput } from "@/components/price-input";
 
 import { toastApiError } from "@/lib/api/error-toast";
 
+import { BOOKING_SOURCE_OPTIONS } from "@/lib/labels";
+
 import { BookingSummary } from "./booking-summary";
-import { BOOKING_SOURCE_OPTIONS } from "../constants/booking-labels";
 import { useCreateBooking } from "../hooks/use-create-booking";
 
 interface CreateBookingPageProps {

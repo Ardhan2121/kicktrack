@@ -42,7 +42,7 @@ import { PricingRuleFormSheet } from "./pricing-rule-form-sheet";
 import { PricingRuleStatusDialog } from "./pricing-rule-status-dialog";
 import { PricingTypeCard } from "./pricing-type-card";
 import { findOverlappingPricingRule } from "../lib/pricing";
-import { PRICING_STATUS_FILTER_OPTIONS } from "../constants/pricing-labels";
+import { ENTITY_STATUS_OPTIONS } from "@/lib/labels";
 
 interface PricingPageProps {
   initialPricing: PricingData;
@@ -50,6 +50,11 @@ interface PricingPageProps {
 }
 
 type PricingStatusFilter = "all" | "active" | "inactive";
+
+const PRICING_STATUS_FILTER_OPTIONS = [
+  { label: "Semua status", value: "all" as const },
+  ...ENTITY_STATUS_OPTIONS,
+];
 
 export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
   const { pricing, mutate } = usePricing(initialPricing);

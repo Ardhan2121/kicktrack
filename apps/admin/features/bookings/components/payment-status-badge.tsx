@@ -1,9 +1,14 @@
 import { Badge } from "@repo/ui/components/badge";
 
-import { paymentStatusLabels, type PaymentStatus } from "../lib/payment-status";
+import {
+  PAYMENT_SETTLEMENT_LABELS,
+  type PaymentSettlement,
+} from "@/lib/labels";
 
-export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
+export function PaymentStatusBadge({ status }: { status: PaymentSettlement }) {
   const variant = status === "paid" ? "outline" : "secondary";
 
-  return <Badge variant={variant}>{paymentStatusLabels[status]}</Badge>;
+  return (
+    <Badge variant={variant}>{PAYMENT_SETTLEMENT_LABELS[status]}</Badge>
+  );
 }
