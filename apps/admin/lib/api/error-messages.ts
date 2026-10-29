@@ -1,3 +1,4 @@
+import type { ChangePasswordErrorCode } from "@repo/contracts/auth";
 import type { LoginErrorCode } from "@repo/contracts/auth";
 import type { CommonErrorCode } from "@repo/contracts/base/error";
 import type { BookingErrorCode } from "@repo/contracts/bookings";
@@ -12,6 +13,7 @@ export type ClientErrorCode = "NETWORK_ERROR" | "INVALID_RESPONSE" | "UNKNOWN";
 
 export type AppErrorCode =
   | LoginErrorCode
+  | ChangePasswordErrorCode
   | BookingErrorCode
   | CustomerErrorCode
   | EmployeeErrorCode
@@ -25,6 +27,7 @@ export type AppErrorCode =
 // Wajib exhaustive: kode baru di contracts tanpa pesan di sini = type error.
 export const ERROR_MESSAGES: Record<AppErrorCode, string> = {
   INVALID_CREDENTIALS: "Email atau kata sandi salah.",
+  INVALID_CURRENT_PASSWORD: "Kata sandi lama tidak sesuai.",
   ACCOUNT_INACTIVE: "Akun sudah nonaktif. Hubungi owner.",
   BOOKING_NOT_FOUND: "Booking tidak ditemukan.",
   FIELD_TYPE_NOT_FOUND: "Data sudah berubah, memuat ulang daftar.",

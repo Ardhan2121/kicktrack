@@ -1,5 +1,13 @@
 import { errorSchema } from "@repo/contracts/base/error";
-import { logoutResponseSchema, meResponseSchema } from "@repo/contracts/auth";
+import {
+  changePasswordResponseSchema,
+  logoutResponseSchema,
+  meResponseSchema,
+} from "@repo/contracts/auth";
+import type {
+  ChangePasswordRequest,
+  ChangePasswordResponse,
+} from "@repo/contracts/auth";
 import type { ZodType } from "zod";
 
 import type { AppErrorCode } from "./error-messages";
@@ -44,14 +52,50 @@ function toApiError(body: unknown): ApiError {
   return new ApiError(parsed.data.code as AppErrorCode, parsed.data.message);
 }
 
+// Endpoints auth tidak boleh menanti refresh (menghindari loop rekursif:
+// refresh gagal 401 justru memicu refresh lagi).
+function isAuthEndpoint(path: string): boolean {
+  return path.startsWith("/auth/");
+}
+
+// Single-flight: banyak request yang 401 bersamaan hanya memanggil
+// /auth/refresh satu kali; sisanya menunggu promise yang sama.
+let refreshPromise: Promise<void> | null = null;
+
+function performRefresh(): Promise<void> {
+  refreshPromise ??= (async () => {
+    const url = buildUrl("/auth/refresh");
+    let res: Response;
+    try {
+      res = await fetch(url, { method: "POST", credentials: "include" });
+    } catch {
+      return;
+    }
+    if (!res.ok) {
+      return;
+    }
+    const body = await readBody(res);
+    if (!meResponseSchema.safeParse(body).success) {
+      console.error("[api] respons refresh tidak sesuai kontrak");
+    }
+  })().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+}
+
 /**
  * Fetch ke API NestJS dan validasi respons terhadap schema kontrak.
  * Tipe hasil di-infer dari `schema`, jadi tidak ada generic manual.
+ * Kalau kena 401, sesi dicoba diperbarui lewat /auth/refresh (sekali,
+ * single-flight) lalu request asli di-retry persis satu kali. 401 dari
+ * guard terjadi sebelum handler jalan, jadi retry mutasi tetap aman.
  */
 export async function request<T>(
   path: string,
   schema: ZodType<T>,
   init?: RequestInit,
+  isRetry = false,
 ): Promise<T> {
   let res: Response;
   try {
@@ -62,6 +106,11 @@ export async function request<T>(
     });
   } catch {
     throw new ApiError("NETWORK_ERROR", "Tidak dapat menghubungi server.");
+  }
+
+  if (res.status === 401 && !isAuthEndpoint(path) && !isRetry) {
+    await performRefresh();
+    return request(path, schema, init, true);
   }
 
   const body = await readBody(res);
@@ -87,10 +136,15 @@ export async function request<T>(
   return parsed.data;
 }
 
-export function getMe() {
-  return request("/auth/me", meResponseSchema);
-}
-
 export function logout() {
   return request("/auth/logout", logoutResponseSchema, { method: "POST" });
+}
+
+export function changePassword(
+  input: ChangePasswordRequest,
+): Promise<ChangePasswordResponse> {
+  return request("/auth/password", changePasswordResponseSchema, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
 }

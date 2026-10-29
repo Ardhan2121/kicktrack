@@ -4,6 +4,7 @@ import { navigationGroups } from "@/config/navigation";
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -15,8 +16,11 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppLogo } from "@/components/app-logo";
+import { NavUser } from "@/components/nav-user";
+import { can } from "@/config/authorization";
+import type { AuthUser } from "@repo/contracts/auth";
 
-export function AppSidebar() {
+export function AppSidebar({ user }: { user: AuthUser }) {
   const pathname = usePathname();
 
   return (
@@ -42,39 +46,53 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
-        {navigationGroups.map((group) => (
-          <SidebarGroup key={group.label}>
-            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {group.items.map((item) => {
-                  const isActive =
-                    pathname === item.href ||
-                    pathname.startsWith(`${item.href}/`);
+        {navigationGroups.map((group) => {
+          const visibleItems = group.items.filter(
+            (item) => !item.permission || can(user, item.permission),
+          );
 
-                  return (
-                    <SidebarMenuItem key={item.href}>
-                      <SidebarMenuButton
-                        asChild
-                        isActive={isActive}
-                        tooltip={item.title}
-                        className="group-data-[collapsible=icon]:justify-center"
-                      >
-                        <Link href={item.href}>
-                          <item.icon />
-                          <span className="group-data-[collapsible=icon]:hidden">
-                            {item.title}
-                          </span>
-                        </Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  );
-                })}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
-        ))}
+          if (visibleItems.length === 0) return null;
+
+          return (
+            <SidebarGroup key={group.label}>
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <SidebarMenu>
+                  {visibleItems.map((item) => {
+                    const isActive =
+                      pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
+
+                    return (
+                      <SidebarMenuItem key={item.href}>
+                        <SidebarMenuButton
+                          asChild
+                          isActive={isActive}
+                          tooltip={item.title}
+                          className="group-data-[collapsible=icon]:justify-center"
+                        >
+                          <Link href={item.href}>
+                            <item.icon />
+                            <span className="group-data-[collapsible=icon]:hidden">
+                              {item.title}
+                            </span>
+                          </Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    );
+                  })}
+                </SidebarMenu>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          );
+        })}
       </SidebarContent>
+
+      <SidebarFooter>
+        <SidebarMenu>
+          <NavUser user={user} />
+        </SidebarMenu>
+      </SidebarFooter>
     </Sidebar>
   );
 }
