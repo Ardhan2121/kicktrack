@@ -13,10 +13,13 @@ import {
   Users,
 } from "lucide-react";
 
+import type { Permission } from "@/config/authorization";
+
 export interface NavigationItem {
   title: string;
   href: string;
   icon: LucideIcon;
+  permission?: Permission;
 }
 
 export interface NavigationGroup {
@@ -28,26 +31,76 @@ export const navigationGroups: readonly NavigationGroup[] = [
   {
     label: "Operasional",
     items: [
-      { title: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-      { title: "Jadwal", href: "/schedule", icon: CalendarDays },
-      { title: "Booking", href: "/bookings", icon: BookOpen },
-      { title: "Pelanggan", href: "/customers", icon: Users },
-      { title: "Transaksi", href: "/transactions", icon: CreditCard },
+      {
+        title: "Dashboard",
+        href: "/dashboard",
+        icon: LayoutDashboard,
+        permission: "dashboard.view",
+      },
+      {
+        title: "Jadwal",
+        href: "/schedule",
+        icon: CalendarDays,
+        permission: "schedule.view",
+      },
+      {
+        title: "Booking",
+        href: "/bookings",
+        icon: BookOpen,
+        permission: "bookings.manage",
+      },
+      {
+        title: "Pelanggan",
+        href: "/customers",
+        icon: Users,
+        permission: "customers.view",
+      },
+      {
+        title: "Transaksi",
+        href: "/transactions",
+        icon: CreditCard,
+        permission: "transactions.manage",
+      },
     ],
   },
   {
     label: "Analitik",
     items: [
-      { title: "Laporan", href: "/reports", icon: BarChart3 },
+      {
+        title: "Laporan",
+        href: "/reports",
+        icon: BarChart3,
+        permission: "reports.view",
+      },
     ],
   },
   {
     label: "Sistem",
     items: [
-      { title: "Venue", href: "/settings/venue", icon: Building2 },
-      { title: "Lapangan", href: "/settings/fields", icon: Map },
-      { title: "Tarif", href: "/settings/pricing", icon: CircleDollarSign },
-      { title: "Karyawan", href: "/settings/employees", icon: UserCog },
+      {
+        title: "Venue",
+        href: "/settings/venue",
+        icon: Building2,
+        permission: "venue-settings.manage",
+      },
+      {
+        title: "Lapangan",
+        href: "/settings/fields",
+        icon: Map,
+        permission: "field-types.manage",
+      },
+      {
+        title: "Tarif",
+        href: "/settings/pricing",
+        icon: CircleDollarSign,
+        permission: "pricing.manage",
+      },
+      {
+        title: "Karyawan",
+        href: "/settings/employees",
+        icon: UserCog,
+        permission: "employees.manage",
+      },
     ],
   },
 ];

@@ -7,10 +7,16 @@ import {
 
 const AVATAR_URL = "https://api.dicebear.com/10.x/personas/svg?seed=";
 
-export function EmployeeAvatar({ name }: { name: string }) {
+export function EmployeeAvatar({
+  name,
+  className,
+}: {
+  name: string;
+  className?: string;
+}) {
   return (
-    <Avatar>
-      <AvatarImage src={AVATAR_URL + name} />
+    <Avatar className={className}>
+      <AvatarImage src={AVATAR_URL + name} alt={name} />
       <AvatarFallback>{getInitials(name)}</AvatarFallback>
     </Avatar>
   );

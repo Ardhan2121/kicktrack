@@ -21,12 +21,14 @@ import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
 interface DetailHeaderProps {
   customer: Customer;
+  canManage: boolean;
   onEdit: () => void;
   onConfirmStatusChange: () => void;
 }
 
 export function DetailHeader({
   customer,
+  canManage,
   onEdit,
   onConfirmStatusChange,
 }: DetailHeaderProps) {
@@ -77,48 +79,52 @@ export function DetailHeader({
               Buat Booking
             </Link>
           </Button>
-          <Button variant="outline" size="sm" onClick={onEdit}>
-            <Pencil data-icon="inline-start" />
-            Edit
-          </Button>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant={customer.isActive ? "destructive" : "default"}
-                size="sm"
-              >
-                {customer.isActive ? (
-                  <UserX data-icon="inline-start" />
-                ) : (
-                  <UserCheck data-icon="inline-start" />
-                )}
-                {customer.isActive ? "Nonaktifkan" : "Aktifkan"}
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>
-                  {customer.isActive
-                    ? "Nonaktifkan pelanggan?"
-                    : "Aktifkan pelanggan?"}
-                </AlertDialogTitle>
-                <AlertDialogDescription>
-                  {customer.isActive
-                    ? "Pelanggan tidak dapat dipilih untuk booking baru, tetapi seluruh riwayatnya tetap tersimpan."
-                    : "Pelanggan dapat kembali dipilih saat membuat booking baru."}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>Batal</AlertDialogCancel>
-                <AlertDialogAction
+          {canManage && (
+            <Button variant="outline" size="sm" onClick={onEdit}>
+              <Pencil data-icon="inline-start" />
+              Edit
+            </Button>
+          )}
+          {canManage && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
                   variant={customer.isActive ? "destructive" : "default"}
-                  onClick={onConfirmStatusChange}
+                  size="sm"
                 >
-                  Konfirmasi
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                  {customer.isActive ? (
+                    <UserX data-icon="inline-start" />
+                  ) : (
+                    <UserCheck data-icon="inline-start" />
+                  )}
+                  {customer.isActive ? "Nonaktifkan" : "Aktifkan"}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    {customer.isActive
+                      ? "Nonaktifkan pelanggan?"
+                      : "Aktifkan pelanggan?"}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {customer.isActive
+                      ? "Pelanggan tidak dapat dipilih untuk booking baru, tetapi seluruh riwayatnya tetap tersimpan."
+                      : "Pelanggan dapat kembali dipilih saat membuat booking baru."}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Batal</AlertDialogCancel>
+                  <AlertDialogAction
+                    variant={customer.isActive ? "destructive" : "default"}
+                    onClick={onConfirmStatusChange}
+                  >
+                    Konfirmasi
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
         </div>
       </div>
     </header>

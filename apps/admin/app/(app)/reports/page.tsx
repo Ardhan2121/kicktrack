@@ -8,6 +8,7 @@ import type { Metadata } from "next";
 import { ReportsPage } from "@/features/reports/components/reports-page";
 import { todayDateString } from "@/lib/datetime";
 import { requestServer } from "@/lib/api/server";
+import { requirePagePermission } from "@/lib/auth/page-guard";
 
 export const metadata: Metadata = {
   title: "Laporan",
@@ -22,6 +23,7 @@ function shiftIsoDays(date: string, days: number): string {
 }
 
 export default async function ReportsRoute() {
+  await requirePagePermission("reports.view");
   const settings = await requestServer("/venue-settings", venueSettingsSchema);
   const end = todayDateString(settings.timezone);
   const start = shiftIsoDays(end, -29);

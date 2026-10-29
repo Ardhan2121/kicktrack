@@ -8,6 +8,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { toastApiError } from "@/lib/api/error-toast";
+import { can } from "@/config/authorization";
+import { useSessionUser } from "@/features/auth/components/session-user-provider";
 import { useCustomer } from "@/features/customers/hooks/use-customer";
 import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
 import { customerMutationErrorOptions } from "../lib/customer-errors";
@@ -22,10 +24,16 @@ interface CustomerDetailProps {
 }
 
 export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
-  const { customer: liveCustomer, mutate } = useCustomer(initialCustomer.id, initialCustomer);
-  const { saveCustomer: persistCustomer, changeStatus: updateStatus } = useCustomerMutations();
+  const { customer: liveCustomer, mutate } = useCustomer(
+    initialCustomer.id,
+    initialCustomer,
+  );
+  const { saveCustomer: persistCustomer, changeStatus: updateStatus } =
+    useCustomerMutations();
   const customer = liveCustomer ?? initialCustomer;
   const [formOpen, setFormOpen] = useState(false);
+  const sessionUser = useSessionUser();
+  const canManage = sessionUser ? can(sessionUser, "customers.manage") : true;
 
   async function saveCustomer(values: CustomerFormValues) {
     try {
@@ -45,7 +53,11 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
   async function confirmStatusChange() {
     try {
       await updateStatus(customer.id, !customer.isActive);
-      toast.success(customer.isActive ? "Pelanggan dinonaktifkan." : "Pelanggan diaktifkan kembali.");
+      toast.success(
+        customer.isActive
+          ? "Pelanggan dinonaktifkan."
+          : "Pelanggan diaktifkan kembali.",
+      );
     } catch (error) {
       toastApiError(error, customerErrorOptions);
     }
@@ -61,7 +73,12 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
       </Button>
 
       {/* 1. Header profil — sticky */}
-      <DetailHeader customer={customer} onEdit={() => setFormOpen(true)} onConfirmStatusChange={confirmStatusChange} />
+      <DetailHeader
+        customer={customer}
+        canManage={canManage}
+        onEdit={() => setFormOpen(true)}
+        onConfirmStatusChange={confirmStatusChange}
+      />
 
       {/* 2. Hero nilai pelanggan: angka + tren 12 bulan + sisa tagihan aktif */}
       <ValueHero customer={customer} />
@@ -69,7 +86,13 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
       {/* 3. Tab konten: pola · finansial · riwayat booking · profil & catatan */}
       <DetailTabs customer={customer} />
 
-      <CustomerFormSheet key={customer.id} customer={customer} open={formOpen} onOpenChange={setFormOpen} onSave={saveCustomer} />
+      <CustomerFormSheet
+        key={customer.id}
+        customer={customer}
+        open={formOpen}
+        onOpenChange={setFormOpen}
+        onSave={saveCustomer}
+      />
     </div>
   );
 }

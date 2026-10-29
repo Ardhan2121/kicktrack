@@ -14,6 +14,8 @@ import { toast } from "sonner";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
 
 import { toastApiError } from "@/lib/api/error-toast";
+import { can } from "@/config/authorization";
+import { useSessionUser } from "@/features/auth/components/session-user-provider";
 import { useCustomers } from "@/features/customers/hooks/use-customers";
 import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mutations";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
@@ -38,6 +40,8 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
   const { saveCustomer: persistCustomer } = useCustomerMutations();
   const customers = liveCustomers ?? initialCustomers;
   const { formatDateTime } = useFormat();
+  const sessionUser = useSessionUser();
+  const canManage = sessionUser ? can(sessionUser, "customers.manage") : true;
   const [selectedCustomer, setSelectedCustomer] = useState<Customer>();
   const [formOpen, setFormOpen] = useState(false);
 
@@ -151,14 +155,16 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
         enableSorting: false,
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => editCustomer(row.original)}
-            >
-              <Pencil />
-              <span className="sr-only">Edit {row.original.name}</span>
-            </Button>
+            {canManage && (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => editCustomer(row.original)}
+              >
+                <Pencil />
+                <span className="sr-only">Edit {row.original.name}</span>
+              </Button>
+            )}
             <Button variant="outline" size="sm" asChild>
               <Link href={`/customers/${row.original.id}`}>Detail</Link>
             </Button>
@@ -166,7 +172,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
         ),
       },
     ],
-    [formatDateTime],
+    [formatDateTime, canManage],
   );
 
   return (

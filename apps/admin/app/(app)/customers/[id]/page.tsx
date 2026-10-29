@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { CustomerDetail } from "@/features/customers/components/customer-detail";
 import { requestServer } from "@/lib/api/server";
+import { requirePagePermission } from "@/lib/auth/page-guard";
 import { ApiError } from "@/lib/api/shared";
 
 export default async function CustomerDetailRoute({
@@ -11,6 +12,7 @@ export default async function CustomerDetailRoute({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requirePagePermission("customers.view");
   const { id } = await params;
 
   let customer: Customer;

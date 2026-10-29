@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { BookingDetail } from "@/features/bookings/components/booking-detail";
 import { requestServer } from "@/lib/api/server";
+import { requirePagePermission } from "@/lib/auth/page-guard";
 import { ApiError } from "@/lib/api/shared";
 
 export default async function BookingDetailRoute({
@@ -11,6 +12,7 @@ export default async function BookingDetailRoute({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requirePagePermission("bookings.manage");
   const { id } = await params;
 
   let booking: Booking;

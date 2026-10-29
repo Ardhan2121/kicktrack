@@ -3,8 +3,10 @@ import { pricingDataSchema } from "@repo/contracts/pricing";
 
 import { PricingPage } from "@/features/pricing/components/pricing-page";
 import { requestServer } from "@/lib/api/server";
+import { requirePagePermission } from "@/lib/auth/page-guard";
 
 export default async function PricingRoute() {
+  await requirePagePermission("pricing.manage");
   const [initialPricing, fields] = await Promise.all([
     requestServer("/pricing-rules", pricingDataSchema),
     requestServer("/fields", fieldsDataSchema),
