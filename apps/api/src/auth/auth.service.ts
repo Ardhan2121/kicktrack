@@ -99,6 +99,56 @@ export class AuthService {
     });
   }
 
+  /**
+   * Ganti kata sandi milik user sendiri.
+   * Identitas "perangkat ini" = refresh token yang dipresentasikan di
+   * cookie request ini: satu browser sesi = satu baris refresh token.
+   */
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string,
+    presentedRefreshToken: string | undefined,
+  ): Promise<void> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user || !user.isActive) {
+      throw new UnauthorizedException({
+        code: "INVALID_CREDENTIALS",
+        message: "Sesi berakhir. Silakan masuk kembali.",
+      });
+    }
+    const currentOk = await bcrypt.compare(currentPassword, user.passwordHash);
+    if (!currentOk) {
+      throw new UnauthorizedException({
+        code: "INVALID_CURRENT_PASSWORD",
+        message: "Kata sandi lama tidak sesuai.",
+      });
+    }
+    const saltRounds = Number(
+      this.config.get<string>("BCRYPT_SALT_ROUNDS") ?? 10,
+    );
+    const passwordHash = await bcrypt.hash(newPassword, saltRounds);
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash },
+    });
+
+    // Revoke semua refresh token milik user KECUALI sesi perangkat ini,
+    // sehingga perangkat lain harus login ulang; perangkat ini tetap login.
+    await this.prisma.refreshToken.updateMany({
+      where: {
+        userId: user.id,
+        revokedAt: null,
+        ...(presentedRefreshToken
+          ? { tokenHash: { not: sha256Hex(presentedRefreshToken) } }
+          : {}),
+      },
+      data: { revokedAt: new Date() },
+    });
+  }
+
   private async issueSession(user: SessionUser) {
     const accessToken = await this.jwt.signAsync({
       sub: user.id,

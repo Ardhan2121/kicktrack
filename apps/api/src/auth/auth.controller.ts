@@ -1,7 +1,9 @@
-import { Body, Controller, Get, Post, Req, Res } from "@nestjs/common";
+import { Body, Controller, Get, Patch, Post, Req, Res } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import {
+  changePasswordRequestSchema,
   loginRequestSchema,
+  type ChangePasswordRequest,
   type LoginRequest,
 } from "@repo/contracts/auth";
 import type { Request, Response } from "express";
@@ -44,13 +46,26 @@ export class AuthController {
 
   @Public()
   @Post("logout")
-  async logout(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     await this.auth.logout(req.cookies?.refresh);
     res.clearCookie("access");
     res.clearCookie("refresh", { path: "/auth" });
+    return { ok: true };
+  }
+
+  @Patch("password")
+  async changePassword(
+    @Req() req: Request,
+    @ActiveUser() user: JwtPayload,
+    @Body(new ZodValidationPipe(changePasswordRequestSchema))
+    body: ChangePasswordRequest,
+  ) {
+    await this.auth.changePassword(
+      user.sub,
+      body.currentPassword,
+      body.newPassword,
+      req.cookies?.refresh,
+    );
     return { ok: true };
   }
 
