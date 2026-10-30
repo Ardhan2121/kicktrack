@@ -38,7 +38,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@repo/ui/components/field";
-import { Input } from "@repo/ui/components/input";
+import { DatePicker } from "@repo/ui/components/date-picker";
 import {
   Select,
   SelectContent,
@@ -250,14 +250,14 @@ export function CreateBookingPage({
             <div className="grid gap-4 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="booking-date">Tanggal bermain</FieldLabel>
-                <Input
+                <DatePicker
                   id="booking-date"
-                  type="date"
                   min={today}
                   value={date}
-                  onChange={(event) => {
-                    if (event.target.value) changeDate(event.target.value);
+                  onChange={(nextDate) => {
+                    if (nextDate) changeDate(nextDate);
                   }}
+                  className="w-full"
                 />
               </Field>
               <Field>

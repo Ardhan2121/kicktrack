@@ -2,7 +2,7 @@
 
 import type { FieldType } from "@repo/contracts/fields";
 import { Button } from "@repo/ui/components/button";
-import { Input } from "@repo/ui/components/input";
+import { DatePicker } from "@repo/ui/components/date-picker";
 import {
   Select,
   SelectContent,
@@ -44,13 +44,12 @@ export function ScheduleToolbar({
         >
           <ChevronLeft />
         </Button>
-        <Input
-          type="date"
+        <DatePicker
           value={date}
-          aria-label="Tanggal jadwal"
-          className="w-auto"
-          onChange={(event) => {
-            if (event.target.value) onDateChange(event.target.value);
+          ariaLabel="Tanggal jadwal"
+          className="w-40"
+          onChange={(nextDate) => {
+            if (nextDate) onDateChange(nextDate);
           }}
         />
         <Button

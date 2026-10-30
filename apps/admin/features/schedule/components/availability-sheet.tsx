@@ -12,6 +12,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@repo/ui/components/field";
+import { DatePicker } from "@repo/ui/components/date-picker";
 import { Input } from "@repo/ui/components/input";
 import {
   Select,
@@ -147,13 +148,13 @@ export function AvailabilitySheet({
             <div className="grid grid-cols-2 gap-4">
               <Field>
                 <FieldLabel htmlFor="availability-date">Tanggal</FieldLabel>
-                <Input
+                <DatePicker
                   id="availability-date"
-                  type="date"
                   min={today}
                   value={date}
-                  onChange={(event) => {
-                    if (event.target.value) setDate(event.target.value);
+                  className="w-full"
+                  onChange={(nextDate) => {
+                    if (nextDate) setDate(nextDate);
                   }}
                 />
               </Field>

@@ -2,8 +2,7 @@
 
 import type { Customer } from "@repo/contracts/customers";
 import { formatCurrency } from "@/lib/utils";
-import { Button } from "@repo/ui/components/button";
-import {
+import { Button } from "@repo/ui/components/button";import {
   Card,
   CardContent,
   CardDescription,
@@ -16,7 +15,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@repo/ui/components/empty";
-import { Input } from "@repo/ui/components/input";
+import { DatePicker } from "@repo/ui/components/date-picker";
 import {
   Select,
   SelectContent,
@@ -171,19 +170,21 @@ function BookingsTab({ customer }: { customer: Customer }) {
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Input
-          type="date"
+        <DatePicker
+          clearable
+          ariaLabel="Dari tanggal"
           value={from}
-          onChange={(e) => setFrom(e.target.value)}
-          aria-label="Dari tanggal"
-          className="w-auto"
+          placeholder="Dari tanggal"
+          onChange={(value) => setFrom(value ?? "")}
+          className="sm:w-44"
         />
-        <Input
-          type="date"
+        <DatePicker
+          clearable
+          ariaLabel="Sampai tanggal"
           value={to}
-          onChange={(e) => setTo(e.target.value)}
-          aria-label="Sampai tanggal"
-          className="w-auto"
+          placeholder="Sampai tanggal"
+          onChange={(value) => setTo(value ?? "")}
+          className="sm:w-44"
         />
         <Button
           variant="outline"

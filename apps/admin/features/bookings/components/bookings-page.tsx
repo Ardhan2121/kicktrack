@@ -13,7 +13,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@repo/ui/components/empty";
-import { Input } from "@repo/ui/components/input";
+import { DatePicker } from "@repo/ui/components/date-picker";
 import { CalendarSearch, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -221,15 +221,14 @@ export function BookingsPage({ initialBookings }: BookingsPageProps) {
                 paymentStatus: BOOKING_TABLE_COLUMN_LABELS.paymentStatus,
               }}
             >
-              <Input
-                type="date"
+              <DatePicker
+                clearable
                 aria-label="Filter tanggal bermain"
-                value={typeof dateValue === "string" ? dateValue : ""}
-                onChange={(event) =>
-                  dateColumn?.setFilterValue(
-                    event.target.value ? event.target.value : undefined,
-                  )
+                value={typeof dateValue === "string" ? dateValue : undefined}
+                onChange={(value) =>
+                  dateColumn?.setFilterValue(value ? value : undefined)
                 }
+                placeholder="Semua tanggal"
                 className="sm:max-w-44"
               />
               <DataTableSelectFilter
