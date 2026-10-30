@@ -33,7 +33,7 @@ import {
   Plus,
 } from "lucide-react";
 
-import { FieldStatusBadge } from "./field-status-badge";
+import { EntityStatusBadge } from "@/features/shared/entity-status-badge";
 
 interface FieldTypeCardProps {
   fieldType: FieldType;
@@ -63,7 +63,7 @@ export function FieldTypeCard({
         <CardDescription>{units.length} unit lapangan</CardDescription>
         <CardAction>
           <div className="flex items-center gap-2">
-            <FieldStatusBadge isActive={fieldType.isActive} />
+            <EntityStatusBadge isActive={fieldType.isActive} />
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -149,7 +149,7 @@ export function FieldTypeCard({
                       </p>
                     </div>
                     <div className="flex shrink-0 items-center gap-1">
-                      <FieldStatusBadge isActive={unit.isActive} />
+                      <EntityStatusBadge isActive={unit.isActive} />
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button

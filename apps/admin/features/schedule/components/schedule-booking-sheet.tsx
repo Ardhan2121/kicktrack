@@ -2,7 +2,6 @@
 
 import type { ScheduleEntry } from "@repo/contracts/schedule";
 import { formatCurrency } from "@/lib/utils";
-import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import {
   Sheet,
@@ -12,8 +11,8 @@ import {
   SheetTitle,
 } from "@repo/ui/components/sheet";
 
-import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
+import { BookingStatusBadge } from "@/features/bookings/components/booking-status-badge";
 
 interface ScheduleBookingSheetProps {
   entry?: ScheduleEntry;
@@ -42,7 +41,7 @@ export function ScheduleBookingSheet({
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6">
             <div className="flex items-center justify-between gap-2">
               <p className="text-lg font-semibold">{entry.customerName}</p>
-              <Badge>{BOOKING_STATUS_LABELS[entry.status]}</Badge>
+              <BookingStatusBadge status={entry.status} />
             </div>
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div>

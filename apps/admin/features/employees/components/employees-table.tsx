@@ -31,7 +31,7 @@ import {
   UserX,
 } from "lucide-react";
 
-import { EmployeeStatusBadge } from "./employee-status-badge";
+import { EntityStatusBadge } from "@/features/shared/entity-status-badge";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import {
   ENTITY_STATUS_OPTIONS,
@@ -93,7 +93,7 @@ export function EmployeesTable({
         ),
         filterFn: "equalsString",
         cell: ({ row }) => (
-          <EmployeeStatusBadge isActive={row.original.isActive} />
+          <EntityStatusBadge isActive={row.original.isActive} />
         ),
       },
       {

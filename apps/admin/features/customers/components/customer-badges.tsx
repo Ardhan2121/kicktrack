@@ -6,7 +6,6 @@ import { Crown, MoonStar, Sparkles, Zap, type LucideIcon } from "lucide-react";
 import {
   BOOKING_STATUS_LABELS,
   CUSTOMER_SEGMENT_LABELS,
-  ENTITY_STATUS_LABELS,
 } from "@/lib/labels";
 
 const CUSTOMER_SEGMENT_CONFIG: Record<
@@ -52,16 +51,6 @@ export function CustomerSegmentBadge({
           className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full skew-x-[-20deg] bg-gradient-to-r from-transparent via-white/60 to-transparent opacity-0 transition-all duration-700 ease-out group-hover/badge:translate-x-[300%] group-hover/badge:opacity-100 dark:via-white/30"
         />
       )}
-    </Badge>
-  );
-}
-
-export function CustomerStatusBadge({ isActive }: { isActive: boolean }) {
-  return (
-    <Badge variant={isActive ? "outline" : "destructive"}>
-      {isActive
-        ? ENTITY_STATUS_LABELS.active
-        : ENTITY_STATUS_LABELS.inactive}
     </Badge>
   );
 }

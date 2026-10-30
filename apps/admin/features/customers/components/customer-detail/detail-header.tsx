@@ -14,8 +14,9 @@ import { Button } from "@repo/ui/components/button";
 import { MessageCircle, Pencil, Plus, UserCheck, UserX } from "lucide-react";
 import Link from "next/link";
 
-import { CustomerSegmentBadge, CustomerStatusBadge } from "../customer-badges";
+import { CustomerSegmentBadge } from "../customer-badges";
 import { CustomerAvatar } from "../customer-avatar";
+import { EntityStatusBadge } from "@/features/shared/entity-status-badge";
 import { toLocalPhone, toWaLink } from "../../lib/detail-derive";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 
@@ -44,7 +45,7 @@ export function DetailHeader({
                 {customer.name}
               </h1>
               <CustomerSegmentBadge segment={customer.segment} />
-              <CustomerStatusBadge isActive={customer.isActive} />
+              <EntityStatusBadge isActive={customer.isActive} />
             </div>
             <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-medium">
               <span>{toLocalPhone(customer.phone)}</span>

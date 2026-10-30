@@ -38,7 +38,7 @@ import {
 import { formatCurrency } from "@/lib/utils";
 
 import { formatPricingDays } from "../lib/pricing";
-import { PricingStatusBadge } from "./pricing-status-badge";
+import { EntityStatusBadge } from "@/features/shared/entity-status-badge";
 
 interface PricingTypeCardProps {
   fieldType: FieldType;
@@ -104,7 +104,7 @@ export function PricingTypeCard({
                     {formatCurrency(rule.pricePerSession)}
                   </TableCell>
                   <TableCell>
-                    <PricingStatusBadge isActive={rule.isActive} />
+                    <EntityStatusBadge isActive={rule.isActive} />
                   </TableCell>
                   <TableCell>
                     <DropdownMenu>

@@ -21,7 +21,8 @@ import { useCustomerMutations } from "@/features/customers/hooks/use-customer-mu
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import { customerMutationErrorOptions } from "../lib/customer-errors";
 
-import { CustomerSegmentBadge, CustomerStatusBadge } from "./customer-badges";
+import { CustomerSegmentBadge } from "./customer-badges";
+import { EntityStatusBadge } from "@/features/shared/entity-status-badge";
 import { CustomerFormSheet } from "./customer-form-sheet";
 import { toE164 } from "../lib/phone";
 import {
@@ -145,7 +146,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
         ),
         filterFn: "equalsString",
         cell: ({ row }) => (
-          <CustomerStatusBadge isActive={row.original.isActive} />
+          <EntityStatusBadge isActive={row.original.isActive} />
         ),
       },
       {
