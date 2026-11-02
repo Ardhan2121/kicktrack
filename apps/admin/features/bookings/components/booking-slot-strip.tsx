@@ -1,6 +1,6 @@
 import type { Booking } from "@repo/contracts/bookings";
 
-import { formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency } from "@/lib/utils";
 
 type BookingSession = Booking["sessions"][number];
 
@@ -8,22 +8,31 @@ interface BookingSlotStripProps {
   sessions: BookingSession[];
 }
 
+function SlotCell({ session }: { session: BookingSession }) {
+  return (
+    <div className="bg-muted flex flex-col gap-1 px-4 py-3">
+      <span className="tabular-nums text-sm font-semibold">
+        {session.startTime}–{session.endTime}
+      </span>
+      <span className="text-muted-foreground text-xs tabular-nums">
+        {formatCurrency(session.pricePerSession)}/jam
+      </span>
+    </div>
+  );
+}
+
 export function BookingSlotStrip({ sessions }: BookingSlotStripProps) {
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Slot yang dipesan per jam">
+    <div
+      className={cn(
+        "ring-foreground/5 grid gap-px overflow-hidden rounded-xl bg-border ring-1",
+        sessions.length > 1 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1",
+      )}
+      aria-label="Slot yang dipesan per jam"
+    >
       {sessions.map((session) => (
-        <li
-          key={session.startTime}
-          className="bg-muted/50 flex min-w-16 flex-col items-center gap-0.5 rounded-md border px-3 py-2"
-        >
-          <span className="text-sm font-medium tabular-nums">
-            {session.startTime}
-          </span>
-          <span className="text-muted-foreground text-xs tabular-nums">
-            {formatCurrency(session.pricePerSession)}
-          </span>
-        </li>
+        <SlotCell key={session.startTime} session={session} />
       ))}
-    </ul>
+    </div>
   );
 }

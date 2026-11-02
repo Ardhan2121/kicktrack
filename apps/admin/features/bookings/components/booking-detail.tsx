@@ -6,7 +6,6 @@ import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
 import { formatCurrency } from "@/lib/utils";
 import { toast } from "sonner";
 import { toastApiError } from "@/lib/api/error-toast";
-import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import {
   Card,
@@ -24,36 +23,31 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
-import { ArrowLeft, CircleCheck, LogIn, UserX, Wallet } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
-import { BookingStatusBadge } from "./booking-status-badge";
-import { BookingPaymentSheet } from "./booking-payment-sheet";
-import { BookingStatusDialog } from "./booking-status-dialog";
-import { BookingSlotStrip } from "./booking-slot-strip";
-import { BookingPaymentMeter } from "./booking-payment-meter";
-import { BookingActivityTimeline } from "./booking-activity-timeline";
-import { PaymentStatusBadge } from "./payment-status-badge";
+import { TransactionStatusBadge } from "@/features/transactions/components/transaction-badges";
 import { useBooking } from "@/features/bookings/hooks/use-booking";
 import { useBookingActions } from "@/features/bookings/hooks/use-booking-actions";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
-import {
-  BOOKING_SOURCE_LABELS,
-  BOOKING_STATUS_LABELS,
-  TRANSACTION_STATUS_LABELS,
-} from "@/lib/labels";
-import {
-  getNetPayments,
-  getOutstanding,
-  getPaymentStatus,
-} from "../lib/payment-status";
+import { BOOKING_STATUS_LABELS } from "@/lib/labels";
+import { getNetPayments, getOutstanding } from "../lib/payment-status";
+
+import { BookingActivityTimeline } from "./booking-activity-timeline";
+import { BookingContactCard } from "./booking-contact-card";
+import { BookingDetailHeader } from "./booking-detail-header";
+import { BookingPaymentMeter } from "./booking-payment-meter";
+import { BookingPaymentSheet } from "./booking-payment-sheet";
+import { BookingPaymentStats } from "./booking-payment-stats";
+import { BookingScheduleCard } from "./booking-schedule-card";
+import { BookingStatusDialog } from "./booking-status-dialog";
 
 interface BookingDetailProps {
   initialBooking: Booking;
 }
 
 export function BookingDetail({ initialBooking }: BookingDetailProps) {
-  const { formatDate, formatDateTime } = useFormat();
+  const { formatDateTime } = useFormat();
   const { booking: liveBooking, mutate } = useBooking(
     initialBooking.id,
     initialBooking,
@@ -119,113 +113,34 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
     }
   }
 
-  const customerTeam =
-    booking.customer.teamName || "Tanpa nama tim";
-
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <section className="flex flex-col gap-4">
+      <div className="flex flex-col gap-4">
         <Button variant="ghost" size="sm" asChild className="w-fit">
           <Link href="/schedule">
             <ArrowLeft data-icon="inline-start" />
             Kembali ke jadwal
           </Link>
         </Button>
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-          <div className="flex min-w-0 flex-col gap-0.5">
-            <p className="text-muted-foreground text-sm font-medium">
-              {booking.code}
-            </p>
-            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-              {booking.customer.name}
-            </h1>
-            <p className="text-muted-foreground text-sm">{customerTeam}</p>
-          </div>
-          <div className="flex flex-col items-start gap-2 sm:items-end">
-            <div className="flex flex-wrap gap-2">
-              <BookingStatusBadge status={booking.status} />
-              <PaymentStatusBadge status={getPaymentStatus(booking)} />
-            </div>
-            <p className="text-muted-foreground text-xs sm:text-right">
-              {BOOKING_SOURCE_LABELS[booking.source]} · dibuat{" "}
-              {formatDateTime(booking.createdAt)}
-            </p>
-          </div>
-        </div>
-        {hasActions && (
-          <div className="flex flex-wrap gap-2">
-            {canCheckIn && (
-              <Button
-                disabled={isStatusMutating}
-                onClick={() => askStatus("checked-in")}
-              >
-                <LogIn data-icon="inline-start" />
-                Masuk
-              </Button>
-            )}
-            {canComplete && (
-              <Button
-                disabled={isStatusMutating}
-                onClick={() => askStatus("completed")}
-              >
-                <CircleCheck data-icon="inline-start" />
-                Selesaikan
-              </Button>
-            )}
-            {canNoShow && (
-              <Button
-                variant="outline"
-                disabled={isStatusMutating}
-                onClick={() => askStatus("no-show")}
-              >
-                <UserX data-icon="inline-start" />
-                Absen
-              </Button>
-            )}
-            {canPay && (
-              <Button
-                variant="secondary"
-                disabled={isPaymentMutating}
-                onClick={() => setPaymentOpen(true)}
-              >
-                <Wallet data-icon="inline-start" />
-                Catat pelunasan
-              </Button>
-            )}
-          </div>
-        )}
-        {outstanding > 0 &&
-          (statusBlocked ? (
-            <p className="text-destructive text-sm">
-              Sisa tagihan {formatCurrency(outstanding)}. Pelunasan penuh
-              dibutuhkan untuk lanjut ke status berikutnya.
-            </p>
-          ) : (
-            <p className="text-muted-foreground text-sm">
-              Sisa tagihan {formatCurrency(outstanding)}.
-            </p>
-          ))}
-      </section>
+        <BookingDetailHeader
+          booking={booking}
+          outstanding={outstanding}
+          statusBlocked={statusBlocked}
+          hasActions={hasActions}
+          canCheckIn={canCheckIn}
+          canComplete={canComplete}
+          canNoShow={canNoShow}
+          canPay={canPay}
+          isStatusMutating={isStatusMutating}
+          isPaymentMutating={isPaymentMutating}
+          onStatus={askStatus}
+          onPay={() => setPaymentOpen(true)}
+        />
+      </div>
 
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <div className="flex flex-col gap-5 lg:col-span-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Jadwal bermain</CardTitle>
-              <CardDescription>
-                Tipe dan unit yang dijamin untuk booking ini.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <p className="font-medium">{formatDate(booking.date)}</p>
-                <p className="text-muted-foreground text-sm">
-                  {booking.fieldType.name}, Lapangan {booking.fieldUnit.name}
-                </p>
-              </div>
-              <BookingSlotStrip sessions={booking.sessions} />
-            </CardContent>
-          </Card>
+          <BookingScheduleCard booking={booking} />
 
           <Card>
             <CardHeader>
@@ -234,66 +149,57 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
                 Kwitansi yang tercatat untuk booking ini.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4">
+            <CardContent className="flex flex-col gap-5">
+              <BookingPaymentStats
+                total={booking.totalPrice}
+                verified={verifiedPayments}
+                outstanding={outstanding}
+                minimumDownPayment={booking.minimumDownPayment}
+              />
               <BookingPaymentMeter
                 totalPrice={booking.totalPrice}
                 verified={verifiedPayments}
                 outstanding={outstanding}
               />
               <Separator />
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Kwitansi</TableHead>
-                    <TableHead>Waktu</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Nominal</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {booking.payments.map((payment) => (
-                    <TableRow key={payment.id}>
-                      <TableCell className="font-medium">
-                        {payment.receiptNumber}
-                      </TableCell>
-                      <TableCell>{formatDateTime(payment.createdAt)}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">
-                          {TRANSACTION_STATUS_LABELS[payment.status]}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {formatCurrency(payment.amount)}
-                      </TableCell>
+              {booking.payments.length === 0 ? (
+                <p className="text-muted-foreground flex items-center justify-center rounded-md border border-dashed py-6 text-sm">
+                  Belum ada kwitansi tercatat untuk booking ini.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Kwitansi</TableHead>
+                      <TableHead>Waktu</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Nominal</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                  </TableHeader>
+                  <TableBody>
+                    {booking.payments.map((payment) => (
+                      <TableRow key={payment.id}>
+                        <TableCell className="font-medium">
+                          {payment.receiptNumber}
+                        </TableCell>
+                        <TableCell>{formatDateTime(payment.createdAt)}</TableCell>
+                        <TableCell>
+                          <TransactionStatusBadge status={payment.status} />
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">
+                          {formatCurrency(payment.amount)}
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              )}
             </CardContent>
           </Card>
         </div>
 
         <div className="flex flex-col gap-5">
-          <Card>
-            <CardHeader>
-              <CardTitle>Pelanggan</CardTitle>
-              <CardDescription>
-                Kontak untuk follow-up langsung.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-1 text-sm">
-              <p>{customerTeam}</p>
-              <a
-                href={`tel:${booking.customer.phone}`}
-                className="font-medium hover:underline"
-              >
-                {booking.customer.phone}
-              </a>
-              <p className="text-muted-foreground text-xs">
-                Dibuat oleh {booking.createdBy}
-              </p>
-            </CardContent>
-          </Card>
+          <BookingContactCard booking={booking} />
 
           <Card>
             <CardHeader>
