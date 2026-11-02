@@ -20,7 +20,6 @@ model User {
   transactionsCreated  Transaction[]
   transactionsVerified Transaction[] @relation("transactionVerifiedBy")
   transactionsVoided   Transaction[] @relation("transactionVoidedBy")
-  reschedules   RescheduleHistory[]
   activities    ActivityLog[]
 
   @@map("users")
@@ -129,7 +128,6 @@ model Booking {
   updatedAt                 DateTime        @updatedAt
   sessions                  BookingSession[]
   transactions              Transaction[]
-  reschedules               RescheduleHistory[]
   activities                ActivityLog[]
 
   @@index([customerId])
@@ -177,27 +175,6 @@ model Transaction {
 
   @@index([bookingId])
   @@map("transactions")
-}
-
-model RescheduleHistory {
-  id               String   @id @default(cuid())
-  booking          Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  bookingId        String
-  reason           String
-  beforeDate       String
-  beforeFieldUnitId String
-  beforeSessions   Json     @default("[]")
-  beforeTotalPrice Int
-  afterDate        String
-  afterFieldUnitId String
-  afterSessions    Json     @default("[]")
-  afterTotalPrice  Int
-  rescheduledBy    User     @relation(fields: [rescheduledById], references: [id])
-  rescheduledById  String
-  createdAt        DateTime @default(now())
-
-  @@index([bookingId])
-  @@map("reschedule_histories")
 }
 
 model ActivityLog {
