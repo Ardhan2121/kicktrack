@@ -41,7 +41,8 @@ export function FieldPerformanceTable({ rows }: FieldPerformanceTableProps) {
       <CardContent>
         {display.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            Belum ada unit lapangan aktif.
+            Belum ada lapangan aktif. Tambahkan unit di menu Pengaturan
+            Lapangan.
           </p>
         ) : (
           <Table>

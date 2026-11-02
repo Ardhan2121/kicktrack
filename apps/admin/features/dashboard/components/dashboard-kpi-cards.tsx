@@ -44,24 +44,24 @@ export function DashboardKpiCards({ summary }: DashboardKpiCardsProps) {
       <StatCell
         label="Booking hari ini"
         value={String(summary.bookingCount)}
-        hint={`${summary.upcomingCount} akan main`}
+        hint={`${summary.upcomingCount} akan bermain`}
       />
       <StatCell
         label="Pembayaran bersih"
         value={money(summary.netPayments)}
-        hint="dibayar hari ini"
+        hint="total pembayaran hari ini"
       />
       <StatCell
         label="Okupansi hari ini"
         value={`${Math.round(summary.occupancy)}%`}
-        hint="jam terisi dari jam buka"
+        hint="persentase jam terisi dari jam operasional"
       />
       <div className="group/tagihan">
         <StatCell
           href="/reports"
           label="Sisa tagihan"
           value={money(summary.outstanding)}
-          hint={`${summary.outstandingCount} booking · perlu ditagih`}
+          hint={`${summary.outstandingCount} booking belum lunas · perlu ditindaklanjuti`}
         />
       </div>
     </div>

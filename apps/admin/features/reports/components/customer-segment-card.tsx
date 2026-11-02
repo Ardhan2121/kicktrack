@@ -31,7 +31,7 @@ export function CustomerSegmentCard({
       <CardHeader>
         <CardTitle>Segmen pelanggan</CardTitle>
         <CardDescription>
-          Segmen dinilai per akhir rentang, hanya booking selesai yang dihitung.
+          Segmen dievaluasi pada akhir periode, hanya dari booking selesai.
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">

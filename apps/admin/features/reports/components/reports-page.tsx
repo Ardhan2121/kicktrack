@@ -27,7 +27,7 @@ export function ReportsPage({ initialReport }: ReportsPageProps) {
         <p className="text-primary text-sm font-medium">
           {formatDate(report.range.start, "medium")} –{" "}
           {formatDate(report.range.end, "medium")}
-          {isValidating ? " · memeriksa…" : ""}
+          {isValidating ? " · Memperbarui…" : ""}
         </p>
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           Laporan venue
@@ -50,7 +50,7 @@ export function ReportsPage({ initialReport }: ReportsPageProps) {
 
       <PageSection
         title="Lapangan & pelanggan"
-        description="Revenue lapangan ikut tanggal bermain, segmen dihitung dari booking selesai."
+        description="Revenue lapangan dihitung berdasarkan tanggal bermain, segmen hanya dari booking selesai."
       >
         <div className="grid gap-4 xl:grid-cols-12">
           <FieldPerformanceTable rows={report.fieldRows} />

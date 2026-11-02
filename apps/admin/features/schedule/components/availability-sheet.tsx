@@ -30,7 +30,7 @@ import {
   SheetTitle,
 } from "@repo/ui/components/sheet";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 
 import {
   useVenueNow,
@@ -49,7 +49,7 @@ interface AvailabilitySheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function AvailabilitySheet({
+export const AvailabilitySheet = memo(function AvailabilitySheet({
   open,
   initialSelection,
   fields,
@@ -120,7 +120,7 @@ export function AvailabilitySheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-lg">
         <SheetHeader>
-          <SheetTitle>Cek slot dan harga</SheetTitle>
+          <SheetTitle>Cek Ketersediaan &amp; Harga</SheetTitle>
           <SheetDescription>
             Pengecekan tidak membuat booking dan tidak mengunci jadwal.
           </SheetDescription>
@@ -173,7 +173,7 @@ export function AvailabilitySheet({
                         return (
                           <SelectItem key={slot} value={slot} disabled={isPast}>
                             {slot}
-                            {isPast ? " (lewat)" : ""}
+                            {isPast ? " (sudah lewat)" : ""}
                           </SelectItem>
                         );
                       })}
@@ -295,7 +295,7 @@ export function AvailabilitySheet({
         <div className="flex flex-col gap-2 p-6">
           {quote?.isAvailable && availableUnit ? (
             <Button asChild>
-              <Link href={createBookingHref}>Lanjut buat booking</Link>
+              <Link href={createBookingHref}>Buat Booking</Link>
             </Button>
           ) : null}
           <Button
@@ -309,4 +309,4 @@ export function AvailabilitySheet({
       </SheetContent>
     </Sheet>
   );
-}
+});

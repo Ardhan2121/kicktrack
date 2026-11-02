@@ -44,10 +44,10 @@ export function PeriodTrendChart({ trend }: PeriodTrendChartProps) {
   return (
     <Card aria-label="Tren booking dan pembayaran per tanggal">
       <CardHeader>
-        <CardTitle>Booking vs pembayaran</CardTitle>
+        <CardTitle>Tren Booking vs Pembayaran</CardTitle>
         <CardDescription>
-          Nilai booking ikut tanggal bermain, pembayaran bersih ikut tanggal
-          transaksi.
+          Nilai booking dihitung berdasarkan tanggal bermain, pembayaran
+          bersih berdasarkan tanggal transaksi.
         </CardDescription>
       </CardHeader>
       <CardContent>

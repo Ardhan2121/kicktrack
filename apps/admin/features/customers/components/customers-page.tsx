@@ -119,7 +119,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
           <DataTableColumnHeader column={column} title="Kunjungan" />
         ),
         cell: ({ row }) =>
-          `${row.original.statistics.completedBookings} selesai`,
+          `${row.original.statistics.completedBookings} kunjungan selesai`,
       },
       {
         id: "payments",
@@ -133,7 +133,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
         id: "lastVisit",
         accessorFn: (customer) => customer.statistics.lastCompletedAt ?? "",
         header: ({ column }) => (
-          <DataTableColumnHeader column={column} title="Terakhir" />
+          <DataTableColumnHeader column={column} title="Kunjungan Terakhir" />
         ),
         cell: ({ row }) =>
           formatDateTime(row.original.statistics.lastCompletedAt),

@@ -35,8 +35,7 @@ export function PendingPayments({ rows }: PendingPaymentsProps) {
       <CardHeader>
         <CardTitle>Belum lunas hari ini</CardTitle>
         <CardDescription>
-          Tagih pas pelanggan dateng — tinggal nambahin payment di detail
-          booking.
+          Catat pembayaran melalui halaman detail booking saat pelanggan tiba.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -48,7 +47,7 @@ export function PendingPayments({ rows }: PendingPaymentsProps) {
               </EmptyMedia>
               <EmptyTitle>Booking hari ini semua lunas</EmptyTitle>
               <EmptyDescription>
-                Gak ada tagihan yang menunggu pembayaran.
+                Tidak ada tagihan yang menunggu pembayaran.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>

@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@repo/ui/components/select";
 import { CalendarSearch, ChevronLeft, ChevronRight } from "lucide-react";
+import { memo } from "react";
 
 import { addDays } from "../lib/schedule";
 
@@ -24,7 +25,7 @@ interface ScheduleToolbarProps {
   onCheckAvailability: () => void;
 }
 
-export function ScheduleToolbar({
+export const ScheduleToolbar = memo(function ScheduleToolbar({
   date,
   fieldTypeId,
   fieldTypes,
@@ -81,9 +82,9 @@ export function ScheduleToolbar({
         </Select>
         <Button type="button" onClick={onCheckAvailability}>
           <CalendarSearch data-icon="inline-start" />
-          Cek slot
+          Cek Ketersediaan
         </Button>
       </div>
     </div>
   );
-}
+});

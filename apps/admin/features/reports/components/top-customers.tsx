@@ -18,9 +18,9 @@ export function TopCustomers({
     <>
       <div className="bg-muted flex items-center justify-between gap-4 rounded-3xl p-4">
         <div>
-          <p className="text-sm font-medium">Repeat customer</p>
+          <p className="text-sm font-medium">Pelanggan Berulang</p>
           <p className="text-muted-foreground text-xs">
-            pelanggan dengan ≥2 booking selesai dalam rentang
+            memiliki minimal 2 booking selesai dalam periode ini
           </p>
         </div>
         <span className="text-2xl font-semibold tabular-nums">
@@ -42,7 +42,7 @@ export function TopCustomers({
               <p className="text-muted-foreground text-xs">
                 {customer.completedCount} selesai
                 {customer.favoriteUnit
-                  ? ` · favorit ${customer.favoriteUnit}`
+                  ? ` · lapangan favorit: ${customer.favoriteUnit}`
                   : ""}
               </p>
             </div>

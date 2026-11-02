@@ -16,6 +16,7 @@
     "@repo/ui": "*",
     "@teispace/next-themes": "^3.0.2",
     "lucide-react": "^1.49.0",
+    "motion": "^14.9.0",
     "next": "16.3.4",
     "react": "19.2.8",
     "react-dom": "19.2.8",

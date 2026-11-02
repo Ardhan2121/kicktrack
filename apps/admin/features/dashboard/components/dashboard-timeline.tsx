@@ -121,7 +121,8 @@ export function DashboardTimeline({
       <Card aria-label="Jadwal unit hari ini">
         <CardContent>
           <p className="text-muted-foreground text-sm">
-            Belum ada unit lapangan aktif.
+            Belum ada lapangan aktif. Tambahkan unit di menu Pengaturan
+            Lapangan.
           </p>
         </CardContent>
       </Card>

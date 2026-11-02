@@ -6,8 +6,20 @@ import type {
   ScheduleEntryStatus,
 } from "@repo/contracts/schedule";
 import { Badge } from "@repo/ui/components/badge";
+import { Button } from "@repo/ui/components/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@repo/ui/components/empty";
-import { Fragment, memo, useMemo, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
+import {
+  Fragment,
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import type { DateTimeParts } from "@/lib/datetime";
 import { BOOKING_STATUS_LABELS } from "@/lib/labels";
@@ -69,6 +81,9 @@ const statusDots: Record<ScheduleEntryStatus, string> = {
   completed: "bg-muted-foreground/40",
   "no-show": "bg-destructive/60",
 };
+
+const cellMotionBase =
+  "touch-manipulation transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
 
 const entryStatuses = Object.keys(statusStyles) as ScheduleEntryStatus[];
 
@@ -133,6 +148,87 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
 
     return result;
   }, [entries, slots]);
+
+  const reduceMotion = useReducedMotion();
+
+  const openMinutes =
+    slots.length > 0 ? parseTimeToMinutes(slots[0] ?? "08:00") : 0;
+  const nowMinute =
+    now && now.date === date ? parseTimeToMinutes(now.time) : null;
+  const nowFraction =
+    isPreview && nowMinute !== null && slots.length > 0
+      ? (nowMinute - openMinutes) / (slots.length * 60)
+      : null;
+  const showNowLine =
+    nowFraction !== null && nowFraction >= 0 && nowFraction <= 1;
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const lastScrollLeftRef = useRef(0);
+  const userScrolledRef = useRef(false);
+  const programmaticUntilRef = useRef(0);
+  const nowFractionRef = useRef(nowFraction);
+  nowFractionRef.current = nowFraction;
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollState = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 1);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 1);
+  }, []);
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (Date.now() > programmaticUntilRef.current) {
+      userScrolledRef.current = true;
+    }
+    lastScrollLeftRef.current = el.scrollLeft;
+    updateScrollState();
+  }, [updateScrollState]);
+
+  const setProgrammaticScroll = useCallback(
+    (left: number) => {
+      const el = scrollRef.current;
+      if (!el) return;
+      programmaticUntilRef.current = Date.now() + 700;
+      el.scrollTo({
+        left,
+        behavior: reduceMotion ? "auto" : "smooth",
+      });
+    },
+    [reduceMotion],
+  );
+
+  const scrollToColumns = useCallback(
+    (count: number) => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const columnWidth = (4.75 * 16);
+      setProgrammaticScroll(el.scrollLeft + count * columnWidth);
+    },
+    [setProgrammaticScroll],
+  );
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    if (userScrolledRef.current) {
+      el.scrollLeft = lastScrollLeftRef.current;
+      lastScrollLeftRef.current = el.scrollLeft;
+      updateScrollState();
+      return;
+    }
+    const fraction = nowFractionRef.current;
+    if (fraction !== null) {
+      const left = fraction * el.scrollWidth - el.clientWidth * 0.5;
+      setProgrammaticScroll(Math.max(0, left));
+    }
+    updateScrollState();
+    // Hanya jalankan saat tanggal berubah (bukan tiap tick jam)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [date]);
 
   if (slots.length === 0) {
     if (isPreview) {
@@ -213,10 +309,11 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
               ? "Waktu sudah lewat"
               : blockingEntry
                 ? `${blockingEntry.customerName} · ${blockingEntry.startTime}-${blockingEntry.endTime}`
-                : "Kosong · klik untuk lihat harga"
+                : "Kosong · klik untuk cek ketersediaan"
           }
           className={cn(
-            "flex h-14 min-w-0 flex-col items-center justify-center border-b border-l px-1 text-center text-xs transition-colors duration-75 first:border-l-0",
+            cellMotionBase,
+            "flex h-14 min-w-0 flex-col items-center justify-center border-b border-l px-1 text-center text-xs first:border-l-0",
             isAvailable &&
               !isSelected &&
               !isPast &&
@@ -286,7 +383,8 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
             title={`${entry.customerName} ${entry.startTime}-${entry.endTime} · ${statusLabels[entry.status]}`}
             aria-label={`${entry.customerName} ${entry.startTime}-${entry.endTime} ${statusLabels[entry.status]}`}
             className={cn(
-              "m-0.5 flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium transition-colors duration-75",
+              cellMotionBase,
+              "m-0.5 relative flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium",
               statusStyles[entry.status],
             )}
             onClick={() => onEntrySelect?.(entry)}
@@ -314,12 +412,13 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
           }
           title={isPast ? "Waktu sudah lewat" : undefined}
           className={cn(
-            "m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal transition-colors duration-75",
+            cellMotionBase.replace(" active:scale-[0.97]", ""),
+            "m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal",
             isPast
               ? "bg-muted/40 text-muted-foreground/60 cursor-not-allowed"
               : isSelected
-                ? "border-primary bg-primary/10 text-primary border-solid"
-                : "border-border text-muted-foreground/40 hover:border-muted-foreground/40",
+                ? "relative border-primary bg-primary/10 text-primary border-solid active:scale-[0.97]"
+                : "border-border text-muted-foreground/40 hover:border-muted-foreground/40 active:scale-[0.97]",
           )}
           onClick={() =>
             onSlotSelect?.({
@@ -330,6 +429,15 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
           }
         >
           {isPast ? "Lewat" : "Kosong"}
+          {isSelected ? (
+            <motion.span
+              aria-hidden
+              initial={reduceMotion ? false : { opacity: 0, scale: 1.25 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: "spring", stiffness: 500, damping: 28 }}
+              className="pointer-events-none absolute -inset-[3px] rounded-lg border-2 border-primary"
+            />
+          ) : null}
         </button>,
       );
     }
@@ -338,8 +446,32 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      {isSelect ? <SelectLegend /> : <PreviewLegend />}
+    <div key={date} className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        {isSelect ? <SelectLegend /> : <PreviewLegend />}
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-7"
+            disabled={!canScrollLeft}
+            aria-label="Geser jadwal ke kiri"
+            onClick={() => scrollToColumns(-3)}
+          >
+            <ChevronLeft />
+          </Button>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-7"
+            disabled={!canScrollRight}
+            aria-label="Geser jadwal ke kanan"
+            onClick={() => scrollToColumns(3)}
+          >
+            <ChevronRight />
+          </Button>
+        </div>
+      </div>
 
       <div className="flex overflow-hidden rounded-xl border">
         <div className="bg-background w-32 shrink-0 border-r">
@@ -365,9 +497,26 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
           ))}
         </div>
 
-        <div className="min-w-0 flex-1 overflow-x-auto overscroll-x-contain">
+        <div className="min-w-0 relative flex-1">
+          {canScrollLeft ? (
+            <div
+              aria-hidden
+              className="from-background pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r to-transparent"
+            />
+          ) : null}
+          {canScrollRight ? (
+            <div
+              aria-hidden
+              className="from-background pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l to-transparent"
+            />
+          ) : null}
           <div
-            className="grid"
+            ref={scrollRef}
+            onScroll={handleScroll}
+            className="overflow-x-auto overscroll-x-contain"
+          >
+          <div
+            className="relative grid"
             style={{
               gridTemplateColumns: `repeat(${slots.length}, minmax(4.75rem, 1fr))`,
               minWidth: `${slots.length * 4.75}rem`,
@@ -407,6 +556,31 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                 ))}
               </Fragment>
             ))}
+            {showNowLine ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute top-9 bottom-0 z-10"
+                style={{ left: `calc(${(nowFraction ?? 0) * 100}% - 1px)` }}
+              >
+                <div className="h-full w-0.5 bg-primary/70" />
+                <div className="absolute -top-1 left-1/2 -translate-x-1/2">
+                  <span className="relative block size-2 rounded-full bg-primary">
+                    {!reduceMotion ? (
+                      <motion.span
+                        className="absolute inset-0 rounded-full bg-primary/40"
+                        animate={{ scale: [1, 2.2], opacity: [0.6, 0] }}
+                        transition={{
+                          duration: 2,
+                          repeat: Infinity,
+                          ease: "easeOut",
+                        }}
+                      />
+                    ) : null}
+                  </span>
+                </div>
+              </div>
+            ) : null}
+          </div>
           </div>
         </div>
       </div>

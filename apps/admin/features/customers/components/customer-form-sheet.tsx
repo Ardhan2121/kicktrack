@@ -165,7 +165,7 @@ export function CustomerFormSheet({
                         }}
                       >
                         <UserRoundCheck data-icon="inline-start" />
-                        Pakai pelanggan ini
+                        Gunakan Pelanggan Ini
                       </Button>
                     </div>
                   ) : (

@@ -3,7 +3,8 @@
 import type { FieldsData } from "@repo/contracts/fields";
 import type { ScheduleEntry } from "@repo/contracts/schedule";
 import { Button } from "@repo/ui/components/button";
-import { useCallback, useMemo, useState } from "react";
+import { motion } from "motion/react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   useVenueNow,
@@ -23,15 +24,24 @@ import { AvailabilitySheet } from "./availability-sheet";
 import { ScheduleBookingSheet } from "./schedule-booking-sheet";
 import { ScheduleToolbar } from "./schedule-toolbar";
 import { SlotGrid } from "./slot-grid";
+import { SlotGridSkeleton } from "./slot-grid-skeleton";
 
 interface SchedulePageProps {
   initialFields: FieldsData;
 }
 
+// Identitas konstan supaya `?? []` tidak menciptakan array baru tiap render
+// (stabil untuk memo SlotGrid).
+const EMPTY_ENTRIES: ScheduleEntry[] = [];
+
 export function SchedulePage({ initialFields }: SchedulePageProps) {
   const venueSettings = useVenueSettingsRequired();
   const today = useVenueToday();
   const now = useVenueNow();
+  // Ref sinkron bareng `now` supaya callback seleksi tidak perlu dep `now`
+  // (identitas `now` berganti tiap menit dan memecah memo SlotGrid).
+  const nowRef = useRef(now);
+  nowRef.current = now;
   const [date, setDate] = useState(today);
   const [fieldTypeId, setFieldTypeId] = useState("all");
   const [selectedSlot, setSelectedSlot] = useState<SlotSelection>();
@@ -48,7 +58,17 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
     date,
     fieldTypeId: fieldTypeId !== "all" ? fieldTypeId : undefined,
   });
-  const entries = scheduleEntries ?? [];
+  const entries = scheduleEntries ?? EMPTY_ENTRIES;
+  const [loadedDate, setLoadedDate] = useState<string | null>(null);
+
+  const isScheduleReady = !isScheduleLoading && !isScheduleError;
+  useEffect(() => {
+    if (isScheduleReady) {
+      setLoadedDate(date);
+    }
+  }, [date, isScheduleReady]);
+
+  const isDateLoaded = loadedDate === date;
 
   const operatingHour = useMemo(() => {
     const weekday = getIsoWeekday(date);
@@ -73,14 +93,30 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
   const defaultTypeId =
     initialFields.types.find((type) => type.isActive)?.id ?? "all";
 
-  const selectSlot = useCallback(
-    (selection: SlotSelection) => {
-      if (now && isSlotInPast(date, selection.startTime, now)) return;
-      setSelectedSlot(selection);
-      setAvailabilityOpen(true);
-    },
-    [date, now],
+  const skeletonGroups = useMemo(
+    () =>
+      initialFields.types
+        .filter((type) => type.isActive)
+        .map((type) => ({
+          typeId: type.id,
+          unitCount: initialFields.units.filter(
+            (unit) =>
+              unit.fieldTypeId === type.id &&
+              (fieldTypeId === "all" ? unit.isActive : unit.fieldTypeId === fieldTypeId && unit.isActive),
+          ).length,
+        }))
+        .filter((group) => group.unitCount > 0),
+    [initialFields, fieldTypeId],
   );
+
+  const selectSlot = useCallback((selection: SlotSelection) => {
+    const currentNow = nowRef.current;
+    if (currentNow && isSlotInPast(date, selection.startTime, currentNow)) {
+      return;
+    }
+    setSelectedSlot(selection);
+    setAvailabilityOpen(true);
+  }, [date]);
 
   const selectEntry = useCallback((entry: ScheduleEntry) => {
     setSelectedEntry(entry);
@@ -131,11 +167,11 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           Jadwal Lapangan
         </h1>
-        <p className="text-muted-foreground text-sm">
-          {operatingHour && operatingHour.isOpen
-            ? `Operasional ${operatingHour.openTime}-${operatingHour.closeTime}`
-            : "Venue tutup"}
-        </p>
+          <p className="text-muted-foreground text-sm">
+            {operatingHour && operatingHour.isOpen
+              ? `Operasional ${operatingHour.openTime}-${operatingHour.closeTime} · klik blok untuk membuka detail booking`
+              : "Venue tutup — pilih tanggal lain untuk melihat jadwal"}
+          </p>
       </div>
 
       <ScheduleToolbar
@@ -147,11 +183,13 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
         onCheckAvailability={openAvailability}
       />
 
-      {isScheduleLoading ? (
-        <p className="text-muted-foreground text-sm">Memuat jadwal…</p>
-      ) : null}
       {isScheduleError ? (
-        <div className="flex flex-col gap-2 rounded-xl border border-dashed p-4">
+        <motion.div
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="flex flex-col gap-2 rounded-xl border border-dashed p-4"
+        >
           <p className="text-sm font-medium">Gagal memuat jadwal</p>
           <p className="text-muted-foreground text-sm">
             {(isScheduleError as Error)?.message ??
@@ -168,21 +206,23 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
           >
             Coba lagi
           </Button>
-        </div>
-      ) : null}
-
-      <SlotGrid
-        variant="preview"
-        date={date}
-        slots={slots}
-        now={now}
-        fieldTypes={initialFields.types}
-        fieldUnits={visibleUnits}
-        entries={entries}
-        selectedSlot={selectedSlot}
-        onSlotSelect={selectSlot}
-        onEntrySelect={selectEntry}
-      />
+        </motion.div>
+      ) : isDateLoaded && !isScheduleLoading ? (
+        <SlotGrid
+          variant="preview"
+          date={date}
+          slots={slots}
+          now={now}
+          fieldTypes={initialFields.types}
+          fieldUnits={visibleUnits}
+          entries={entries}
+          selectedSlot={selectedSlot}
+          onSlotSelect={selectSlot}
+          onEntrySelect={selectEntry}
+        />
+      ) : (
+        <SlotGridSkeleton slots={slots} typeGroups={skeletonGroups} />
+      )}
 
       <AvailabilitySheet
         open={availabilityOpen}

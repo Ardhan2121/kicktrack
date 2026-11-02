@@ -10,6 +10,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@repo/ui/components/sheet";
+import { memo } from "react";
 
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import { BookingStatusBadge } from "@/features/bookings/components/booking-status-badge";
@@ -21,7 +22,7 @@ interface ScheduleBookingSheetProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export function ScheduleBookingSheet({
+export const ScheduleBookingSheet = memo(function ScheduleBookingSheet({
   entry,
   unitName,
   open,
@@ -70,7 +71,8 @@ export function ScheduleBookingSheet({
               </div>
             </dl>
             <p className="text-muted-foreground text-sm">
-              Detail booking lengkap akan tersedia di halaman Detail Booking.
+              Buka halaman detail booking untuk melihat rincian dan aksi
+              selengkapnya.
             </p>
           </div>
         ) : null}
@@ -86,4 +88,4 @@ export function ScheduleBookingSheet({
       </SheetContent>
     </Sheet>
   );
-}
+});

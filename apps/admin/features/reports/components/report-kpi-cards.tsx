@@ -41,12 +41,12 @@ export function ReportKpiCards({
       <StatCell
         label="Nilai booking"
         value={money(summary.bookingValue)}
-        hint={`${summary.bookingCount} booking · ikut tanggal bermain`}
+        hint={`${summary.bookingCount} booking · berdasarkan tanggal bermain`}
       />
       <StatCell
         label="Pembayaran bersih"
         value={money(summary.netPayments)}
-        hint={`${summary.paymentCount} payment · ikut tanggal transaksi`}
+        hint={`${summary.paymentCount} transaksi · berdasarkan tanggal pembayaran`}
       />
       <StatCell
         label="Sisa tagihan"

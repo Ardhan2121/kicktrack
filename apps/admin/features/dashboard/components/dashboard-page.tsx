@@ -48,13 +48,13 @@ export function DashboardPage({ initialDashboard }: DashboardPageProps) {
         <div className="flex flex-col gap-1">
           <p className="text-primary text-sm font-medium">
             {dateLabel}
-            {isValidating ? " · memeriksa…" : ""}
+            {isValidating ? " · Memperbarui…" : ""}
           </p>
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
             Dashboard
           </h1>
           <p className="text-muted-foreground text-sm">
-            Aktivitas venue hari ini.
+            Ringkasan aktivitas dan performa venue hari ini.
           </p>
         </div>
         <Button asChild>
@@ -67,14 +67,14 @@ export function DashboardPage({ initialDashboard }: DashboardPageProps) {
 
       <PageSection
         title="Ikhtisar"
-        description="Angka sementar, masih bisa naik turun sampai hari berganti."
+        description="Data diperbarui secara bertahap hingga akhir hari."
       >
         <DashboardKpiCards summary={dashboard.summary} />
       </PageSection>
 
       <PageSection
         title="Jadwal hari ini"
-        description="Klik blok buat buka detail booking."
+        description="Klik blok untuk membuka detail booking."
         action={
           <div className="flex flex-wrap items-center gap-3">
             {LEGEND_ITEMS.map((item) => (
@@ -95,7 +95,7 @@ export function DashboardPage({ initialDashboard }: DashboardPageProps) {
         <DashboardTimeline timeline={dashboard.timeline} />
       </PageSection>
 
-      <PageSection title="Perlu perhatian">
+      <PageSection title="Perlu Tindakan">
         <div className="grid gap-4 xl:grid-cols-12">
           <PendingPayments rows={dashboard.pendingPayments} />
           <NextUpBooking nextUp={dashboard.nextUp} />

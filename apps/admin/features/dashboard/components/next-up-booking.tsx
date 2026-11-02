@@ -29,7 +29,9 @@ export function NextUpBooking({ nextUp }: NextUpBookingProps) {
     <Card aria-label="Booking berikutnya" className="xl:col-span-5">
       <CardHeader>
         <CardTitle>Booking berikutnya</CardTitle>
-        <CardDescription>Yang paling dekat waktunya hari ini.</CardDescription>
+        <CardDescription>
+          Booking berikutnya yang akan dimulai hari ini.
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {!nextUp ? (
@@ -40,7 +42,8 @@ export function NextUpBooking({ nextUp }: NextUpBookingProps) {
               </EmptyMedia>
               <EmptyTitle>Belum ada booking yang menunggu</EmptyTitle>
               <EmptyDescription>
-                Semua booking "booked" buat hari ini udah main atau belum ada.
+                Tidak ada booking berstatus Terjadwal yang akan dimulai hari
+                ini.
               </EmptyDescription>
             </EmptyHeader>
           </Empty>
@@ -65,7 +68,7 @@ export function NextUpBooking({ nextUp }: NextUpBookingProps) {
                     Sisa tagihan
                   </p>
                   <p className="text-muted-foreground text-xs">
-                    Bisa ditagih pas pelanggan dateng
+                    Ditagihkan saat pelanggan tiba di lokasi
                   </p>
                 </div>
                 <span className="text-lg font-semibold text-destructive tabular-nums">

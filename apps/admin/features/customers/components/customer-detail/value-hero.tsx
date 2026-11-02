@@ -80,7 +80,7 @@ export function ValueHero({ customer }: { customer: Customer }) {
       ? `Absen ${customer.statistics.noShows}× (${Math.round(insights.noShowRatioHistorical * 100)}% dari kunjungan terjadwal)`
       : "Belum pernah absen",
     customer.statistics.lastCompletedAt
-      ? `Terakhir main ${daysSinceLabel(customer.statistics.lastCompletedAt)} · ${formatDate(customer.statistics.lastCompletedAt)}`
+      ? `Terakhir bermain ${daysSinceLabel(customer.statistics.lastCompletedAt)} · ${formatDate(customer.statistics.lastCompletedAt)}`
       : "Belum ada kunjungan selesai",
   ];
 
@@ -90,7 +90,7 @@ export function ValueHero({ customer }: { customer: Customer }) {
         <StatCell
           label="Total pembayaran"
           value={formatCurrency(customer.statistics.netPayments)}
-          hint="termasuk DP berjalan"
+          hint="termasuk pembayaran DP"
         />
         <StatCell
           label="Kunjungan selesai"
@@ -113,7 +113,7 @@ export function ValueHero({ customer }: { customer: Customer }) {
           }
           hint={
             insights.avgGapDays === null
-              ? "butuh 2 kunjungan"
+              ? "perlu minimal 2 kunjungan"
               : "di antara kunjungan"
           }
         />
@@ -181,7 +181,7 @@ export function ValueHero({ customer }: { customer: Customer }) {
                         </span>
                         <span className="ml-auto font-medium tabular-nums">
                           {name === "kunjungan"
-                            ? `${value}× main`
+                            ? `${value}× kunjungan`
                             : formatCurrency(Number(value))}
                         </span>
                       </div>

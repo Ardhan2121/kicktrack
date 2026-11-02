@@ -74,7 +74,7 @@ export function DetailTabs({ customer }: { customer: Customer }) {
   return (
     <Tabs defaultValue="pola">
       <TabsList>
-        <TabsTrigger value="pola">Pola Main</TabsTrigger>
+        <TabsTrigger value="pola">Pola Bermain</TabsTrigger>
         <TabsTrigger value="finansial">Finansial</TabsTrigger>
         <TabsTrigger value="riwayat">Riwayat Booking</TabsTrigger>
         <TabsTrigger value="profil">Profil & Catatan</TabsTrigger>
