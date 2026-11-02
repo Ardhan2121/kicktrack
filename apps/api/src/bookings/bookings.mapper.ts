@@ -21,6 +21,13 @@ export interface BookingResponseRow {
     status: string;
     createdAt: Date;
   }[];
+  activities: {
+    id: string;
+    title: string;
+    description: string;
+    actorName: string;
+    createdAt: Date;
+  }[];
   createdBy: { name: string };
 }
 
@@ -54,7 +61,13 @@ export function toBooking(row: BookingResponseRow): Booking {
       status: payment.status as Booking["payments"][number]["status"],
       createdAt: payment.createdAt.toISOString(),
     })),
-    history: [],
+    history: row.activities.map((activity) => ({
+      id: activity.id,
+      title: activity.title,
+      description: activity.description,
+      actorName: activity.actorName,
+      createdAt: activity.createdAt.toISOString(),
+    })),
     createdBy: row.createdBy.name,
     createdAt: row.createdAt.toISOString(),
   };

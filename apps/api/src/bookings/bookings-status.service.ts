@@ -48,6 +48,7 @@ export class BookingsStatusService {
         fieldUnit: true,
         sessions: { orderBy: { startTime: "asc" } },
         transactions: { orderBy: { createdAt: "asc" } },
+        activities: { orderBy: { createdAt: "desc" } },
         createdBy: { select: { name: true } },
       },
     });
@@ -82,6 +83,7 @@ export class BookingsStatusService {
           fieldUnit: true,
           sessions: { orderBy: { startTime: "asc" } },
           transactions: { orderBy: { createdAt: "asc" } },
+          activities: { orderBy: { createdAt: "desc" } },
           createdBy: { select: { name: true } },
         },
       });

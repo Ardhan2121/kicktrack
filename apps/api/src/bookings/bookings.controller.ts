@@ -38,7 +38,7 @@ export class BookingsController {
     @Body(new ZodValidationPipe(createBookingSchema)) dto: CreateBookingRequest,
     @ActiveUser() user: JwtPayload,
   ): Promise<Booking> {
-    return this.bookings.create(dto, user.sub);
+    return this.bookings.create(dto, user.sub, user.name);
   }
 
   @Patch(":id/status")

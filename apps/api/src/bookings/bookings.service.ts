@@ -44,7 +44,11 @@ export class BookingsService {
     private readonly availability: AvailabilityService,
   ) {}
 
-  async create(input: CreateBookingRequest, actorId: string): Promise<Booking> {
+  async create(
+    input: CreateBookingRequest,
+    actorId: string,
+    actorName: string,
+  ): Promise<Booking> {
     const customer = await this.prisma.customer.findUnique({
       where: { id: input.customerId },
     });
@@ -93,7 +97,13 @@ export class BookingsService {
 
     for (let attempt = 1; ; attempt += 1) {
       try {
-        const created = await this.insertBooking(input, actorId, unitId, quote);
+        const created = await this.insertBooking(
+          input,
+          actorId,
+          actorName,
+          unitId,
+          quote,
+        );
         return toBooking(created as BookingResponseRow);
       } catch (error) {
         const target = isUniqueViolation(error);
@@ -120,6 +130,7 @@ export class BookingsService {
         fieldUnit: true,
         sessions: { orderBy: { startTime: "asc" } },
         transactions: { orderBy: { createdAt: "asc" } },
+        activities: { orderBy: { createdAt: "desc" } },
         createdBy: { select: { name: true } },
       },
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
@@ -136,6 +147,7 @@ export class BookingsService {
         fieldUnit: true,
         sessions: { orderBy: { startTime: "asc" } },
         transactions: { orderBy: { createdAt: "asc" } },
+        activities: { orderBy: { createdAt: "desc" } },
         createdBy: { select: { name: true } },
       },
     });
@@ -174,6 +186,7 @@ export class BookingsService {
   private insertBooking(
     input: CreateBookingRequest,
     actorId: string,
+    actorName: string,
     unitId: string,
     quote: AvailabilityResponse,
   ) {
@@ -212,6 +225,15 @@ export class BookingsService {
             verifiedAt: new Date(),
           },
         },
+        activities: {
+          create: {
+            title: "Booking dibuat",
+            description: `Dibuat via ${input.source}, DP awal Rp${input.paymentAmount}.`,
+            afterValue: { status: INITIAL_STATUS },
+            actorId,
+            actorName,
+          },
+        },
       },
       include: {
         customer: true,
@@ -219,6 +241,7 @@ export class BookingsService {
         fieldUnit: true,
         sessions: { orderBy: { startTime: "asc" } },
         transactions: { orderBy: { createdAt: "asc" } },
+        activities: { orderBy: { createdAt: "desc" } },
         createdBy: { select: { name: true } },
       },
     });
