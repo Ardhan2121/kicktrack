@@ -7,9 +7,11 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
+import { Kbd, KbdGroup } from "@repo/ui/components/kbd";
 import {
   Empty,
   EmptyContent,
@@ -126,6 +128,36 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
               isMutating={isMutating}
             />
           </CardContent>
+          <CardFooter className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+            <span className="font-medium text-foreground">Pintasan:</span>
+            <span className="flex items-center gap-1.5">
+              <KbdGroup>
+                <Kbd>Shift</Kbd>
+                <span>+</span>
+                <Kbd>Klik</Kbd>
+              </KbdGroup>
+              tambah rentang
+            </span>
+            <span className="flex items-center gap-1.5">
+              <KbdGroup>
+                <Kbd>Shift</Kbd>
+                <span>+</span>
+                <Kbd>Hover</Kbd>
+              </KbdGroup>
+              preview
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Kbd>Esc</Kbd> batalkan
+            </span>
+            <span className="flex items-center gap-1.5">
+              <KbdGroup>
+                <Kbd>Enter</Kbd>
+                <span>/</span>
+                <Kbd>Space</Kbd>
+              </KbdGroup>
+              edit terfokus
+            </span>
+          </CardFooter>
         </Card>
       </Tabs>
     </div>

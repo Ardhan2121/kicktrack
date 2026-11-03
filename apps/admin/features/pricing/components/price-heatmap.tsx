@@ -30,7 +30,8 @@ import {
 import { Progress } from "@repo/ui/components/progress";
 import { cn } from "cn";
 import { Loader2, PencilLine, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 
 import { PriceInput } from "@/components/price-input";
@@ -58,11 +59,6 @@ interface PriceHeatmapProps {
 
 type DraftMap = Record<string, Record<string, number>>;
 
-interface DragState {
-  anchorKey: string;
-  tailKey: string;
-}
-
 export function PriceHeatmap({
   fieldTypes,
   slots,
@@ -74,14 +70,16 @@ export function PriceHeatmap({
   const [activeTypeId, setActiveTypeId] = useState(fieldTypes[0]?.id ?? "");
   const [drafts, setDrafts] = useState<DraftMap>({});
   const [editingKey, setEditingKey] = useState<string>();
-  const [dragState, setDragState] = useState<DragState>();
   const [selectionKeys, setSelectionKeys] = useState<string[]>([]);
   const [batchPrice, setBatchPrice] = useState<number>();
   const [fillOpen, setFillOpen] = useState(false);
   const [fillPrice, setFillPrice] = useState<number>();
   const [pendingTypeId, setPendingTypeId] = useState<string>();
   const [focusedKey, setFocusedKey] = useState<string>();
-  const dragRef = useRef(false);
+  const [isShiftHeld, setIsShiftHeld] = useState(false);
+  const [anchorKey, setAnchorKey] = useState<string>();
+  const [hoverKey, setHoverKey] = useState<string>();
+  const reduceMotion = useReducedMotion();
 
   const columns = useMemo(
     () => unionHourColumns(operatingHours),
@@ -162,10 +160,10 @@ export function PriceHeatmap({
     [activeTypeId],
   );
 
-  const setKeysFromDrag = useCallback(
-    (drag: DragState) => {
-      const anchor = parseCellKey(drag.anchorKey);
-      const tail = parseCellKey(drag.tailKey);
+  const rangeKeys = useCallback(
+    (anchorKey: string, tailKey: string) => {
+      const anchor = parseCellKey(anchorKey);
+      const tail = parseCellKey(tailKey);
       const dayStart = Math.min(anchor.day, tail.day);
       const dayEnd = Math.max(anchor.day, tail.day);
       const firstHour =
@@ -184,47 +182,51 @@ export function PriceHeatmap({
           if (cell?.enabled) keys.push(cellKey(weekday, startTime));
         }
       }
-      setSelectionKeys(keys);
+      return keys;
     },
     [columns, grid],
   );
 
+  const previewAnchor = anchorKey ?? hoverKey;
+  const previewKeys = useMemo(() => {
+    if (!isShiftHeld || !previewAnchor || !hoverKey) return [];
+    return rangeKeys(previewAnchor, hoverKey);
+  }, [isShiftHeld, previewAnchor, hoverKey, rangeKeys]);
+
   useEffect(() => {
-    const keyFromPoint = (clientX: number, clientY: number): string | null =>
-      document
-        .elementFromPoint(clientX, clientY)
-        ?.closest<HTMLElement>("[data-cell-key]")?.dataset.cellKey ?? null;
-    const handleKeydown = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Shift") setIsShiftHeld(true);
       if (event.key === "Escape") {
-        dragRef.current = false;
-        setDragState(undefined);
+        event.preventDefault();
+        event.stopPropagation();
+        setIsShiftHeld(false);
+        setAnchorKey(undefined);
+        setHoverKey(undefined);
+        setSelectionKeys([]);
+        setBatchPrice(undefined);
       }
     };
-    const move = (event: PointerEvent) => {
-      if (!dragRef.current) return;
-      const key = keyFromPoint(event.clientX, event.clientY);
-      if (!key) return;
-      setDragState((prev) =>
-        prev && prev.tailKey !== key ? { ...prev, tailKey: key } : prev,
-      );
+    const handleKeyUp = (event: KeyboardEvent) => {
+      if (event.key === "Shift") {
+        setIsShiftHeld(false);
+        setAnchorKey(undefined);
+        setHoverKey(undefined);
+      }
     };
-    const up = () => {
-      if (!dragRef.current) return;
-      dragRef.current = false;
-      setDragState((prev) => {
-        if (prev) setKeysFromDrag(prev);
-        return undefined;
-      });
+    const handleBlur = () => {
+      setIsShiftHeld(false);
+      setAnchorKey(undefined);
+      setHoverKey(undefined);
     };
-    window.addEventListener("keydown", handleKeydown);
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up);
+    window.addEventListener("keydown", handleKeyDown, true);
+    window.addEventListener("keyup", handleKeyUp, true);
+    window.addEventListener("blur", handleBlur, true);
     return () => {
-      window.removeEventListener("keydown", handleKeydown);
-      window.removeEventListener("pointermove", move);
-      window.removeEventListener("pointerup", up);
+      window.removeEventListener("keydown", handleKeyDown, true);
+      window.removeEventListener("keyup", handleKeyUp, true);
+      window.removeEventListener("blur", handleBlur, true);
     };
-  }, [setKeysFromDrag]);
+  }, []);
 
   useEffect(() => {
     if (dirtyCount === 0) return;
@@ -243,15 +245,36 @@ export function PriceHeatmap({
   const handleCellPointerDown = (key: string, event: React.PointerEvent) => {
     const cell = grid.cells.get(key);
     if (!cell?.enabled) return;
-    if (event.shiftKey) {
-      dragRef.current = true;
+    if (event.shiftKey || isShiftHeld) {
+      event.preventDefault();
       setEditingKey(undefined);
-      setSelectionKeys([]);
-      setDragState({ anchorKey: key, tailKey: key });
+      if (!anchorKey) {
+        setAnchorKey(key);
+        setSelectionKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
+        setHoverKey(key);
+        return;
+      }
+      const range = rangeKeys(anchorKey, key);
+      setSelectionKeys((prev) => {
+        const next = new Set(prev);
+        range.forEach((item) => next.add(item));
+        return [...next];
+      });
+      setAnchorKey(key);
+      setHoverKey(key);
       return;
     }
+    setAnchorKey(undefined);
+    setHoverKey(undefined);
     setSelectionKeys([]);
     setEditingKey(key);
+  };
+
+  const handleCellPointerEnter = (key: string) => {
+    const cell = grid.cells.get(key);
+    if (!cell?.enabled || !isShiftHeld) return;
+    if (!anchorKey) setHoverKey(key);
+    else setHoverKey(key);
   };
 
   const applyBatch = () => {
@@ -538,8 +561,10 @@ export function PriceHeatmap({
                               intensity={cellIntensity(key)}
                               isDraft={key in typeDraft}
                               isSelected={selectionKeys.includes(key)}
+                              isPreview={previewKeys.includes(key)}
                               tabIndex={focusedKey === key || (focusedKey === undefined && key === firstEnabledKey) ? 0 : -1}
                               onPointerDown={handleCellPointerDown}
+                              onPointerEnter={handleCellPointerEnter}
                               onKeyDown={handleCellKeyDown}
                               onFocus={setFocusedKey}
                             />
@@ -560,37 +585,52 @@ export function PriceHeatmap({
         </div>
 
         <p className="text-muted-foreground text-xs">
-          Klik sel untuk mengubah satu jam. Tekan Shift lalu seret untuk
-          mengatur beberapa jam sekaligus. Jam tanpa tarif tidak dapat
-          dijadwalkan.
+          Jam tanpa tarif tidak dapat dijadwalkan.
         </p>
 
-        {selectionKeys.length > 0 ? (
-          <div className="bg-popover sticky bottom-4 z-20 mx-auto flex max-w-fit flex-wrap items-center gap-3 rounded-2xl border p-3 shadow-lg">
-            <span className="text-sm font-medium">
-              {selectionKeys.length} jam terpilih
-            </span>
-            <PriceInput
-              aria-label={`Harga untuk ${selectionKeys.length} jam terpilih`}
-              value={batchPrice}
-              onChange={setBatchPrice}
-              className="w-40"
-            />
-            <Button size="sm" onClick={applyBatch} disabled={batchPrice === undefined}>
-              Terapkan
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                setSelectionKeys([]);
-                setBatchPrice(undefined);
-              }}
+        <AnimatePresence>
+          {selectionKeys.length > 0 ? (
+            <motion.div
+              key="batch-bar"
+              initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 420, damping: 32 }}
+              className="bg-popover sticky bottom-4 z-20 mx-auto flex max-w-fit flex-wrap items-center gap-3 rounded-2xl border p-3 shadow-lg"
             >
-              Batal
-            </Button>
-          </div>
-        ) : null}
+              <motion.span
+                key={selectionKeys.length}
+                initial={reduceMotion ? false : { opacity: 0, y: -4 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 500, damping: 30 }}
+                className="text-sm font-medium"
+              >
+                {selectionKeys.length} jam terpilih
+              </motion.span>
+              <PriceInput
+                aria-label={`Harga untuk ${selectionKeys.length} jam terpilih`}
+                value={batchPrice}
+                onChange={setBatchPrice}
+                className="w-40"
+              />
+              <Button size="sm" onClick={applyBatch} disabled={batchPrice === undefined}>
+                Terapkan
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setSelectionKeys([]);
+                  setBatchPrice(undefined);
+                  setAnchorKey(undefined);
+                  setHoverKey(undefined);
+                }}
+              >
+                Batal
+              </Button>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       {editingCell ? (
@@ -642,8 +682,10 @@ interface HeatmapCellButtonProps {
   intensity?: number;
   isDraft: boolean;
   isSelected: boolean;
+  isPreview: boolean;
   tabIndex: number;
   onPointerDown: (key: string, event: React.PointerEvent) => void;
+  onPointerEnter: (key: string) => void;
   onKeyDown: (key: string, event: React.KeyboardEvent<HTMLElement>) => void;
   onFocus: (key: string) => void;
 }
@@ -654,8 +696,10 @@ function HeatmapCellButton({
   intensity,
   isDraft,
   isSelected,
+  isPreview,
   tabIndex,
   onPointerDown,
+  onPointerEnter,
   onKeyDown,
   onFocus,
 }: HeatmapCellButtonProps) {
@@ -682,17 +726,19 @@ function HeatmapCellButton({
           ? `${weekdayLabels[cell.day].long} ${formatHourLabel(cell.startTime)} — Rp${new Intl.NumberFormat("id-ID").format(value)}`
           : "Harga belum diatur"
       }
-      onPointerDown={(event) => onPointerDown(key, event)}
-      onKeyDown={(event) => onKeyDown(key, event)}
-      onFocus={() => onFocus(key)}
-      style={cellStyle}
-      className={cn(
-        "relative flex h-10 w-full min-w-14 cursor-pointer items-center justify-center rounded-md text-[11px] font-medium outline-2 outline-transparent transition-[background-color,outline-color,box-shadow] -outline-offset-2 hover:outline-primary/40",
-        value === undefined &&
-          "border-destructive/60 bg-destructive/5 border border-dashed text-destructive",
-        isSelected && "ring-2 ring-primary ring-offset-1",
-        isDraft && !isSelected && "ring-amber-500 ring-1",
-      )}
+       onPointerDown={(event) => onPointerDown(key, event)}
+       onPointerEnter={() => onPointerEnter(key)}
+       onKeyDown={(event) => onKeyDown(key, event)}
+       onFocus={() => onFocus(key)}
+       style={cellStyle}
+       className={cn(
+         "relative flex h-10 w-full min-w-14 cursor-pointer items-center justify-center rounded-md text-[11px] font-medium outline-2 outline-transparent transition-[background-color,outline-color,box-shadow,transform] duration-150 ease-out -outline-offset-2 hover:outline-primary/40 hover:scale-[1.03]",
+         value === undefined &&
+           "border-destructive/60 bg-destructive/5 border border-dashed text-destructive",
+         isSelected && "ring-2 ring-primary ring-offset-1",
+         isPreview && !isSelected && "ring-2 ring-primary/40 ring-offset-1 bg-primary/5",
+         isDraft && !isSelected && "ring-amber-500 ring-1",
+       )}
       aria-invalid={value === undefined}
     >
       {value !== undefined ? formatPriceCompact(value) : null}
