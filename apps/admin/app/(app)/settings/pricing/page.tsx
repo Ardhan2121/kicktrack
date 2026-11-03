@@ -8,7 +8,7 @@ import { requirePagePermission } from "@/lib/auth/page-guard";
 export default async function PricingRoute() {
   await requirePagePermission("pricing.manage");
   const [initialPricing, fields] = await Promise.all([
-    requestServer("/pricing-rules", pricingDataSchema),
+    requestServer("/pricing-slots", pricingDataSchema),
     requestServer("/fields", fieldsDataSchema),
   ]);
 

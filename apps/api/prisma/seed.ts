@@ -62,21 +62,56 @@ async function main() {
         units: {
           create: [{ name: "Lapangan 1" }],
         },
-        pricing: {
-          create: {
-            days: [1, 2, 3, 4, 5, 6, 7],
-            startTime: "08:00",
-            endTime: "22:00",
-            pricePerSession: 100000,
-          },
-        },
       },
     });
     console.log(
-      `Data contoh dibuat: tipe "${fieldType.name}" + 1 unit + tarif Rp100.000/sesi (08:00-22:00, setiap hari)`,
+      `Data contoh dibuat: tipe "${fieldType.name}" + 1 unit`,
     );
   } else {
     console.log("Tipe lapangan sudah ada, lewati data contoh");
+  }
+
+  const slotCount = await prisma.pricingSlot.count();
+  if (slotCount === 0) {
+    const storedSettings = await prisma.venueSettings.findFirst();
+    const hours = Array.isArray(storedSettings?.operatingHours)
+      ? (storedSettings?.operatingHours as Array<{
+          day: number;
+          isOpen: boolean;
+          openTime: string;
+          closeTime: string;
+        }>)
+      : operatingHours;
+    const fieldTypes = await prisma.fieldType.findMany();
+    const slots = fieldTypes.flatMap((fieldType) =>
+      hours
+        .filter((hour) => hour.isOpen)
+        .flatMap((hour) => {
+          const start = Number(hour.openTime.slice(0, 2));
+          const end = Number(hour.closeTime.slice(0, 2));
+          const cells: Array<{
+            fieldTypeId: string;
+            day: number;
+            startTime: string;
+            pricePerSession: number;
+          }> = [];
+          for (let current = start; current < end; current += 1) {
+            cells.push({
+              fieldTypeId: fieldType.id,
+              day: hour.day,
+              startTime: `${String(current).padStart(2, "0")}:00`,
+              pricePerSession: 100000,
+            });
+          }
+          return cells;
+        }),
+    );
+    await prisma.pricingSlot.createMany({ data: slots });
+    console.log(
+      `Grid tarif dibuat: ${slots.length} slot (Rp100.000/sesi sesuai jam operasional)`,
+    );
+  } else {
+    console.log(`Grid tarif sudah ada (${slotCount} slot), lewati`);
   }
 }
 

@@ -60,7 +60,7 @@ model FieldType {
   createdAt DateTime    @default(now())
   updatedAt DateTime    @updatedAt
   units     FieldUnit[]
-  pricing   PricingRule[]
+  pricing PricingSlot[]
   bookings  Booking[]
 
   @@map("field_types")
@@ -91,20 +91,17 @@ model VenueSettings {
   @@map("venue_settings")
 }
 
-model PricingRule {
-  id              String     @id @default(cuid())
-  fieldType       FieldType  @relation(fields: [fieldTypeId], references: [id])
+model PricingSlot {
+  id              String    @id @default(cuid())
+  fieldType       FieldType @relation(fields: [fieldTypeId], references: [id])
   fieldTypeId     String
-  days            Json       @default("[]")
+  day             Int
   startTime       String
-  endTime         String
   pricePerSession Int
-  isActive        Boolean    @default(true)
-  createdAt       DateTime   @default(now())
-  updatedAt       DateTime   @updatedAt
 
+  @@unique([fieldTypeId, day, startTime])
   @@index([fieldTypeId])
-  @@map("pricing_rules")
+  @@map("pricing_slots")
 }
 
 model Booking {

@@ -1,135 +1,117 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import type {
-  CreatePricingRuleInput,
-  UpdatePricingRuleInput,
+  PricingSlot,
+  UpsertPricingSlotsInput,
 } from "@repo/contracts/pricing";
-import type { StatusUpdate } from "@repo/contracts/shared/status";
 import type { Weekday } from "@repo/contracts/shared/weekday";
+import type { VenueOperatingHour } from "@repo/contracts/venue";
+import { weekdayLabels } from "@repo/contracts/weekdays";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 
-interface OverlapCheck {
-  fieldTypeId: string;
-  days: number[];
-  startTime: string;
-  endTime: string;
-  excludeId?: string;
+function toWeekday(day: number): Weekday {
+  return (day >= 1 && day <= 7 ? day : 1) as Weekday;
 }
 
 @Injectable()
 export class PricingService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async list(fieldTypeId?: string) {
-    const rules = await this.prisma.pricingRule.findMany({
-      where: fieldTypeId ? { fieldTypeId } : undefined,
-      orderBy: [{ fieldTypeId: "asc" }, { startTime: "asc" }],
+  async list(): Promise<PricingSlot[]> {
+    const slots = await this.prisma.pricingSlot.findMany({
+      orderBy: [
+        { fieldTypeId: "asc" },
+        { day: "asc" },
+        { startTime: "asc" },
+      ],
     });
-    return rules.map((rule) => this.toResponse(rule));
+    return slots.map((slot) => ({
+      id: slot.id,
+      fieldTypeId: slot.fieldTypeId,
+      day: toWeekday(slot.day),
+      startTime: slot.startTime,
+      pricePerSession: slot.pricePerSession,
+    }));
   }
 
-  async create(input: CreatePricingRuleInput) {
-    await this.ensureTypeExists(input.fieldTypeId);
-    await this.assertNoOverlap({ ...input });
-    const created = await this.prisma.pricingRule.create({
-      data: {
-        fieldTypeId: input.fieldTypeId,
-        days: input.days,
-        startTime: input.startTime,
-        endTime: input.endTime,
-        pricePerSession: input.pricePerSession,
-      },
-    });
-    return this.toResponse(created);
-  }
-
-  async update(id: string, input: UpdatePricingRuleInput) {
-    await this.ensureExists(id);
-    await this.ensureTypeExists(input.fieldTypeId);
-    await this.assertNoOverlap({ ...input, excludeId: id });
-    const updated = await this.prisma.pricingRule.update({
-      where: { id },
-      data: {
-        fieldTypeId: input.fieldTypeId,
-        days: input.days,
-        startTime: input.startTime,
-        endTime: input.endTime,
-        pricePerSession: input.pricePerSession,
-      },
-    });
-    return this.toResponse(updated);
-  }
-
-  async updateStatus(id: string, input: StatusUpdate) {
-    const existing = await this.ensureExists(id);
-    if (input.isActive && !existing.isActive) {
-      await this.assertNoOverlap({
-        fieldTypeId: existing.fieldTypeId,
-        days: this.toDays(existing.days),
-        startTime: existing.startTime,
-        endTime: existing.endTime,
-        excludeId: id,
-      });
-    }
-    const updated = await this.prisma.pricingRule.update({
-      where: { id },
-      data: { isActive: input.isActive },
-    });
-    return this.toResponse(updated);
-  }
-
-  private async assertNoOverlap(check: OverlapCheck) {
-    const candidates = await this.prisma.pricingRule.findMany({
-      where: {
-        fieldTypeId: check.fieldTypeId,
-        isActive: true,
-        ...(check.excludeId ? { id: { not: check.excludeId } } : {}),
-      },
-    });
-    for (const candidate of candidates) {
-      const candidateDays = this.toDays(candidate.days);
-      if (!candidateDays.some((day) => check.days.includes(day))) {
-        continue;
+  async upsert(
+    fieldTypeId: string,
+    input: UpsertPricingSlotsInput,
+  ): Promise<PricingSlot[]> {
+    await this.ensureTypeExists(fieldTypeId);
+    await this.assertWithinOperatingHours(input.slots);
+    await this.prisma.$transaction(async (tx) => {
+      for (const slot of input.slots) {
+        await tx.pricingSlot.upsert({
+          where: {
+            fieldTypeId_day_startTime: {
+              fieldTypeId,
+              day: slot.day,
+              startTime: slot.startTime,
+            },
+          },
+          create: {
+            fieldTypeId,
+            day: slot.day,
+            startTime: slot.startTime,
+            pricePerSession: slot.pricePerSession,
+          },
+          update: { pricePerSession: slot.pricePerSession },
+        });
       }
-      if (
-        check.startTime < candidate.endTime &&
-        candidate.startTime < check.endTime
-      ) {
-        throw new BadRequestException({
-          code: "PRICING_RULE_OVERLAP",
-          message:
-            "Aturan tarif bertumpuk dengan aturan aktif lain pada tipe dan hari yang sama.",
+    });
+    const inserted = await this.prisma.pricingSlot.findMany({
+      where: {
+        fieldTypeId,
+        OR: input.slots.map((slot) => ({
+          day: slot.day,
+          startTime: slot.startTime,
+        })),
+      },
+      orderBy: [{ day: "asc" }, { startTime: "asc" }],
+    });
+    return inserted.map((slot) => ({
+      id: slot.id,
+      fieldTypeId: slot.fieldTypeId,
+      day: toWeekday(slot.day),
+      startTime: slot.startTime,
+      pricePerSession: slot.pricePerSession,
+    }));
+  }
+
+  private async assertWithinOperatingHours(
+    slots: UpsertPricingSlotsInput["slots"],
+  ) {
+    if (slots.length === 0) return;
+    const settings = await this.prisma.venueSettings.findFirst();
+    const hours = this.toOperatingHours(settings?.operatingHours);
+    for (const slot of slots) {
+      const hour = hours.find((entry) => entry.day === slot.day);
+      const outside =
+        !hour ||
+        !hour.isOpen ||
+        slot.startTime < hour.openTime ||
+        slot.startTime >= hour.closeTime;
+      if (outside) {
+        throw new NotFoundException({
+          code: "PRICING_SLOTS_INVALID",
+          message: `Tarif ${weekdayLabels[toWeekday(slot.day)].short} pukul ${slot.startTime.replace(":", ".")} berada di luar jam operasional venue.`,
         });
       }
     }
   }
 
-  private toDays(value: unknown): number[] {
+  private toOperatingHours(value: unknown): VenueOperatingHour[] {
     return Array.isArray(value)
-      ? value.filter((day): day is number => typeof day === "number")
+      ? (value as VenueOperatingHour[]).filter(
+          (hour) =>
+            hour &&
+            typeof hour.day === "number" &&
+            typeof hour.isOpen === "boolean" &&
+            typeof hour.openTime === "string" &&
+            typeof hour.closeTime === "string",
+        )
       : [];
-  }
-
-  private toResponse<T extends { days: unknown }>(
-    row: T,
-  ): Omit<T, "days"> & { days: Weekday[] } {
-    const { days, ...rest } = row;
-    return { ...rest, days: this.toDays(days) as Weekday[] };
-  }
-
-  private async ensureExists(id: string) {
-    const found = await this.prisma.pricingRule.findUnique({ where: { id } });
-    if (!found) {
-      throw new NotFoundException({
-        code: "PRICING_RULE_NOT_FOUND",
-        message: "Aturan tarif tidak ditemukan.",
-      });
-    }
-    return found;
   }
 
   private async ensureTypeExists(fieldTypeId: string) {

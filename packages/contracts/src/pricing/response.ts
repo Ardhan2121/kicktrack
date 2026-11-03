@@ -4,31 +4,23 @@ import { errorSchema } from "@repo/contracts/base/error";
 import { weekdaySchema } from "@repo/contracts/shared/weekday";
 import { onTheHourTimeSchema } from "@repo/contracts/shared/time";
 
-export const pricingRuleSchema = z
-  .object({
-    id: z.string().min(1),
-    fieldTypeId: z.string().min(1),
-    days: z.array(weekdaySchema).min(1),
-    startTime: onTheHourTimeSchema,
-    endTime: onTheHourTimeSchema,
-    pricePerSession: z.number().int().positive(),
-    isActive: z.boolean(),
-  })
-  .refine((value) => value.endTime > value.startTime, {
-    message: "Jam selesai harus setelah jam mulai.",
-    path: ["endTime"],
-  });
-
-export const pricingDataSchema = z.object({
-  rules: z.array(pricingRuleSchema),
+export const pricingSlotSchema = z.object({
+  id: z.string().min(1),
+  fieldTypeId: z.string().min(1),
+  day: weekdaySchema,
+  startTime: onTheHourTimeSchema,
+  pricePerSession: z.number().int().positive(),
 });
 
-export type PricingRule = z.infer<typeof pricingRuleSchema>;
+export const pricingDataSchema = z.object({
+  slots: z.array(pricingSlotSchema),
+});
+
+export type PricingSlot = z.infer<typeof pricingSlotSchema>;
 export type PricingData = z.infer<typeof pricingDataSchema>;
 
 export const pricingErrorCodeSchema = z.enum([
-  "PRICING_RULE_OVERLAP",
-  "PRICING_RULE_NOT_FOUND",
+  "PRICING_SLOTS_INVALID",
   "FIELD_TYPE_NOT_FOUND",
 ]);
 

@@ -7,9 +7,11 @@ import type { PricingData } from "@repo/contracts/pricing";
 
 import { request } from "@/lib/api/client";
 
+export const PRICING_KEY = "/pricing-slots";
+
 export function usePricing(fallbackData?: PricingData) {
   const { data, error, isLoading, mutate } = useSWR<PricingData>(
-    "/pricing-rules",
+    PRICING_KEY,
     (path) => request(path, pricingDataSchema),
     { fallbackData },
   );

@@ -17,7 +17,7 @@ function mockPrisma(
   overrides: {
     fieldType?: Record<string, unknown>;
     venueSettings?: Record<string, unknown>;
-    pricingRule?: Record<string, unknown>;
+    pricingSlot?: Record<string, unknown>;
     fieldUnit?: Record<string, unknown>;
     bookingSession?: Record<string, unknown>;
   } = {},
@@ -39,18 +39,13 @@ function mockPrisma(
       }),
       ...overrides.venueSettings,
     },
-    pricingRule: {
+    pricingSlot: {
       findMany: vi.fn().mockResolvedValue([
-        {
-          fieldTypeId: "ft1",
-          isActive: true,
-          days: [6],
-          startTime: "08:00",
-          endTime: "22:00",
-          pricePerSession: 75000,
-        },
+        { day: 6, startTime: "15:00", pricePerSession: 75000 },
+        { day: 6, startTime: "16:00", pricePerSession: 75000 },
+        { day: 6, startTime: "17:00", pricePerSession: 75000 },
       ]),
-      ...overrides.pricingRule,
+      ...overrides.pricingSlot,
     },
     fieldUnit: {
       findMany: vi.fn().mockResolvedValue([{ id: "u1" }, { id: "u2" }]),
@@ -176,11 +171,11 @@ describe("AvailabilityService", () => {
 
   it("sesi tanpa tarif → tidak tersedia", async () => {
     const prisma = mockPrisma({
-      pricingRule: { findMany: vi.fn().mockResolvedValue([]) },
+      pricingSlot: { findMany: vi.fn().mockResolvedValue([]) },
     });
     const result = await new AvailabilityService(prisma).getAvailability(QUERY);
     expect(result.isAvailable).toBe(false);
-    expect(result.unavailableReason).toContain("tarif");
+    expect(result.unavailableReason).toContain("Tarif");
   });
 
   it("semua unit terisi → tidak tersedia tapi harga tetap dihitung", async () => {

@@ -1,9 +1,5 @@
 import { z } from "zod";
 
-import {
-  statusUpdateSchema,
-  type StatusUpdate,
-} from "@repo/contracts/shared/status";
 import { weekdaySchema } from "@repo/contracts/shared/weekday";
 import { onTheHourTimeSchema } from "@repo/contracts/shared/time";
 
@@ -17,24 +13,16 @@ const pricePerSessionSchema = z
       .positive("Harga harus lebih dari Rp0."),
   );
 
-export const createPricingRuleSchema = z
-  .object({
-    fieldTypeId: z.string().min(1, "Tipe lapangan wajib dipilih."),
-    days: z.array(weekdaySchema).min(1, "Pilih minimal satu hari."),
-    startTime: onTheHourTimeSchema,
-    endTime: onTheHourTimeSchema,
-    pricePerSession: pricePerSessionSchema,
-  })
-  .refine((value) => value.endTime > value.startTime, {
-    message: "Jam selesai harus setelah jam mulai.",
-    path: ["endTime"],
-  });
+export const pricingSlotInputSchema = z.object({
+  day: weekdaySchema,
+  startTime: onTheHourTimeSchema,
+  pricePerSession: pricePerSessionSchema,
+});
 
-export const updatePricingRuleSchema = createPricingRuleSchema;
+export const upsertPricingSlotsSchema = z.object({
+  slots: z.array(pricingSlotInputSchema).min(1, "Pilih minimal satu jam."),
+});
 
-export const pricingStatusUpdateSchema = statusUpdateSchema;
-
-export type CreatePricingRuleInput = z.infer<typeof createPricingRuleSchema>;
-export type PricingRuleFormValues = z.input<typeof createPricingRuleSchema>;
-export type UpdatePricingRuleInput = z.infer<typeof updatePricingRuleSchema>;
-export type PricingStatusUpdate = StatusUpdate;
+export type PricingSlotInput = z.infer<typeof pricingSlotInputSchema>;
+export type PricingSlotFormValues = z.input<typeof pricingSlotInputSchema>;
+export type UpsertPricingSlotsInput = z.infer<typeof upsertPricingSlotsSchema>;

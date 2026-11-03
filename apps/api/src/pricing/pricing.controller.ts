@@ -3,58 +3,37 @@ import {
   Controller,
   Get,
   Param,
-  Patch,
-  Post,
-  Query,
+  Put,
 } from "@nestjs/common";
 import {
-  createPricingRuleSchema,
-  pricingStatusUpdateSchema,
-  updatePricingRuleSchema,
-  type CreatePricingRuleInput,
+  upsertPricingSlotsSchema,
   type PricingData,
-  type PricingStatusUpdate,
-  type UpdatePricingRuleInput,
+  type PricingSlot,
+  type UpsertPricingSlotsInput,
 } from "@repo/contracts/pricing";
 
 import { Roles } from "../common/decorators/roles/roles.decorator.js";
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
 import { PricingService } from "./pricing.service.js";
 
-@Controller("pricing-rules")
+@Controller("pricing-slots")
 @Roles("owner")
 export class PricingController {
   constructor(private readonly pricing: PricingService) {}
 
   @Get()
-  async list(@Query("typeId") typeId?: string): Promise<PricingData> {
-    const rules = await this.pricing.list(typeId);
-    return { rules };
+  async list(): Promise<PricingData> {
+    const slots = await this.pricing.list();
+    return { slots };
   }
 
-  @Post()
-  create(
-    @Body(new ZodValidationPipe(createPricingRuleSchema))
-    body: CreatePricingRuleInput,
-  ) {
-    return this.pricing.create(body);
-  }
-
-  @Patch(":id")
-  update(
-    @Param("id") id: string,
-    @Body(new ZodValidationPipe(updatePricingRuleSchema))
-    body: UpdatePricingRuleInput,
-  ) {
-    return this.pricing.update(id, body);
-  }
-
-  @Patch(":id/status")
-  updateStatus(
-    @Param("id") id: string,
-    @Body(new ZodValidationPipe(pricingStatusUpdateSchema))
-    body: PricingStatusUpdate,
-  ) {
-    return this.pricing.updateStatus(id, body);
+  @Put(":fieldTypeId")
+  async upsert(
+    @Param("fieldTypeId") fieldTypeId: string,
+    @Body(new ZodValidationPipe(upsertPricingSlotsSchema))
+    body: UpsertPricingSlotsInput,
+  ): Promise<{ slots: PricingSlot[] }> {
+    const slots = await this.pricing.upsert(fieldTypeId, body);
+    return { slots };
   }
 }

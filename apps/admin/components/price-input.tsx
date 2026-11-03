@@ -11,6 +11,8 @@ interface PriceInputProps {
   value?: number;
   onChange?: (value: number | undefined) => void;
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
+  onKeyDown?: React.KeyboardEventHandler<HTMLInputElement>;
+  autoFocus?: boolean;
   name?: string;
   id?: string;
   placeholder?: string;

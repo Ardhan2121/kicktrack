@@ -1,61 +1,84 @@
-import type {
-  CreatePricingRuleInput,
-  PricingRule,
-} from "@repo/contracts/pricing";
+import type { PricingSlot } from "@repo/contracts/pricing";
+import type { VenueOperatingHour } from "@repo/contracts/venue";
 import {
   weekdayLabels,
   weekdays,
   type Weekday,
 } from "@repo/contracts/weekdays";
 
-type PricingRuleCandidate = CreatePricingRuleInput & {
-  id?: string;
-  isActive: boolean;
-};
+import { buildHourlySlots, parseTimeToMinutes } from "@/features/schedule/lib/schedule";
 
-export function formatPricingDays(days: Weekday[]): string {
-  const orderedDays = weekdays.filter((day) => days.includes(day));
-  if (orderedDays.length === weekdays.length) return "Setiap hari";
-
-  const groups: Weekday[][] = [];
-  for (const day of orderedDays) {
-    const previousDay = groups.at(-1)?.at(-1);
-    const isConsecutive =
-      previousDay !== undefined &&
-      weekdays.indexOf(day) === weekdays.indexOf(previousDay) + 1;
-
-    if (isConsecutive) groups.at(-1)?.push(day);
-    else groups.push([day]);
-  }
-
-  return groups
-    .map((group) => {
-      const [firstDay, ...remainingDays] = group;
-      if (!firstDay) return "";
-
-      if (group.length <= 2) {
-        return group.map((day) => weekdayLabels[day].short).join(", ");
-      }
-
-      const lastDay = remainingDays.at(-1) ?? firstDay;
-      return `${weekdayLabels[firstDay].short}-${weekdayLabels[lastDay].short}`;
-    })
-    .join(", ");
+export interface PricingCell {
+  day: Weekday;
+  startTime: string;
+  endTime: string;
+  enabled: boolean;
+  slotId?: string;
+  price?: number;
 }
 
-export function findOverlappingPricingRule(
-  rules: PricingRule[],
-  candidate: PricingRuleCandidate,
-): PricingRule | undefined {
-  if (!candidate.isActive) return undefined;
+export function cellKey(day: Weekday, startTime: string): string {
+  return `${day}:${startTime}`;
+}
 
-  return rules.find(
-    (rule) =>
-      rule.isActive &&
-      rule.id !== candidate.id &&
-      rule.fieldTypeId === candidate.fieldTypeId &&
-      rule.days.some((day) => candidate.days.includes(day)) &&
-      candidate.startTime < rule.endTime &&
-      candidate.endTime > rule.startTime,
+export function parseCellKey(key: string): { day: Weekday; startTime: string } {
+  const separatorIndex = key.indexOf(":");
+  if (separatorIndex === -1) return { day: 1 as Weekday, startTime: key };
+  const day = Number(key.slice(0, separatorIndex)) || 1;
+  return { day: day as Weekday, startTime: key.slice(separatorIndex + 1) };
+}
+
+export function unionHourColumns(
+  operatingHours: VenueOperatingHour[],
+): string[] {
+  const openDays = operatingHours.filter((hour) => hour.isOpen);
+  if (openDays.length === 0) return [];
+  const minOpen = openDays.map((hour) => hour.openTime).sort()[0] ?? "08:00";
+  const maxClose =
+    openDays.map((hour) => hour.closeTime).sort().at(-1) ?? "22:00";
+  return buildHourlySlots(minOpen, maxClose);
+}
+
+export function buildPricingGrid(
+  operatingHours: VenueOperatingHour[],
+  slots: PricingSlot[],
+): { columns: string[]; cells: Map<string, PricingCell> } {
+  const columns = unionHourColumns(operatingHours);
+  const cells = new Map<string, PricingCell>();
+  const slotByKey = new Map(
+    slots.map((slot) => [cellKey(slot.day, slot.startTime), slot]),
   );
+
+  for (const day of weekdays) {
+    const hour = operatingHours.find((entry) => entry.day === day);
+    for (const startTime of columns) {
+      const start = parseTimeToMinutes(startTime);
+      const enabled =
+        Boolean(hour?.isOpen) &&
+        start >= parseTimeToMinutes(hour?.openTime ?? "00:00") &&
+        start < parseTimeToMinutes(hour?.closeTime ?? "00:00");
+      const slot = slotByKey.get(cellKey(day, startTime));
+      cells.set(cellKey(day, startTime), {
+        day,
+        startTime,
+        endTime: `${String(Math.floor(start / 60) + 1).padStart(2, "0")}:00`,
+        enabled,
+        slotId: slot?.id,
+        price: slot?.pricePerSession,
+      });
+    }
+  }
+
+  return { columns, cells };
+}
+
+export function formatPriceCompact(value: number): string {
+  return new Intl.NumberFormat("id-ID", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  }).format(value);
+}
+
+export function dayLabel(day: Weekday, variant: "long" | "short") {
+  return weekdayLabels[day][variant];
 }

@@ -53,6 +53,14 @@ function buildSessions(
   pricing: PricingData,
 ): QuotedSession[] | null {
   const sessions: QuotedSession[] = [];
+  const priceByStart = new Map(
+    pricing.slots
+      .filter(
+        (slot) =>
+          slot.fieldTypeId === request.fieldTypeId && slot.day === weekday,
+      )
+      .map((slot) => [slot.startTime, slot.pricePerSession]),
+  );
 
   for (let index = 0; index < request.sessionCount; index += 1) {
     const sessionStart = minutesToTime(
@@ -60,20 +68,12 @@ function buildSessions(
     );
     const sessionEnd = minutesToTime(parseTimeToMinutes(sessionStart) + 60);
 
-    const rule = pricing.rules.find(
-      (candidate) =>
-        candidate.isActive &&
-        candidate.fieldTypeId === request.fieldTypeId &&
-        candidate.days.includes(weekday) &&
-        candidate.startTime <= sessionStart &&
-        candidate.endTime >= sessionEnd,
-    );
-
-    if (!rule) return null;
+    const price = priceByStart.get(sessionStart);
+    if (price === undefined) return null;
     sessions.push({
       startTime: sessionStart,
       endTime: sessionEnd,
-      pricePerSession: rule.pricePerSession,
+      pricePerSession: price,
     });
   }
 
@@ -120,7 +120,7 @@ export function calculateAvailabilityQuote(
       sessions: [],
       totalPrice: 0,
       minimumDownPayment: 0,
-      unavailableReason: "Ada sesi yang belum memiliki tarif aktif.",
+      unavailableReason: "Tarif untuk salah satu sesi belum diatur.",
     };
   }
 

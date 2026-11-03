@@ -26,6 +26,9 @@ function mockPrisma(overrides = {}) {
       update: vi.fn(),
       ...overrides,
     },
+    pricingSlot: {
+      deleteMany: vi.fn(),
+    },
   } as unknown as PrismaService;
 }
 

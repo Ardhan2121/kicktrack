@@ -11,7 +11,7 @@ import { venueNowParts } from "./venue-clock.js";
 
 const CLOSED_REASON = "Venue tutup pada tanggal tersebut.";
 const PAST_REASON = "Waktu mulai sudah lewat.";
-const NO_TARIFF_REASON = "Ada sesi yang belum memiliki tarif aktif.";
+const NO_TARIFF_REASON = "Tarif untuk salah satu sesi belum diatur.";
 const NO_UNIT_REASON =
   "Tidak ada unit yang tersedia selama seluruh sesi tersebut.";
 
@@ -29,12 +29,6 @@ function minutesToTime(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return `${String(hours).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
-}
-
-function toDays(value: unknown): number[] {
-  return Array.isArray(value)
-    ? value.filter((day): day is number => typeof day === "number")
-    : [];
 }
 
 function toOperatingHours(value: unknown): VenueOperatingHour[] {
@@ -174,27 +168,27 @@ export class AvailabilityService {
   private async quoteSessions(
     query: AvailabilityQuery,
   ): Promise<AvailabilitySession[] | null> {
-    const rules = await this.prisma.pricingRule.findMany({
-      where: { fieldTypeId: query.fieldTypeId, isActive: true },
+    const slots = await this.prisma.pricingSlot.findMany({
+      where: { fieldTypeId: query.fieldTypeId },
     });
     const weekday = getIsoWeekday(query.date);
+    const priceByStart = new Map(
+      slots
+        .filter((slot) => slot.day === weekday)
+        .map((slot) => [slot.startTime, slot.pricePerSession]),
+    );
     const sessions: AvailabilitySession[] = [];
     for (let index = 0; index < query.sessions; index += 1) {
       const sessionStart = minutesToTime(
         parseTimeToMinutes(query.startTime) + index * 60,
       );
       const sessionEnd = minutesToTime(parseTimeToMinutes(sessionStart) + 60);
-      const rule = rules.find(
-        (candidate) =>
-          toDays(candidate.days).includes(weekday) &&
-          candidate.startTime <= sessionStart &&
-          sessionEnd <= candidate.endTime,
-      );
-      if (!rule) return null;
+      const price = priceByStart.get(sessionStart);
+      if (price === undefined) return null;
       sessions.push({
         startTime: sessionStart,
         endTime: sessionEnd,
-        pricePerSession: rule.pricePerSession,
+        pricePerSession: price,
       });
     }
     return sessions;
