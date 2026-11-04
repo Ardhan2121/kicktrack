@@ -82,6 +82,7 @@ interface DataTableProps<TData extends RowData> {
   getRowId?: TableOptions<DataTableFeatures, TData>["getRowId"];
   toolbar?: (table: ReactTable<DataTableFeatures, TData>) => ReactNode;
   emptyState?: ReactNode;
+  onRowClick?: (row: TData) => void;
   isLoading?: boolean;
   loadingRowCount?: number;
   showPagination?: boolean;
@@ -121,6 +122,7 @@ function DataTable<TData extends RowData>({
   getRowId,
   toolbar,
   emptyState,
+  onRowClick,
   isLoading = false,
   loadingRowCount = 5,
   showPagination = true,
@@ -193,7 +195,11 @@ function DataTable<TData extends RowData>({
             ))
           ) : rows.length > 0 ? (
             rows.map((row) => (
-              <TableRow key={row.id}>
+              <TableRow
+                key={row.id}
+                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                className={onRowClick ? "cursor-pointer" : undefined}
+              >
                 {row.getVisibleCells().map((cell) => (
                   <TableCell key={cell.id}>
                     <table.FlexRender cell={cell} />

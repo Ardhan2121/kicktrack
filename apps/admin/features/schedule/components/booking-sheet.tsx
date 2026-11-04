@@ -28,7 +28,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@repo/ui/components/sheet";
-import { Minus, Plus, Save } from "lucide-react";
+import { Save } from "lucide-react";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -43,7 +43,9 @@ import { toastApiError } from "@/lib/api/error-toast";
 import { BOOKING_SOURCE_OPTIONS } from "@/lib/labels";
 
 import { useAvailability } from "../hooks/use-availability";
-import { minutesToTime, parseTimeToMinutes, MAX_SESSION_COUNT, type SlotSelection } from "../lib/schedule";
+import { minutesToTime, parseTimeToMinutes, type SlotSelection } from "../lib/schedule";
+
+import { CustomerPickerDialog } from "@/features/customers/components/customer-picker-dialog";
 
 interface BookingSheetProps {
   open: boolean;
@@ -67,9 +69,9 @@ export const BookingSheet = memo(function BookingSheet({
 }: BookingSheetProps) {
   const [customerId, setCustomerId] = useState("");
   const [source, setSource] = useState<BookingSource>("whatsapp");
-  const [sessionCount, setSessionCount] = useState(1);
   const [initialPayment, setInitialPayment] = useState(0);
   const [customerFormOpen, setCustomerFormOpen] = useState(false);
+  const [customerPickerOpen, setCustomerPickerOpen] = useState(false);
   const { customers: liveCustomers, mutate } = useCustomers(initialCustomers);
   const { saveCustomer: persistCustomer } = useCustomerMutations();
   const customers = liveCustomers ?? initialCustomers;
@@ -87,7 +89,6 @@ export const BookingSheet = memo(function BookingSheet({
       );
     setCustomerId(exists ? initialCustomerId : "");
     setSource("whatsapp");
-    setSessionCount(selection?.sessionCount ?? 1);
     setInitialPayment(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, selection, initialCustomerId]);
@@ -97,25 +98,24 @@ export const BookingSheet = memo(function BookingSheet({
     [customers],
   );
 
-  const quoteParams =
-    selection && sessionCount >= 1
-      ? {
-          fieldTypeId: selection.fieldTypeId,
-          date,
-          startTime: selection.startTime,
-          sessionCount,
-        }
-      : null;
+  const quoteParams = selection
+    ? {
+        fieldTypeId: selection.fieldTypeId,
+        date,
+        startTime: selection.startTime,
+        sessionCount: selection.sessionCount,
+      }
+    : null;
   const { quote, isLoading: isQuoteLoading } = useAvailability(quoteParams);
 
   useEffect(() => {
     if (!open || !quote?.isAvailable || quote.minimumDownPayment <= 0) return;
-    const key = `${date}-${selection?.fieldUnitId}-${selection?.startTime}-${sessionCount}`;
+    const key = `${date}-${selection?.fieldUnitId}-${selection?.startTime}-${selection?.sessionCount}`;
     if (lastAutofillKeyRef.current === key || initialPayment > 0) return;
     lastAutofillKeyRef.current = key;
     setInitialPayment(quote.minimumDownPayment);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, quote, sessionCount]);
+  }, [open, quote]);
 
   const selectedFieldType = selection
     ? fields.types.find((fieldType) => fieldType.id === selection.fieldTypeId)
@@ -123,9 +123,12 @@ export const BookingSheet = memo(function BookingSheet({
   const selectedUnitName = selection
     ? fields.units.find((unit) => unit.id === selection.fieldUnitId)?.name
     : undefined;
+  const selectedCustomer = customers.find(
+    (customer) => customer.id === customerId,
+  );
   const endTime = selection
     ? minutesToTime(
-        parseTimeToMinutes(selection.startTime) + sessionCount * 60,
+        parseTimeToMinutes(selection.startTime) + selection.sessionCount * 60,
       )
     : undefined;
 
@@ -138,12 +141,6 @@ export const BookingSheet = memo(function BookingSheet({
       initialPayment <= quote.totalPrice &&
       !isMutating,
   );
-
-  function changeSessionCount(delta: number) {
-    setSessionCount((current) =>
-      Math.min(Math.max(current + delta, 1), MAX_SESSION_COUNT),
-    );
-  }
 
   async function addCustomer(values: CustomerFormValues) {
     try {
@@ -178,7 +175,7 @@ export const BookingSheet = memo(function BookingSheet({
         fieldUnitId: selection.fieldUnitId,
         date,
         startTime: selection.startTime,
-        sessionCount,
+        sessionCount: selection.sessionCount,
         paymentAmount: initialPayment,
       });
       toast.success(`Booking ${booking.code} tersimpan.`, {
@@ -210,7 +207,7 @@ export const BookingSheet = memo(function BookingSheet({
           <SheetTitle>Booking Baru</SheetTitle>
           <SheetDescription>
             {selection && endTime
-              ? `${selectedUnitName ?? "Lapangan"} · ${selectedFieldType?.name ?? ""} · ${selection.startTime}-${endTime} (${sessionCount} sesi)`
+              ? `${selectedUnitName ?? "Lapangan"} · ${selectedFieldType?.name ?? ""} · ${selection.startTime}-${endTime} (${selection.sessionCount} sesi)`
               : "Pilih slot kosong pada jadwal untuk mulai booking."}
           </SheetDescription>
         </SheetHeader>
@@ -219,33 +216,12 @@ export const BookingSheet = memo(function BookingSheet({
             <FieldGroup>
               <Field>
                 <FieldLabel>Durasi bermain</FieldLabel>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label="Kurangi durasi"
-                    disabled={sessionCount <= 1}
-                    onClick={() => changeSessionCount(-1)}
-                  >
-                    <Minus />
-                  </Button>
-                  <span className="text-sm font-medium">
-                    {sessionCount} sesi · {sessionCount} jam
-                  </span>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label="Tambah durasi"
-                    disabled={sessionCount >= MAX_SESSION_COUNT}
-                    onClick={() => changeSessionCount(1)}
-                  >
-                    <Plus />
-                  </Button>
-                </div>
+                <p className="text-sm font-medium">
+                  {selection.sessionCount} sesi · {selection.startTime}-
+                  {endTime}
+                </p>
                 <FieldDescription>
-                  Satu sesi berdurasi satu jam dan dimulai pada jam penuh.
+                  Durasi mengikuti slot yang dipilih pada grid jadwal.
                 </FieldDescription>
               </Field>
 
@@ -302,30 +278,18 @@ export const BookingSheet = memo(function BookingSheet({
 
               <Field>
                 <FieldLabel htmlFor="booking-customer">Pelanggan</FieldLabel>
-                <div className="flex flex-col gap-2 sm:flex-row">
-                  <Select value={customerId} onValueChange={setCustomerId}>
-                    <SelectTrigger id="booking-customer" className="w-full">
-                      <SelectValue placeholder="Pilih pelanggan" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {activeCustomers.map((customer) => (
-                          <SelectItem key={customer.id} value={customer.id}>
-                            {customer.name} · {customer.teamName || customer.phone}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setCustomerFormOpen(true)}
-                  >
-                    <Plus data-icon="inline-start" />
-                    Pelanggan baru
-                  </Button>
-                </div>
+                <Button
+                  type="button"
+                  id="booking-customer"
+                  variant="outline"
+                  aria-label="Pilih pelanggan"
+                  className="w-full justify-start"
+                  onClick={() => setCustomerPickerOpen(true)}
+                >
+                  {selectedCustomer
+                    ? `${selectedCustomer.name} · ${selectedCustomer.teamName || selectedCustomer.phone}`
+                    : "Pilih pelanggan"}
+                </Button>
               </Field>
 
               <Field>
@@ -396,6 +360,13 @@ export const BookingSheet = memo(function BookingSheet({
           onOpenChange={setCustomerFormOpen}
           onSave={addCustomer}
           onUseExisting={selectExistingCustomer}
+        />
+        <CustomerPickerDialog
+          open={customerPickerOpen}
+          onOpenChange={setCustomerPickerOpen}
+          customers={activeCustomers}
+          onSelect={(customer) => setCustomerId(customer.id)}
+          onCreateNew={() => setCustomerFormOpen(true)}
         />
       </SheetContent>
     </Sheet>
