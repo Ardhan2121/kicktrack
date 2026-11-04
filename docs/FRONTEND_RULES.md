@@ -23,8 +23,10 @@ Komponen shadcn wajib digunakan untuk kebutuhan yang sudah memiliki padanan, ant
 | Tindakan              | `Button`                                                           |
 | Form control          | `Input`, `Select`, `Checkbox`, `Textarea`, atau komponen form lain |
 | Form layout           | `Field`, `FieldGroup`, dan `FieldSet`                              |
-| Data tabular          | `Table`                                                            |
+| Data tabular          | `Table`, atau `DataTable` untuk tabel dengan pencarian dan filter  |
 | Status                | `Badge`                                                            |
+| Info banner berjenjang| `Alert` dengan `AlertTitle` dan `AlertDescription`                 |
+| Pintasan keyboard     | `Kbd` dan `KbdGroup`                                               |
 | Loading               | `Skeleton` atau `Spinner`                                          |
 | Empty state           | `Empty`                                                            |
 | Pemisah               | `Separator`                                                        |
@@ -77,11 +79,13 @@ Pengecualian ini hanya berlaku untuk implementasi internal komponen hasil regist
 | Primitive dan komponen reusable domain-agnostic       | `packages/ui/src/components`              |
 | Hook UI reusable domain-agnostic                      | `packages/ui/src/hooks`                   |
 | Utility presentasional reusable                       | `packages/ui/src/lib`                     |
+| Komponen reusable lintas domain dalam satu app        | `apps/<app>/components`                   |
 | Komponen khusus domain                                | `apps/<app>/features/<domain>/components` |
 | Hook khusus domain                                    | `apps/<app>/features/<domain>/hooks`      |
 | Transformasi dan helper khusus domain                 | `apps/<app>/features/<domain>/lib`        |
-| Label, options filter, dan column tabel khusus domain | `apps/<app>/features/<domain>/constants`  |
-| Mock data khusus domain                               | `apps/<app>/features/<domain>/data`       |
+| Label dan options filter lintas domain                | `apps/<app>/lib/labels.ts`                |
+| Klien API, toast error, dan katalog pesan             | `apps/<app>/lib/api`                      |
+| Navigasi, permission, dan konfigurasi app             | `apps/<app>/config`                       |
 | Route dan page orchestration                          | `apps/<app>/app`                          |
 | Schema dan tipe kontrak                               | `packages/contracts`                      |
 
@@ -129,33 +133,29 @@ File page bertanggung jawab atas:
 
 Page tidak boleh menjadi tempat implementasi detail komponen domain yang besar.
 
-### 4.4 Constants feature
+### 4.4 Label dan constants
 
-- Setiap feature menyimpan label, options filter, dan column tabel di satu file: `apps/<app>/features/<domain>/constants/<domain>-labels.ts`.
-- Nama export memakai `UPPER_SNAKE_CASE`, misalnya `BOOKING_STATUS_LABELS`, `BOOKING_STATUS_OPTIONS`, dan `BOOKING_TABLE_COLUMN_LABELS`.
-- Options filter memakai bentuk `{ label, value }[]` dengan `as const`.
-- Label yang dipakai di dua tempat atau lebih (badge, filter, tabel) wajib diambil dari constants. Dilarang mendefinisikan ulang label yang sama secara inline di komponen.
+- Label status dan options filter lintas domain disimpan terpusat di `apps/admin/lib/labels.ts`, dengan helper `toOptions()` untuk membentuk `{ label, value }[]`.
+- Nama export memakai `UPPER_SNAKE_CASE`, misalnya `BOOKING_STATUS_LABELS`, `BOOKING_STATUS_OPTIONS`, dan `ENTITY_STATUS_LABELS`.
+- Label yang dipakai di dua tempat atau lebih (badge, filter, tabel) wajib diambil dari `labels.ts`. Dilarang mendefinisikan ulang label yang sama secara inline di komponen.
 - Feature boleh mengimpor constants milik feature lain jika labelnya identik (contoh: schedule memakai `BOOKING_STATUS_LABELS`). Dilarang menyalin isi yang sama ke file baru.
+- Helper transformasi dan konstanta yang hanya relevan untuk satu feature tetap ditempatkan di `apps/<app>/features/<domain>/lib`, misalnya `features/bookings/lib/payment-status.ts`.
 
-Contoh struktur:
+### 4.5 API dan mutasi data
 
-```text
-apps/admin/features/bookings/constants/booking-labels.ts
-apps/admin/features/customers/constants/customer-labels.ts
-apps/admin/features/employees/constants/employee-labels.ts
-apps/admin/features/fields/constants/field-labels.ts
-apps/admin/features/pricing/constants/pricing-labels.ts
-apps/admin/features/transactions/constants/transaction-labels.ts
-```
+Backend sudah terhubung. Mutasi data tidak boleh dipalsukan dengan state lokal:
 
-### 4.5 Mock backend
+- Fetching dan mutasi dilakukan melalui hook feature (`features/<domain>/hooks/use-*.ts`) yang membungkus klien API di `lib/api`.
+- Handler simpan, ubah, hapus, dan ubah status wajib memanggil API sungguhan, bukan `alert("TODO: ...")` atau `setState` palsu.
+- State murni tampilan tetap dikelola lokal, misalnya buka-tutup sheet dan dialog, tabs, serta filter lokal.
+- Authorization halaman memakai page guard (`lib/auth/page-guard.ts`) dan permission dari `config/authorization.ts` yang mencerminkan `@Roles()` backend.
 
-Selama backend belum tersedia, mutasi data dilarang dipalsukan:
+### 4.6 Konvensi animasi dan copywriting
 
-- State list dan detail bersifat read-only: `const [items] = useState(initialItems)`. Dilarang memakai `setState` untuk berpura-pura menyimpan, mengubah, atau menghapus data, termasuk membuat ID berbasis `Date.now()`.
-- Handler simpan, ubah, hapus, dan ubah status wajib memakai `alert("TODO: ... backend")`, misalnya `alert("TODO: simpan tarif ke backend")`.
-- State murni tampilan tetap diperbolehkan, misalnya buka-tutup sheet dan dialog, tabs, serta filter lokal.
-- Validasi lokal yang tidak membutuhkan server tetap berjalan, misalnya pengecekan tarif bertumpuk di pricing.
+- Setiap halaman admin memakai animasi reveal CSS murni dari `apps/admin/components/reveal.tsx` (`REVEAL_CLASS` dan `StaggerItem` dengan prop `delay` dalam detik). Stagger diatur manual mengikuti pola halaman dashboard, dan wajib tetap `motion-reduce:animate-none`.
+- Angka dan nominal uang yang ditonjolkan pada kartu KPI memakai animasi hitung: `CountingNumber` dari `packages/ui` dan pembungkus `CountingMoney` di `apps/admin/components`.
+- Copywriting kartu: deskripsi kartu adalah satu kalimat pendek yang menjelaskan isi atau konteks, bukan instruksi seperti "Klik X untuk Y". Instruksi interaksi diberikan lewat affordance UI (hint slot grid dengan `Kbd`), bukan kalimat panjang pada deskripsi.
+- Slot grid pada Jadwal adalah komponen interaktif dengan mikro-interaksi (press scale, hover, flash batch saat Shift+klik). Interaksinya terdokumentasi di hint bawah grid; jangan menduplikasi pola animasi tersebut ke komponen lain tanpa kebutuhan nyata.
 
 ## 5. API Komponen
 
@@ -197,7 +197,7 @@ Boundary mencakup:
 - Gunakan `safeParse` jika error perlu diubah menjadi feedback terstruktur.
 - Komponen presentasional menerima data yang sudah tervalidasi.
 - Type assertion dilarang digunakan untuk melewati validasi.
-- Mock data wajib memenuhi tipe hasil infer schema.
+- Response API wajib diparse dengan schema kontrak sebelum dipakai komponen.
 
 Contoh kontrak:
 
@@ -248,7 +248,6 @@ if (!result.success) {
 ### 6.4 Batas validasi frontend (UI-only)
 
 - Fokus frontend adalah membangun UI dan interaksi tampilan.
-- Mock data hanya untuk tampilan dan demo interaksi lokal.
 - Validasi frontend hanya boleh untuk constraint yang dapat diputuskan tanpa data server, misalnya:
   - Field wajib diisi.
   - Panjang minimal atau maksimal karakter.
@@ -383,7 +382,7 @@ Verifikasi manual wajib mencakup perilaku utama, state loading dan empty, naviga
 - [ ] `className` hanya digunakan untuk kebutuhan layout yang diperlukan?
 - [ ] Komponen domain ditempatkan di feature, bukan `packages/ui`?
 - [ ] Label, options, dan column tabel diambil dari `constants` feature, bukan definisi inline ganda?
-- [ ] Tidak ada mock penyimpanan (`setState` palsu / ID `Date.now()`), handler mutasi memakai `alert("TODO ...")`?
+- [ ] Mutasi data memanggil API sungguhan, tanpa mock penyimpanan (`setState` palsu / `alert("TODO ...")`)?
 - [ ] Shared UI bebas dari business rule dan dependency domain?
 - [ ] Kontrak lintas boundary menggunakan Zod?
 - [ ] Tipe kontrak diturunkan melalui `z.infer`?
