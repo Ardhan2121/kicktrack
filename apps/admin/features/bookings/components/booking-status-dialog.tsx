@@ -57,7 +57,7 @@ export function BookingStatusDialog({
               ? " DP terhangus dan slot dilepas."
               : ""}
             {needsPaid && outstanding > 0
-              ? ` Masih ada sisa ${formatCurrency(outstanding)}. Lunasi dulu sebelum lanjut.`
+              ? ` Masih ada sisa ${formatCurrency(outstanding)}.`
               : ""}
           </AlertDialogDescription>
         </AlertDialogHeader>

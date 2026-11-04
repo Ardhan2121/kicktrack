@@ -98,7 +98,7 @@ export function BookingPaymentSheet({
                 }}
               />
               <FieldDescription>
-                Terisi otomatis sebesar sisa tagihan untuk lunas penuh.
+                Maksimal sebesar sisa tagihan.
               </FieldDescription>
               <FieldError errors={error ? [{ message: error }] : []} />
             </Field>

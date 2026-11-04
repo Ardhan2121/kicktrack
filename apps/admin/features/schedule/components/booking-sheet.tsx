@@ -331,7 +331,7 @@ export const BookingSheet = memo(function BookingSheet({
             </FieldGroup>
           ) : (
             <p className="text-muted-foreground text-sm">
-              Tutup sheet ini, lalu klik slot kosong pada grid jadwal.
+              Belum ada slot yang dipilih di grid jadwal.
             </p>
           )}
         </div>
