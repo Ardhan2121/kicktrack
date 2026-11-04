@@ -165,6 +165,37 @@ describe("DashboardService", () => {
     });
   });
 
+  it("sesi no-show/cancelled tidak dihitung okupansi", async () => {
+    const prisma = mockPrisma({
+      bookingSession: {
+        findMany: vi.fn().mockResolvedValue([
+          session({ id: "s1", startTime: "08:00", endTime: "09:00" }),
+          session({
+            id: "s2",
+            startTime: "09:00",
+            endTime: "10:00",
+            booking: {
+              id: "b2",
+              code: "BK-0210-02",
+              status: "no-show",
+              totalPrice: 50_000,
+              fieldUnit: { name: "A1" },
+              customer: { name: "Falcon FC" },
+              transactions: [],
+            },
+          }),
+        ]),
+      },
+      fieldUnit: { findMany: vi.fn().mockResolvedValue([unitRow]) },
+      venueSettings: { findFirst: vi.fn().mockResolvedValue(venueSettings) },
+    });
+
+    const data = await new DashboardService(prisma).get({ date: "2026-10-02" });
+
+    // Hanya s1 (60 menit) dari kapasitas 120 menit.
+    expect(data.summary.occupancy).toBe(50);
+  });
+
   it("membalikkan timeline jadi kosong saat venue tutup dan tanpa session", async () => {
     const prisma = mockPrisma({
       venueSettings: {

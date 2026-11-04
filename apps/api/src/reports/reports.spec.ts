@@ -223,6 +223,67 @@ describe("ReportsService", () => {
     ]);
   });
 
+  it("booking cancelled tidak masuk nilai booking, dan sisa no-show/cancelled bukan piutang", async () => {
+    const prisma = mockPrisma({
+      booking: {
+        findMany: vi.fn().mockResolvedValue([
+          {
+            id: "b1",
+            code: "FUT-001",
+            date: "2026-09-02",
+            status: "cancelled",
+            totalPrice: 250_000,
+            fieldUnitId: "u1",
+            fieldUnit: { name: "A1" },
+            customer: { name: "Budi" },
+            sessions: [],
+            transactions: [{ status: "verified", type: "payment", amount: 125_000 }],
+          },
+          {
+            id: "b2",
+            code: "FUT-002",
+            date: "2026-09-02",
+            status: "no-show",
+            totalPrice: 200_000,
+            fieldUnitId: "u1",
+            fieldUnit: { name: "A1" },
+            customer: { name: "Esti" },
+            sessions: [],
+            transactions: [{ status: "verified", type: "payment", amount: 100_000 }],
+          },
+          {
+            id: "b3",
+            code: "FUT-003",
+            date: "2026-09-03",
+            status: "booked",
+            totalPrice: 100_000,
+            fieldUnitId: "u1",
+            fieldUnit: { name: "A1" },
+            customer: { name: "Cica" },
+            sessions: [{ fieldUnitId: "u1", date: "2026-09-03", startTime: "08:00", endTime: "09:00" }],
+            transactions: [],
+          },
+        ]),
+      },
+      venueSettings: { findFirst: vi.fn().mockResolvedValue(venueSettings) },
+      fieldUnit: { findMany: vi.fn().mockResolvedValue([unitRow]) },
+      customer: { findMany: vi.fn().mockResolvedValue([]) },
+    });
+    const service = new ReportsService(prisma);
+
+    const report = await service.get(query);
+
+    // b1 (cancelled) tidak pernah jadi; b2 (no-show) tetap dihitung nilainya.
+    expect(report.summary.bookingValue).toBe(300_000);
+    expect(report.summary.bookingCount).toBe(2);
+    // Sisa b1/b2 dihapus (DP hangus); piutang hanya dari b3.
+    expect(report.summary.outstanding).toBe(100_000);
+    expect(report.summary.outstandingCount).toBe(1);
+    expect(report.outstandingRows).toEqual([
+      expect.objectContaining({ code: "FUT-003", outstanding: 100_000 }),
+    ]);
+  });
+
   it("memvalidasi rentang: start di atas end ditolak kontrak", async () => {
     await expect(
       import("@repo/contracts/reports").then(({ reportQuerySchema }) =>

@@ -13,7 +13,11 @@ import type {
 import { Prisma } from "@prisma/client";
 
 import { PrismaService } from "../prisma/prisma.service.js";
-import { AvailabilityService } from "./availability.service.js";
+import {
+  AvailabilityService,
+  minutesToTime,
+  parseTimeToMinutes,
+} from "./availability.service.js";
 import {
   newBookingCode,
   newReceiptNumber,
@@ -200,6 +204,12 @@ export class BookingsService {
         fieldTypeId: input.fieldTypeId,
         fieldUnitId: unitId,
         date: input.date,
+        // Snapshot rentang sesi: quote tersedia berarti sesi berurut
+        // sessionCount jam mulai dari input.startTime.
+        startTime: input.startTime,
+        endTime: minutesToTime(
+          parseTimeToMinutes(input.startTime) + input.sessionCount * 60,
+        ),
         status: INITIAL_STATUS,
         totalPrice: quote.totalPrice,
         minimumDownPaymentPercent: quote.minimumDownPaymentPercent,

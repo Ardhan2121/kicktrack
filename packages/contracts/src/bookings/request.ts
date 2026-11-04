@@ -39,7 +39,7 @@ export const createBookingSchema = z.object({
 export type CreateBookingRequest = z.infer<typeof createBookingSchema>;
 
 export const bookingStatusTransitionSchema = z.object({
-  status: z.enum(["checked-in", "completed", "no-show"]),
+  status: z.enum(["checked-in", "completed", "no-show", "cancelled"]),
 });
 
 export type BookingStatusTransition = z.infer<

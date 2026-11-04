@@ -34,6 +34,7 @@ export const dashboardSummarySchema = z.object({
   /** Payment tidak-void yang transaksinya tercatat hari ini (tz venue). */
   netPayments: z.number().int().min(0),
   occupancy: z.number().min(0).max(100),
+  /** Sisa tagihan booking aktif; no-show & cancelled dihapus (DP hangus). */
   outstanding: z.number().int().min(0),
   outstandingCount: z.number().int().min(0),
 });
@@ -44,6 +45,7 @@ export const dashboardPendingRowSchema = z.object({
   customer: z.string().min(1),
   start: timeSchema,
   unitName: z.string().min(1),
+  /** Sisa tagihan booking "booked"/"checked-in"; DP hangus setelah batal/absen. */
   outstanding: z.number().int().min(0),
 });
 

@@ -9,18 +9,38 @@ import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { outstanding } from "./booking-money.js";
 import { type BookingResponseRow, toBooking } from "./bookings.mapper.js";
+import { venueNowParts } from "./venue-clock.js";
 
 const ALLOWED: Record<Booking["status"], BookingStatusTransition["status"][]> =
   {
-    booked: ["checked-in", "no-show"],
+    booked: ["checked-in", "no-show", "cancelled"],
     "checked-in": ["completed"],
     completed: [],
     "no-show": [],
+    cancelled: [],
   };
 
 const NEEDS_PAID: ReadonlySet<BookingStatusTransition["status"]> = new Set([
   "checked-in",
   "completed",
+]);
+
+/** Hanya boleh dieksekusi di tanggal booking itu sendiri (jam venue). */
+const DATE_GATED: ReadonlySet<BookingStatusTransition["status"]> = new Set([
+  "checked-in",
+  "no-show",
+]);
+
+/** Baru valid setelah sesi dimulai: check-in (sedang bermain) & absen. */
+const SESSION_GATED: ReadonlySet<BookingStatusTransition["status"]> = new Set([
+  "checked-in",
+  "no-show",
+]);
+
+/** Melepas slot: sesi dihapus supaya jam yang sama bisa di-rebook. */
+const RELEASES_SLOT: ReadonlySet<BookingStatusTransition["status"]> = new Set([
+  "no-show",
+  "cancelled",
 ]);
 
 export function isTransitionAllowed(
@@ -73,10 +93,42 @@ export class BookingsStatusService {
         });
       }
     }
+    if (DATE_GATED.has(input.status)) {
+      const settings = await this.prisma.venueSettings.findFirst();
+      const now = settings?.timezone
+        ? venueNowParts(settings.timezone)
+        : undefined;
+      if (now && row.date !== now.date) {
+        throw new BadRequestException({
+          code: "BOOKING_NOT_TODAY",
+          message: `Aksi ini hanya bisa dilakukan pada tanggal booking (${row.date}).`,
+        });
+      }
+      // Sisi awal disegel (check-in = sedang bermain), sisi akhir sengaja
+      // bebas di hari yang sama supaya kesiapan lupa check-in masih bisa
+      // dikoreksi staf.
+      const sessionStart = row.startTime ?? row.sessions.at(0)?.startTime;
+      if (
+        now &&
+        SESSION_GATED.has(input.status) &&
+        sessionStart &&
+        now.time < sessionStart
+      ) {
+        throw new BadRequestException({
+          code: "SESSION_NOT_STARTED",
+          message: `Sesi belum dimulai (mulai ${sessionStart}).`,
+        });
+      }
+    }
     const updated = await this.prisma.$transaction(async (tx) => {
       const next = await tx.booking.update({
         where: { id },
-        data: { status: input.status },
+        data: {
+          status: input.status,
+          ...(RELEASES_SLOT.has(input.status)
+            ? { sessions: { deleteMany: {} } }
+            : {}),
+        },
         include: {
           customer: true,
           fieldType: true,
@@ -91,7 +143,9 @@ export class BookingsStatusService {
         data: {
           bookingId: id,
           title: `Status → ${input.status}`,
-          description: `${row.status} menjadi ${input.status}.`,
+          description: RELEASES_SLOT.has(input.status)
+            ? `${row.status} menjadi ${input.status}. Slot dilepas; DP terhangus dan sisa tagihan dihapus.`
+            : `${row.status} menjadi ${input.status}.`,
           beforeValue: { status: row.status },
           afterValue: { status: input.status },
           actorId,

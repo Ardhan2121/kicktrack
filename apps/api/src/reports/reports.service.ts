@@ -245,7 +245,9 @@ export class ReportsService {
     units: ReportUnitRow[],
     operatingHours: VenueOperatingHour[],
   ): ReportSummary {
-    const bookingValue = bookings.reduce((sum, b) => sum + b.totalPrice, 0);
+    // Booking batal tidak pernah jadi: nilai dan jumlahnya tidak dihitung.
+    const activeBookings = bookings.filter((b) => b.status !== "cancelled");
+    const bookingValue = activeBookings.reduce((sum, b) => sum + b.totalPrice, 0);
     const paymentsInRange = transactions.filter(
       (t) =>
         toTzDate(t.createdAt, timezone) >= start &&
@@ -257,10 +259,16 @@ export class ReportsService {
     );
     const unitIds = new Set(units.map((u) => u.id));
 
+    // Sisa tagihan no-show/cancelled dihapus (DP hangus), bukan piutang.
     const outstandingBookings = bookings.filter((b) => {
       const paid = netPaid(b);
       const outstanding = b.totalPrice - paid;
-      return outstanding > 0 && unitIds.has(b.fieldUnitId);
+      return (
+        outstanding > 0 &&
+        unitIds.has(b.fieldUnitId) &&
+        b.status !== "cancelled" &&
+        b.status !== "no-show"
+      );
     });
     const outstanding = outstandingBookings.reduce(
       (sum, b) => sum + (b.totalPrice - netPaid(b)),
@@ -275,7 +283,7 @@ export class ReportsService {
 
     return {
       bookingValue,
-      bookingCount: bookings.length,
+      bookingCount: activeBookings.length,
       netPayments,
       paymentCount: paymentsInRange.length,
       outstanding: outstanding > 0 ? outstanding : 0,
@@ -293,6 +301,7 @@ export class ReportsService {
   ): ReportResponse["trend"] {
     const bookingByDate = new Map<string, number>();
     for (const booking of bookings) {
+      if (booking.status === "cancelled") continue;
       bookingByDate.set(
         booking.date,
         (bookingByDate.get(booking.date) ?? 0) + booking.totalPrice,
@@ -335,6 +344,7 @@ export class ReportsService {
     const bookingsByUnit = new Map<string, number>();
     const sessionsByUnit = new Map<string, number>();
     for (const booking of bookings) {
+      if (booking.status === "cancelled") continue;
       bookingsByUnit.set(
         booking.fieldUnitId,
         (bookingsByUnit.get(booking.fieldUnitId) ?? 0) + 1,
@@ -367,7 +377,11 @@ export class ReportsService {
         sessions: sessionsByUnit.get(unit.id) ?? 0,
         occupancy: Math.round(occupancy * 10) / 10,
         revenue: bookings
-          .filter((booking) => booking.fieldUnitId === unit.id)
+          .filter(
+            (booking) =>
+              booking.fieldUnitId === unit.id &&
+              booking.status !== "cancelled",
+          )
           .reduce((sum, booking) => sum + booking.totalPrice, 0),
       };
     });
@@ -441,7 +455,12 @@ export class ReportsService {
   }
 
   private buildOutstandingRows(bookings: ReportBookingRow[]) {
+    // Sisa tagihan no-show/cancelled dihapus (DP hangus), bukan piutang.
     return bookings
+      .filter(
+        (booking) =>
+          booking.status !== "cancelled" && booking.status !== "no-show",
+      )
       .map((booking) => {
         const paid = netPaid(booking);
         return {

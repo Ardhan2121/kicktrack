@@ -20,12 +20,12 @@ function getIsoWeekday(date: string): number {
   return day === 0 ? 7 : day;
 }
 
-function parseTimeToMinutes(value: string): number {
+export function parseTimeToMinutes(value: string): number {
   const [hours = 0, minutes = 0] = value.split(":").map(Number);
   return hours * 60 + minutes;
 }
 
-function minutesToTime(minutes: number): string {
+export function minutesToTime(minutes: number): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
   return `${String(hours).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
@@ -214,7 +214,11 @@ export class AvailabilityService {
       include: { booking: { select: { status: true } } },
     });
     const blocking: TakenSession[] = taken
-      .filter((session) => session.booking.status !== "no-show")
+      .filter(
+        (session) =>
+          session.booking.status !== "no-show" &&
+          session.booking.status !== "cancelled",
+      )
       .map((session) => ({
         fieldUnitId: session.fieldUnitId,
         startTime: session.startTime,

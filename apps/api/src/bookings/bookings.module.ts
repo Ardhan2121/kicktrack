@@ -7,10 +7,11 @@ import { ScheduleService } from "./schedule.service.js";
 import { BookingsController } from "./bookings.controller.js";
 import { BookingsService } from "./bookings.service.js";
 import { BookingsStatusService } from "./bookings-status.service.js";
+import { BookingsAutoReleaseService } from "./bookings-auto-release.service.js";
 
 @Module({
   controllers: [AvailabilityController, ScheduleController, BookingsController],
-  providers: [AvailabilityService, ScheduleService, BookingsService, BookingsStatusService],
+  providers: [AvailabilityService, ScheduleService, BookingsService, BookingsStatusService, BookingsAutoReleaseService],
   exports: [AvailabilityService, ScheduleService],
 })
 export class BookingsModule {}

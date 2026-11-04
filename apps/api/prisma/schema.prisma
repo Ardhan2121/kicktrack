@@ -115,6 +115,9 @@ model Booking {
   fieldUnit                 FieldUnit       @relation(fields: [fieldUnitId], references: [id])
   fieldUnitId               String
   date                      String
+  /// Snapshot jam sesi pertama-terakhir; bertahan walau sesi dilepas (cancel/no-show).
+  startTime                 String?
+  endTime                   String?
   status                    String
   totalPrice                Int
   minimumDownPaymentPercent Int

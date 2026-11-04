@@ -123,7 +123,11 @@ export class DashboardService {
 
     const spans = this.buildSpans(sessions);
     const bookedMinutes = sessions
-      .filter((session) => session.booking.status !== "no-show")
+      .filter(
+        (session) =>
+          session.booking.status !== "no-show" &&
+          session.booking.status !== "cancelled",
+      )
       .reduce(
         (sum, session) =>
           sum +

@@ -5,6 +5,9 @@ export interface BookingResponseRow {
   code: string;
   source: string;
   date: string;
+  /** Snapshot jam sesi pertama-terakhir; terisi untuk booking baru, null untuk data lama. */
+  startTime: string | null;
+  endTime: string | null;
   status: string;
   totalPrice: number;
   minimumDownPaymentPercent: number;
@@ -32,6 +35,22 @@ export interface BookingResponseRow {
 }
 
 export function toBooking(row: BookingResponseRow): Booking {
+  // Booking no-show/cancelled melepas sesinya (slot bebas di-rebook), jadi
+  // tampilan memakai snapshot rentang gabungan berharga total.
+  const sessions =
+    row.sessions.length > 0
+      ? row.sessions.map((session) => ({
+          startTime: session.startTime,
+          endTime: session.endTime,
+          pricePerSession: session.pricePerSession,
+        }))
+      : [
+          {
+            startTime: row.startTime ?? "00:00",
+            endTime: row.endTime ?? "00:00",
+            pricePerSession: row.totalPrice,
+          },
+        ];
   return {
     id: row.id,
     code: row.code,
@@ -45,11 +64,7 @@ export function toBooking(row: BookingResponseRow): Booking {
     fieldType: { id: row.fieldType.id, name: row.fieldType.name },
     fieldUnit: { id: row.fieldUnit.id, name: row.fieldUnit.name },
     date: row.date,
-    sessions: row.sessions.map((session) => ({
-      startTime: session.startTime,
-      endTime: session.endTime,
-      pricePerSession: session.pricePerSession,
-    })),
+    sessions,
     status: row.status as Booking["status"],
     totalPrice: row.totalPrice,
     minimumDownPaymentPercent: row.minimumDownPaymentPercent,

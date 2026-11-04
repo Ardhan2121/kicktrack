@@ -64,10 +64,14 @@ export class TransactionsService {
         message: "Booking tidak ditemukan.",
       });
     }
-    if (booking.status === "completed" || booking.status === "no-show") {
+    if (
+      booking.status === "completed" ||
+      booking.status === "no-show" ||
+      booking.status === "cancelled"
+    ) {
       throw new BadRequestException({
         code: "INVALID_STATUS_TRANSITION",
-        message: "Booking sudah selesai, tidak bisa tambah bayar.",
+        message: "Booking sudah selesai atau dibatalkan, tidak bisa tambah bayar.",
       });
     }
     const sisa = outstanding(booking.totalPrice, booking.transactions);
