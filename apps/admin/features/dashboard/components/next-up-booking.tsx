@@ -26,7 +26,7 @@ interface NextUpBookingProps {
 
 export function NextUpBooking({ nextUp }: NextUpBookingProps) {
   return (
-    <Card aria-label="Booking berikutnya" className="xl:col-span-5">
+    <Card aria-label="Booking berikutnya" className="h-full">
       <CardHeader>
         <CardTitle>Booking berikutnya</CardTitle>
         <CardDescription>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Button } from "@repo/ui/components/button";
 
 import { PageSection } from "@/components/page-section";
+import { StaggerItem } from "@/components/reveal";
 import type { DashboardResponse } from "@repo/contracts/dashboard";
 
 import {
@@ -44,63 +45,75 @@ export function DashboardPage({ initialDashboard }: DashboardPageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-8">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
-          <p className="text-primary text-sm font-medium">
-            {dateLabel}
-            {isValidating ? " · Memperbarui…" : ""}
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Dashboard
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Ringkasan aktivitas dan performa venue hari ini.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/schedule">
-            <Plus data-icon="inline-start" />
-            Buat Booking
-          </Link>
-        </Button>
-      </section>
-
-      <PageSection
-        title="Ikhtisar"
-        description="Data diperbarui secara bertahap hingga akhir hari."
-      >
-        <DashboardKpiCards summary={dashboard.summary} />
-      </PageSection>
-
-      <PageSection
-        title="Jadwal hari ini"
-        description="Klik blok untuk membuka detail booking."
-        action={
-          <div className="flex flex-wrap items-center gap-3">
-            {LEGEND_ITEMS.map((item) => (
-              <span
-                key={item.status}
-                className="text-muted-foreground flex items-center gap-1.5 text-xs"
-              >
-                <span
-                  className={cn("size-2.5 rounded-full", item.className)}
-                  aria-hidden
-                />
-                {BOOKING_STATUS_LABELS[item.status]}
-              </span>
-            ))}
+      <StaggerItem delay={0.05}>
+        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-1">
+            <p className="text-primary text-sm font-medium">
+              {dateLabel}
+              {isValidating ? " · Memperbarui…" : ""}
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              Dashboard
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Ringkasan aktivitas dan performa venue hari ini.
+            </p>
           </div>
-        }
-      >
-        <DashboardTimeline timeline={dashboard.timeline} />
-      </PageSection>
+          <Button asChild>
+            <Link href="/schedule">
+              <Plus data-icon="inline-start" />
+              Buat Booking
+            </Link>
+          </Button>
+        </section>
+      </StaggerItem>
 
-      <PageSection title="Perlu Tindakan">
-        <div className="grid gap-4 xl:grid-cols-12">
-          <PendingPayments rows={dashboard.pendingPayments} />
-          <NextUpBooking nextUp={dashboard.nextUp} />
-        </div>
-      </PageSection>
+      <StaggerItem delay={0.17}>
+        <PageSection
+          title="Ikhtisar"
+          description="Data diperbarui secara bertahap hingga akhir hari."
+        >
+          <DashboardKpiCards summary={dashboard.summary} />
+        </PageSection>
+      </StaggerItem>
+
+      <StaggerItem delay={0.29}>
+        <PageSection
+          title="Jadwal hari ini"
+          description="Klik blok untuk membuka detail booking."
+          action={
+            <div className="flex flex-wrap items-center gap-3">
+              {LEGEND_ITEMS.map((item) => (
+                <span
+                  key={item.status}
+                  className="text-muted-foreground flex items-center gap-1.5 text-xs"
+                >
+                  <span
+                    className={cn("size-2.5 rounded-full", item.className)}
+                    aria-hidden
+                  />
+                  {BOOKING_STATUS_LABELS[item.status]}
+                </span>
+              ))}
+            </div>
+          }
+        >
+          <DashboardTimeline timeline={dashboard.timeline} />
+        </PageSection>
+      </StaggerItem>
+
+      <StaggerItem delay={0.41}>
+        <PageSection title="Perlu Tindakan">
+          <div className="grid gap-4 xl:grid-cols-12">
+            <StaggerItem delay={0.61} className="xl:col-span-7">
+              <PendingPayments rows={dashboard.pendingPayments} />
+            </StaggerItem>
+            <StaggerItem delay={0.73} className="xl:col-span-5">
+              <NextUpBooking nextUp={dashboard.nextUp} />
+            </StaggerItem>
+          </div>
+        </PageSection>
+      </StaggerItem>
     </div>
   );
 }

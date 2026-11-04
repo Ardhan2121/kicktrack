@@ -7,6 +7,7 @@ import { Button } from "@repo/ui/components/button";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { StaggerItem } from "@/components/reveal";
 import {
   useVenueNow,
   useVenueToday,
@@ -217,27 +218,30 @@ export function SchedulePage({
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <div className="flex flex-col gap-1">
+      <StaggerItem delay={0.05} className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           Jadwal Lapangan
         </h1>
           <p className="text-muted-foreground text-sm">
             {operatingHour && operatingHour.isOpen
-              ? "Klik slot kosong untuk memilih · Shift + klik untuk memperpanjang durasi · klik slot yang dipilih untuk booking"
-              : "Venue tutup — pilih tanggal lain untuk melihat jadwal"}
+              ? "Peta booking dan okupansi lapangan pada tanggal terpilih."
+              : "Venue tidak beroperasi pada tanggal ini."}
           </p>
-      </div>
+      </StaggerItem>
 
-      <ScheduleToolbar
-        date={date}
-        fieldTypeId={fieldTypeId}
-        fieldTypes={initialFields.types}
-        onDateChange={changeDate}
-        onFieldTypeChange={changeFieldType}
-        bookingSummary={bookingSummary}
-        onOpenBooking={() => setBookingOpen(true)}
-      />
+      <StaggerItem delay={0.17}>
+        <ScheduleToolbar
+          date={date}
+          fieldTypeId={fieldTypeId}
+          fieldTypes={initialFields.types}
+          onDateChange={changeDate}
+          onFieldTypeChange={changeFieldType}
+          bookingSummary={bookingSummary}
+          onOpenBooking={() => setBookingOpen(true)}
+        />
+      </StaggerItem>
 
+      <StaggerItem delay={0.29}>
       {isScheduleError ? (
         <motion.div
           initial={{ opacity: 0, y: 6 }}
@@ -277,6 +281,7 @@ export function SchedulePage({
       ) : (
         <SlotGridSkeleton slots={slots} typeGroups={skeletonGroups} />
       )}
+      </StaggerItem>
 
       <BookingSheet
         open={bookingOpen}

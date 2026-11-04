@@ -7,6 +7,7 @@ import type {
 } from "@repo/contracts/schedule";
 import { Button } from "@repo/ui/components/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@repo/ui/components/empty";
+import { Kbd, KbdGroup } from "@repo/ui/components/kbd";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -67,8 +68,12 @@ const statusDots: Record<ScheduleEntryStatus, string> = {
   "no-show": "bg-destructive/60",
 };
 
+// Hover (warna) respons instan 100ms; press/release transform asimetris —
+// lepas dengan back-out overshoot agar terasa "bounce" (prinsip micro-interaction).
 const cellMotionBase =
-  "touch-manipulation transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-[0.97]";
+  "touch-manipulation [transition:background-color_100ms_ease-out,border-color_100ms_ease-out,color_100ms_ease-out,transform_300ms_cubic-bezier(0.34,1.56,0.64,1)]";
+
+const cellPress = "active:scale-[0.96]";
 
 const entryStatuses = Object.keys(statusStyles) as ScheduleEntryStatus[];
 
@@ -255,6 +260,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
             aria-label={`${entry.customerName} ${entry.startTime}-${entry.endTime} ${statusLabels[entry.status]}`}
             className={cn(
               cellMotionBase,
+              cellPress,
               "m-0.5 relative flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium",
               statusStyles[entry.status],
             )}
@@ -298,13 +304,18 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                 : undefined
           }
           className={cn(
-            cellMotionBase.replace(" active:scale-[0.97]", ""),
+            cellMotionBase,
             "m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal",
             isPast
               ? "bg-muted/40 text-muted-foreground/60 cursor-not-allowed"
-              : isSelected
-                ? "relative border-primary bg-primary/10 text-primary border-solid active:scale-[0.97]"
-                : "border-border text-muted-foreground/40 hover:border-muted-foreground/40 active:scale-[0.97]",
+              : isSelectionStart
+                ? // Cell awal: border transparan, ring animasi jadi satu-satunya border.
+                  cn(cellPress, "relative border-transparent bg-primary/10 text-primary")
+                : isSelected
+                  ? // Cell lanjutan dalam batch: tanpa ring luar agar tidak tabrakan
+                    // dengan tetangga; cukup border solid + flash menjalar.
+                    cn(cellPress, "relative border-primary bg-primary/10 text-primary")
+                  : cn(cellPress, "border-border text-muted-foreground/40 hover:border-muted-foreground/40"),
           )}
           onClick={(event) =>
             onSlotSelect(
@@ -322,13 +333,32 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
             : isPast
               ? "Lewat"
               : "Kosong"}
-          {isSelected ? (
+          {isSelectionStart ? (
             <motion.span
               aria-hidden
               initial={reduceMotion ? false : { opacity: 0, scale: 1.25 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ type: "spring", stiffness: 500, damping: 28 }}
+              transition={
+                reduceMotion
+                  ? { duration: 0.15 }
+                  : { type: "spring", stiffness: 380, damping: 18 }
+              }
               className="pointer-events-none absolute -inset-[3px] rounded-lg border-2 border-primary"
+            />
+          ) : null}
+          {isSelected && !isSelectionStart && !reduceMotion ? (
+            <motion.span
+              aria-hidden
+              initial={{ opacity: 0.5, scale: 0.9 }}
+              animate={{ opacity: 0, scale: 1 }}
+              transition={{
+                type: "spring",
+                stiffness: 380,
+                damping: 20,
+                // Batch (Shift+klik): flash "menjalar" dari slot awal.
+                delay: (index - selectedStartIndex) * 0.035,
+              }}
+              className="pointer-events-none absolute inset-0 rounded-md bg-primary/40"
             />
           ) : null}
         </button>,
@@ -474,6 +504,24 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
           </div>
           </div>
         </div>
+      </div>
+
+      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+        <span className="text-foreground font-medium">Pintasan:</span>
+        <span className="flex items-center gap-1.5">
+          <Kbd>Klik</Kbd> pilih slot
+        </span>
+        <span className="flex items-center gap-1.5">
+          <KbdGroup>
+            <Kbd>Shift</Kbd>
+            <span>+</span>
+            <Kbd>Klik</Kbd>
+          </KbdGroup>
+          perpanjang durasi
+        </span>
+        <span className="flex items-center gap-1.5">
+          <Kbd>Klik</Kbd> slot terpilih buka booking
+        </span>
       </div>
     </div>
   );

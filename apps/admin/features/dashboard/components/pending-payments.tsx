@@ -31,7 +31,7 @@ interface PendingPaymentsProps {
 
 export function PendingPayments({ rows }: PendingPaymentsProps) {
   return (
-    <Card aria-label="Tagihan booking hari ini" className="xl:col-span-7">
+    <Card aria-label="Tagihan booking hari ini" className="h-full">
       <CardHeader>
         <CardTitle>Belum lunas hari ini</CardTitle>
         <CardDescription>Menunggu pembayaran dari booking hari ini.</CardDescription>
