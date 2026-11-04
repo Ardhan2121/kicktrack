@@ -31,6 +31,8 @@ interface BookingPaymentStatsProps {
   verified: number;
   outstanding: number;
   minimumDownPayment: number;
+  /** No-show/cancelled: DP terhangus, sisa tidak lagi tertagih. */
+  released?: boolean;
 }
 
 export function BookingPaymentStats({
@@ -38,6 +40,7 @@ export function BookingPaymentStats({
   verified,
   outstanding,
   minimumDownPayment,
+  released = false,
 }: BookingPaymentStatsProps) {
   return (
     <div
@@ -52,13 +55,19 @@ export function BookingPaymentStats({
       <StatCell
         label="Terbayar"
         value={<CountingMoney value={verified} />}
-        hint="kwitansi tervalidasi"
+        hint={released ? "DP terhangus" : "kwitansi tervalidasi"}
       />
       <StatCell
-        label="Sisa tagihan"
+        label={released ? "Sisa dihapus" : "Sisa tagihan"}
         value={<CountingMoney value={outstanding} />}
-        hint={outstanding > 0 ? "belum terbayar" : "lunas penuh"}
-        destructive={outstanding > 0}
+        hint={
+          released
+            ? "tidak tertagih"
+            : outstanding > 0
+              ? "belum terbayar"
+              : "lunas penuh"
+        }
+        destructive={outstanding > 0 && !released}
         className="col-span-2 sm:col-span-1"
       />
     </div>

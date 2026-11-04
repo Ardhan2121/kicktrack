@@ -30,6 +30,7 @@ const LEGEND_ITEMS: Array<{
   { status: "booked", className: "bg-(--chart-2)" },
   { status: "completed", className: "bg-muted border border-border" },
   { status: "no-show", className: "bg-destructive/40" },
+  { status: "cancelled", className: "bg-muted border border-border" },
 ];
 
 interface DashboardPageProps {

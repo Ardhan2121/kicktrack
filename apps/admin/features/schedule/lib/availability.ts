@@ -142,6 +142,7 @@ export function calculateAvailabilityQuote(
           entry.date === request.date &&
           entry.fieldUnitId === unit.id &&
           entry.status !== "no-show" &&
+          entry.status !== "cancelled" &&
           entriesOverlap(
             entry.startTime,
             entry.endTime,

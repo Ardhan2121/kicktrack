@@ -28,6 +28,8 @@ function blockClass(status: TimelineEntry["status"]): string {
   if (status === "checked-in") return "bg-(--chart-1)/90 text-white";
   if (status === "booked") return "bg-(--chart-2)/90 text-white";
   if (status === "no-show") return "bg-destructive/10 text-destructive";
+  if (status === "cancelled")
+    return "bg-muted text-muted-foreground line-through";
   return "bg-muted text-muted-foreground";
 }
 

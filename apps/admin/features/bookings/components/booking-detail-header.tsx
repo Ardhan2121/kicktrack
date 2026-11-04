@@ -9,18 +9,24 @@ import {
 } from "@repo/ui/components/alert";
 import { Button } from "@repo/ui/components/button";
 import {
+  Ban,
   CircleAlert,
   CircleCheck,
+  Clock3,
   LogIn,
   UserX,
   Wallet,
 } from "lucide-react";
 
 import { CustomerAvatar } from "@/features/customers/components/customer-avatar";
-import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
+import {
+  useFormat,
+  useVenueNow,
+  useVenueToday,
+} from "@/features/venue/hooks/use-venue-datetime";
 import { formatCurrency } from "@/lib/utils";
 
-import { getPaymentStatus } from "../lib/payment-status";
+import { getPaymentStatus, isReleasedStatus } from "../lib/payment-status";
 import { BookingStatusBadge } from "./booking-status-badge";
 import { PaymentStatusBadge } from "./payment-status-badge";
 
@@ -32,6 +38,7 @@ interface BookingDetailHeaderProps {
   canCheckIn: boolean;
   canComplete: boolean;
   canNoShow: boolean;
+  canCancel: boolean;
   canPay: boolean;
   isStatusMutating: boolean;
   isPaymentMutating: boolean;
@@ -47,6 +54,7 @@ export function BookingDetailHeader({
   canCheckIn,
   canComplete,
   canNoShow,
+  canCancel,
   canPay,
   isStatusMutating,
   isPaymentMutating,
@@ -54,7 +62,20 @@ export function BookingDetailHeader({
   onPay,
 }: BookingDetailHeaderProps) {
   const { formatDateTime } = useFormat();
+  const today = useVenueToday();
+  const now = useVenueNow();
   const teamName = booking.customer.teamName || "Tanpa nama tim";
+  const released = isReleasedStatus(booking.status);
+  // Check-in & absen dibuka tepat saat sesi dimulai di tanggal booking
+  // (divalidasi juga di API); koreksi telat tetap bisa di hari yang sama.
+  const isBookingDay = booking.date === today;
+  const sessionStart = booking.sessions.at(0)?.startTime;
+  const sessionNotStarted =
+    isBookingDay &&
+    sessionStart != null &&
+    now != null &&
+    now.time < sessionStart;
+  const dayGated = canCheckIn || canNoShow;
 
   return (
     <section className="flex flex-col gap-5">
@@ -88,7 +109,12 @@ export function BookingDetailHeader({
           <div className="flex flex-wrap gap-2 lg:justify-end">
             {canCheckIn && (
               <Button
-                disabled={isStatusMutating}
+                disabled={isStatusMutating || !isBookingDay || sessionNotStarted}
+                title={
+                  isBookingDay && !sessionNotStarted
+                    ? undefined
+                    : "Bisa dibuka saat sesi dimulai"
+                }
                 onClick={() => onStatus("checked-in")}
               >
                 <LogIn data-icon="inline-start" />
@@ -107,7 +133,12 @@ export function BookingDetailHeader({
             {canNoShow && (
               <Button
                 variant="outline"
-                disabled={isStatusMutating}
+                disabled={isStatusMutating || !isBookingDay || sessionNotStarted}
+                title={
+                  isBookingDay && !sessionNotStarted
+                    ? undefined
+                    : "Bisa ditandai saat sesi dimulai"
+                }
                 onClick={() => onStatus("no-show")}
               >
                 <UserX data-icon="inline-start" />
@@ -124,22 +155,68 @@ export function BookingDetailHeader({
                 Catat pelunasan
               </Button>
             )}
+            {canCancel && (
+              <Button
+                variant="outline"
+                className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                disabled={isStatusMutating}
+                onClick={() => onStatus("cancelled")}
+              >
+                <Ban data-icon="inline-start" />
+                Batalkan
+              </Button>
+            )}
           </div>
         )}
       </div>
-      {outstanding > 0 && (
-        <Alert
-          variant={statusBlocked ? "destructive" : "default"}
-          className={statusBlocked ? undefined : "text-muted-foreground"}
-        >
-          {statusBlocked ? <CircleAlert aria-hidden /> : <Wallet aria-hidden />}
-          <AlertTitle>Sisa tagihan {formatCurrency(outstanding)}</AlertTitle>
-          <AlertDescription>
-            {statusBlocked
-              ? "Pelunasan penuh dibutuhkan untuk lanjut ke status berikutnya."
-              : "Kwitansi yang tercatat belum melunasi total booking."}
+      {dayGated && !isBookingDay && !released && (
+        <Alert className="px-3 py-2">
+          <Clock3 aria-hidden />
+          <AlertDescription className="text-foreground/80 text-xs">
+            Masuk dan absen hanya bisa dibuka pada tanggal booking (
+            {booking.date}).
           </AlertDescription>
         </Alert>
+      )}
+      {dayGated && isBookingDay && sessionNotStarted && !released && (
+        <Alert className="px-3 py-2">
+          <Clock3 aria-hidden />
+          <AlertDescription className="text-foreground/80 text-xs">
+            Masuk dan absen dibuka pukul {sessionStart}.
+          </AlertDescription>
+        </Alert>
+      )}
+      {released ? (
+        <Alert className="text-muted-foreground">
+          <Ban aria-hidden />
+          <AlertTitle>
+            {booking.status === "cancelled"
+              ? "Booking dibatalkan"
+              : "Pelanggan absen"}
+          </AlertTitle>
+          <AlertDescription>
+            DP terhangus, sisa tagihan dihapus, dan slot sudah dilepas.
+          </AlertDescription>
+        </Alert>
+      ) : (
+        outstanding > 0 && (
+          <Alert
+            variant={statusBlocked ? "destructive" : "default"}
+            className={statusBlocked ? undefined : "text-muted-foreground"}
+          >
+            {statusBlocked ? (
+              <CircleAlert aria-hidden />
+            ) : (
+              <Wallet aria-hidden />
+            )}
+            <AlertTitle>Sisa tagihan {formatCurrency(outstanding)}</AlertTitle>
+            <AlertDescription>
+              {statusBlocked
+                ? "Pelunasan penuh dibutuhkan untuk lanjut ke status berikutnya."
+                : "Kwitansi yang tercatat belum melunasi total booking."}
+            </AlertDescription>
+          </Alert>
+        )
       )}
     </section>
   );

@@ -42,7 +42,9 @@ export function getContiguousFreeSessions({
   const step = endIndex > startIndex ? 1 : -1;
   const unitEntries = entries.filter(
     (entry) =>
-      entry.fieldUnitId === fieldUnitId && entry.status !== "no-show",
+      entry.fieldUnitId === fieldUnitId &&
+      entry.status !== "no-show" &&
+      entry.status !== "cancelled",
   );
 
   let count = 1;

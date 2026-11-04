@@ -9,7 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
-import { CalendarDays, Check, Clock3, X } from "lucide-react";
+import { CalendarDays, Check, Clock3, X, Ban } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -60,6 +60,9 @@ export function CalendarUnitSection({ customer }: { customer: Customer }) {
             <Badge variant="destructive" role="listitem">
               <X aria-hidden className="size-3" /> Absen
             </Badge>
+            <Badge variant="outline" role="listitem">
+              <Ban aria-hidden className="size-3 text-muted-foreground" /> Batal
+            </Badge>
             <Badge variant="secondary" role="listitem">
               <Clock3 aria-hidden className="size-3" /> Mendatang
             </Badge>
@@ -102,22 +105,26 @@ export function CalendarUnitSection({ customer }: { customer: Customer }) {
                         type="button"
                         onClick={() => setSelectedDay(d)}
                         aria-pressed={selectedDay === d}
-                        aria-label={`${d}: ${st === "empty" ? "tanpa booking" : st === "completed" ? "selesai" : st === "noshow" ? "absen" : "mendatang"}`}
+                        aria-label={`${d}: ${st === "empty" ? "tanpa booking" : st === "completed" ? "selesai" : st === "noshow" ? "absen" : st === "cancelled" ? "batal" : "mendatang"}`}
                         title={d}
                         className={`focus-visible:ring-ring flex h-5 items-center justify-center rounded-[4px] border text-[9px] focus-visible:ring-2 focus-visible:outline-none ${
                           st === "completed"
                             ? "border-emerald-600/50 bg-emerald-500/25 text-emerald-800 dark:text-emerald-200"
                             : st === "noshow"
                               ? "border-destructive/60 bg-destructive/15 text-destructive [background-image:repeating-linear-gradient(45deg,transparent,transparent_3px,rgba(0,0,0,0.08)_3px,rgba(0,0,0,0.08)_4px)]"
-                              : st === "upcoming"
-                                ? "border-foreground/40 bg-background border-dashed"
-                                : "bg-muted/50 text-muted-foreground border-transparent"
+                              : st === "cancelled"
+                                ? "border-border bg-muted/60 text-muted-foreground"
+                                : st === "upcoming"
+                                  ? "border-foreground/40 bg-background border-dashed"
+                                  : "bg-muted/50 text-muted-foreground border-transparent"
                         }`}
                       >
                         {st === "completed" ? (
                           <Check aria-hidden className="size-3" />
                         ) : st === "noshow" ? (
                           <X aria-hidden className="size-3" />
+                        ) : st === "cancelled" ? (
+                          <Ban aria-hidden className="size-3" />
                         ) : st === "upcoming" ? (
                           <Clock3 aria-hidden className="size-3" />
                         ) : null}

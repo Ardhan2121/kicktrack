@@ -33,6 +33,7 @@ export const BOOKING_STATUS_LABELS: Record<ScheduleEntryStatus, string> = {
   "checked-in": "Masuk",
   completed: "Selesai",
   "no-show": "Absen",
+  cancelled: "Dibatalkan",
 };
 
 export const BOOKING_STATUS_OPTIONS = toOptions(BOOKING_STATUS_LABELS);
@@ -47,11 +48,12 @@ export const BOOKING_SOURCE_LABELS: Record<BookingSource, string> = {
 
 export const BOOKING_SOURCE_OPTIONS = toOptions(BOOKING_SOURCE_LABELS);
 
-export type PaymentSettlement = "partially_paid" | "paid";
+export type PaymentSettlement = "partially_paid" | "paid" | "written_off";
 
 export const PAYMENT_SETTLEMENT_LABELS: Record<PaymentSettlement, string> = {
   paid: "Lunas",
   partially_paid: "Belum lunas",
+  written_off: "Hangus",
 };
 
 export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {

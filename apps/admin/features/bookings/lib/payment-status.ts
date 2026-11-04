@@ -10,7 +10,13 @@ export function getNetPayments(booking: Booking): number {
     .reduce((total, payment) => total + payment.amount, 0);
 }
 
+/** Booking no-show/cancelled: DP hangus, sisa tagihan dihapus. */
+export function isReleasedStatus(status: Booking["status"]): boolean {
+  return status === "no-show" || status === "cancelled";
+}
+
 export function getPaymentStatus(booking: Booking): PaymentStatus {
+  if (isReleasedStatus(booking.status)) return "written_off";
   const net = getNetPayments(booking);
   if (net < booking.totalPrice) return "partially_paid";
   return "paid";

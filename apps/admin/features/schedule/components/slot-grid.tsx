@@ -56,6 +56,7 @@ const statusStyles: Record<ScheduleEntryStatus, string> = {
   "checked-in": "bg-emerald-600 text-white hover:bg-emerald-600/90",
   completed: "bg-muted text-muted-foreground hover:bg-muted/80",
   "no-show": "bg-destructive/15 text-destructive hover:bg-destructive/25",
+  cancelled: "bg-muted text-muted-foreground line-through hover:bg-muted/80",
 };
 
 const statusLabels: Record<ScheduleEntryStatus, string> =
@@ -66,6 +67,7 @@ const statusDots: Record<ScheduleEntryStatus, string> = {
   "checked-in": "bg-emerald-600",
   completed: "bg-muted-foreground/40",
   "no-show": "bg-destructive/60",
+  cancelled: "bg-muted-foreground/60",
 };
 
 // Hover (warna) respons instan 100ms; press/release transform asimetris —

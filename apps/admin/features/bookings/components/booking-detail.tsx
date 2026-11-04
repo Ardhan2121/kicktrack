@@ -32,7 +32,11 @@ import { useBooking } from "@/features/bookings/hooks/use-booking";
 import { useBookingActions } from "@/features/bookings/hooks/use-booking-actions";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import { BOOKING_STATUS_LABELS } from "@/lib/labels";
-import { getNetPayments, getOutstanding } from "../lib/payment-status";
+import {
+  getNetPayments,
+  getOutstanding,
+  isReleasedStatus,
+} from "../lib/payment-status";
 
 import { BookingActivityTimeline } from "./booking-activity-timeline";
 import { BookingContactCard } from "./booking-contact-card";
@@ -66,11 +70,13 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
   const canCheckIn = booking.status === "booked";
   const canComplete = booking.status === "checked-in";
   const canNoShow = booking.status === "booked";
+  const canCancel = booking.status === "booked";
   const canPay =
     outstanding > 0 &&
     (booking.status === "booked" || booking.status === "checked-in");
-  const hasActions = canCheckIn || canComplete || canNoShow || canPay;
+  const hasActions = canCheckIn || canComplete || canNoShow || canCancel || canPay;
   const statusBlocked = outstanding > 0 && (canCheckIn || canComplete);
+  const released = isReleasedStatus(booking.status);
 
   function askStatus(next: BookingStatusTransition["status"]) {
     setTarget(next);
@@ -90,6 +96,8 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
         useServerMessage: [
           "OUTSTANDING_PAYMENT_REQUIRED",
           "PAYMENT_EXCEEDS_TOTAL",
+          "BOOKING_NOT_TODAY",
+          "SESSION_NOT_STARTED",
         ],
         fallbackMessage: "Gagal ubah status. Silakan coba lagi.",
       });
@@ -131,6 +139,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
           canCheckIn={canCheckIn}
           canComplete={canComplete}
           canNoShow={canNoShow}
+          canCancel={canCancel}
           canPay={canPay}
           isStatusMutating={isStatusMutating}
           isPaymentMutating={isPaymentMutating}
@@ -156,11 +165,13 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
                 verified={verifiedPayments}
                 outstanding={outstanding}
                 minimumDownPayment={booking.minimumDownPayment}
+                released={released}
               />
               <BookingPaymentMeter
                 totalPrice={booking.totalPrice}
                 verified={verifiedPayments}
                 outstanding={outstanding}
+                released={released}
               />
               <Separator />
               {booking.payments.length === 0 ? (

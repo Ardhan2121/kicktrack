@@ -35,6 +35,7 @@ export function BookingStatusDialog({
   const net = getNetPayments(booking);
   const outstanding = Math.max(booking.totalPrice - net, 0);
   const needsPaid = target === "checked-in" || target === "completed";
+  const releasesSlot = target === "cancelled" || target === "no-show";
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -49,19 +50,27 @@ export function BookingStatusDialog({
             {target
               ? `Booking ${booking.code} dari ${BOOKING_STATUS_LABELS[booking.status]} menjadi ${BOOKING_STATUS_LABELS[target]}.`
               : `Booking ${booking.code}.`}
+            {target === "cancelled" && net > 0
+              ? ` Slot langsung dilepas dan DP ${formatCurrency(net)} tidak dikembalikan.`
+              : ""}
+            {target === "no-show"
+              ? " DP terhangus dan slot dilepas."
+              : ""}
             {needsPaid && outstanding > 0
               ? ` Masih ada sisa ${formatCurrency(outstanding)}. Lunasi dulu sebelum lanjut.`
               : ""}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
+          <AlertDialogCancel>
+            {releasesSlot ? "Jangan" : "Batal"}
+          </AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
               void onConfirm();
             }}
           >
-            Ya, lanjut
+            {releasesSlot ? "Ya, " + BOOKING_STATUS_LABELS[target] : "Ya, lanjut"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

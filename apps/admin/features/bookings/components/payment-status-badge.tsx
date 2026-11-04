@@ -1,5 +1,5 @@
 import { Badge } from "@repo/ui/components/badge";
-import { CircleCheck, Clock, type LucideIcon } from "lucide-react";
+import { CircleCheck, Clock, Flame, type LucideIcon } from "lucide-react";
 
 import {
   PAYMENT_SETTLEMENT_LABELS,
@@ -19,6 +19,10 @@ const PAYMENT_SETTLEMENT_CONFIG: Record<
     icon: Clock,
     className:
       "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300",
+  },
+  written_off: {
+    icon: Flame,
+    className: "border-border bg-muted text-muted-foreground",
   },
 };
 

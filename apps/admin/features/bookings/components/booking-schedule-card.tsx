@@ -20,6 +20,11 @@ interface BookingScheduleCardProps {
   booking: Booking;
 }
 
+function toMinutes(time: string): number {
+  const [hours = 0, minutes = 0] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
 export function BookingScheduleCard({ booking }: BookingScheduleCardProps) {
   const { formatDate } = useFormat();
   const firstSession = booking.sessions.at(0) ?? {
@@ -28,6 +33,13 @@ export function BookingScheduleCard({ booking }: BookingScheduleCardProps) {
     pricePerSession: 0,
   };
   const lastSession = booking.sessions.at(-1) ?? firstSession;
+  // Booking yang dilepas (batal/absen) tinggal satu span gabungan.
+  const spanHours = Math.max(
+    0,
+    Math.round(
+      (toMinutes(lastSession.endTime) - toMinutes(firstSession.startTime)) / 60,
+    ),
+  );
 
   return (
     <Card>
@@ -37,7 +49,7 @@ export function BookingScheduleCard({ booking }: BookingScheduleCardProps) {
           Tanggal, unit, dan slot yang dijamin untuk booking ini.
         </CardDescription>
         <CardAction>
-          <Badge>{booking.sessions.length} jam main</Badge>
+          <Badge>{spanHours} jam main</Badge>
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
@@ -48,8 +60,7 @@ export function BookingScheduleCard({ booking }: BookingScheduleCardProps) {
               {formatDate(booking.date, "fullWeekday")}
             </p>
             <p className="text-sm tabular-nums">
-              {firstSession.startTime}–{lastSession.endTime} ·{" "}
-              {booking.sessions.length} jam
+              {firstSession.startTime}–{lastSession.endTime} · {spanHours} jam
             </p>
           </div>
         </div>

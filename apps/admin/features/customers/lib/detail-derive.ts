@@ -220,7 +220,7 @@ export function buildHeatmap(bookings: CustomerBooking[]): {
   return { matrix, max };
 }
 
-export type DayStatus = "empty" | "completed" | "noshow" | "upcoming";
+export type DayStatus = "empty" | "completed" | "noshow" | "cancelled" | "upcoming";
 
 export function dayStatus(
   bookingsOnDay: CustomerBooking[],
@@ -228,6 +228,7 @@ export function dayStatus(
 ): DayStatus {
   if (bookingsOnDay.length === 0) return "empty";
   if (bookingsOnDay.some((b) => b.status === "no-show")) return "noshow";
+  if (bookingsOnDay.some((b) => b.status === "cancelled")) return "cancelled";
   if (
     bookingsOnDay.some(
       (b) =>

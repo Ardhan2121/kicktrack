@@ -1,6 +1,7 @@
 import type { ScheduleEntryStatus } from "@repo/contracts/schedule";
 import { Badge } from "@repo/ui/components/badge";
 import {
+  Ban,
   CalendarClock,
   CircleCheck,
   LogIn,
@@ -33,6 +34,10 @@ const BOOKING_STATUS_CONFIG: Record<
     icon: UserX,
     className:
       "border-red-500/40 bg-red-500/10 text-red-700 dark:text-red-300",
+  },
+  cancelled: {
+    icon: Ban,
+    className: "border-border bg-muted text-muted-foreground",
   },
 };
 
