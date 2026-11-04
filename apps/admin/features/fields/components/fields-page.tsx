@@ -9,12 +9,6 @@ import type {
 } from "@repo/contracts/fields";
 import { Button } from "@repo/ui/components/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-} from "@repo/ui/components/card";
-import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -153,18 +147,15 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
     if (!open) setStatusTarget(undefined);
   }
 
-  const activeUnitCount = fieldUnits.filter((unit) => unit.isActive).length;
-
   return (
-    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-5">
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1">
-          <p className="text-primary text-sm font-medium">Konfigurasi venue</p>
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
             Lapangan
           </h1>
           <p className="text-muted-foreground text-sm">
-            Kelola tipe lapangan dan unit fisik yang memiliki jadwal sendiri.
+            Kelola tipe lapangan dan unit fisik yang tersedia di venue Anda.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -181,15 +172,6 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
             Tambah tipe
           </Button>
         </div>
-      </section>
-
-      <section
-        className="grid gap-4 sm:grid-cols-3"
-        aria-label="Ringkasan lapangan"
-      >
-        <StatCard label="Tipe lapangan" value={fieldTypes.length} />
-        <StatCard label="Total unit" value={fieldUnits.length} />
-        <StatCard label="Unit aktif" value={activeUnitCount} />
       </section>
 
       {fieldTypes.length === 0 ? (
@@ -258,18 +240,5 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
         onConfirm={confirmStatusChange}
       />
     </div>
-  );
-}
-
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <Card size="sm">
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <p className="text-2xl font-semibold tracking-tight">{value}</p>
-      </CardContent>
-    </Card>
   );
 }

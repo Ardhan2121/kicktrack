@@ -17,13 +17,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@repo/ui/components/dropdown-menu";
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyTitle,
-} from "@repo/ui/components/empty";
 import { cn } from "@repo/ui/lib/utils";
 import {
   CircleCheck,
@@ -33,7 +26,7 @@ import {
   Plus,
 } from "lucide-react";
 
-import { EntityStatusBadge } from "@/features/shared/entity-status-badge";
+import { FieldSketch } from "./field-sketch";
 
 interface FieldTypeCardProps {
   fieldType: FieldType;
@@ -55,101 +48,96 @@ export function FieldTypeCard({
   onChangeUnitStatus,
 }: FieldTypeCardProps) {
   const TypeStatusIcon = fieldType.isActive ? CircleOff : CircleCheck;
+  const activeUnits = units.filter((unit) => unit.isActive).length;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{fieldType.name}</CardTitle>
-        <CardDescription>{units.length} unit lapangan</CardDescription>
+        <CardTitle className="flex items-center gap-2">
+          <StatusDot isActive={fieldType.isActive} />
+          {fieldType.name}
+        </CardTitle>
+        <CardDescription>
+          {units.length} unit · {activeUnits} aktif
+        </CardDescription>
         <CardAction>
-          <div className="flex items-center gap-2">
-            <EntityStatusBadge isActive={fieldType.isActive} />
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={`Tindakan untuk ${fieldType.name}`}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={`Tindakan untuk ${fieldType.name}`}
+              >
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuGroup>
+                <DropdownMenuItem onSelect={() => onAddUnit(fieldType)}>
+                  <Plus />
+                  Tambah unit
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => onEditType(fieldType)}>
+                  <Pencil />
+                  Edit tipe
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant={fieldType.isActive ? "destructive" : "default"}
+                  onSelect={() => onChangeTypeStatus(fieldType)}
                 >
-                  <MoreHorizontal />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuGroup>
-                  <DropdownMenuItem onSelect={() => onAddUnit(fieldType)}>
-                    <Plus />
-                    Tambah unit
-                  </DropdownMenuItem>
-                  <DropdownMenuItem onSelect={() => onEditType(fieldType)}>
-                    <Pencil />
-                    Edit tipe
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    variant={fieldType.isActive ? "destructive" : "default"}
-                    onSelect={() => onChangeTypeStatus(fieldType)}
-                  >
-                    <TypeStatusIcon />
-                    {fieldType.isActive ? "Nonaktifkan tipe" : "Aktifkan tipe"}
-                  </DropdownMenuItem>
-                </DropdownMenuGroup>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+                  <TypeStatusIcon />
+                  {fieldType.isActive ? "Nonaktifkan tipe" : "Aktifkan tipe"}
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </CardAction>
       </CardHeader>
       <CardContent>
         {units.length === 0 ? (
-          <Empty className="p-6">
-            <EmptyHeader>
-              <EmptyTitle>Belum ada unit</EmptyTitle>
-              <EmptyDescription>
-                Tambahkan lapangan fisik ke dalam tipe ini.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent>
-              <Button variant="outline" onClick={() => onAddUnit(fieldType)}>
-                <Plus data-icon="inline-start" />
-                Tambah unit
-              </Button>
-            </EmptyContent>
-          </Empty>
+          <button
+            type="button"
+            className="border-border hover:bg-accent/50 flex w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed py-8 transition-colors"
+            onClick={() => onAddUnit(fieldType)}
+          >
+            <FieldSketch />
+            <span className="text-muted-foreground text-sm">
+              Belum ada unit — klik untuk menambah
+            </span>
+          </button>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {units.map((unit) => {
               const UnitStatusIcon = unit.isActive ? CircleOff : CircleCheck;
-              const unitCode = unit.name.split(" ").at(-1) ?? unit.name;
 
               return (
-                <article
-                  key={unit.id}
-                  className="bg-card flex flex-col gap-3 rounded-xl border p-3 shadow-xs"
-                >
-                  <button
-                    type="button"
+                <li key={unit.id}>
+                  <article
                     className={cn(
-                      "flex aspect-video w-full items-center justify-center rounded-lg border transition-colors",
-                      unit.isActive
-                        ? "border-primary/20 bg-primary/10 text-primary hover:bg-primary/15"
-                        : "border-border bg-muted text-muted-foreground hover:bg-muted/80",
+                      "border-border bg-card hover:border-foreground/20 flex flex-col rounded-xl border transition-colors",
+                      !unit.isActive && "opacity-55",
                     )}
-                    onClick={() => onEditUnit(unit)}
-                    aria-label={`Edit unit ${unit.name}`}
                   >
-                    <span className="text-3xl font-semibold tracking-tight">
-                      {unitCode}
-                    </span>
-                  </button>
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">
-                        {unit.name}
-                      </p>
-                      <p className="text-muted-foreground truncate text-xs">
-                        {fieldType.name}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-1">
-                      <EntityStatusBadge isActive={unit.isActive} />
+                    <button
+                      type="button"
+                      className="group relative flex aspect-[8/5] w-full items-center justify-center p-3"
+                      onClick={() => onEditUnit(unit)}
+                      aria-label={`Edit unit ${unit.name}`}
+                    >
+                      <FieldSketch />
+                      {!unit.isActive && (
+                        <span className="text-muted-foreground absolute right-2 bottom-2 text-[10px] font-medium tracking-wide uppercase">
+                          Nonaktif
+                        </span>
+                      )}
+                    </button>
+                    <div className="border-border flex items-center justify-between gap-2 border-t px-3 py-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <StatusDot isActive={unit.isActive} />
+                        <p className="truncate text-sm font-medium">
+                          {unit.name}
+                        </p>
+                      </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
@@ -181,13 +169,25 @@ export function FieldTypeCard({
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
-                  </div>
-                </article>
+                  </article>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
       </CardContent>
     </Card>
+  );
+}
+
+function StatusDot({ isActive }: { isActive: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "inline-block size-1.5 shrink-0 rounded-full",
+        isActive ? "bg-primary" : "bg-muted-foreground/40",
+      )}
+    />
   );
 }
