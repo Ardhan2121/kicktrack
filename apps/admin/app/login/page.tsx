@@ -1,5 +1,6 @@
 import { LoginForm } from "@/features/auth/components/login-form";
 import { AppLogo } from "@/components/app-logo";
+import { TeamCreditDialog } from "@/components/app-footer";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Metadata } from "next";
 import Image from "next/image";
@@ -58,6 +59,11 @@ export default async function LoginPage() {
             <LoginForm />
           </div>
         </div>
+
+        <p className="text-muted-foreground animate-in fade-in fill-mode-both flex justify-center gap-1 text-xs delay-300 duration-700 motion-reduce:animate-none">
+          <span>© 2026 KickTrack · Dibuat oleh</span>
+          <TeamCreditDialog />
+        </p>
       </section>
 
       <section className="relative hidden overflow-hidden bg-black lg:block">

@@ -1,3 +1,4 @@
+import { AppFooter } from "@/components/app-footer";
 import { AppHeader } from "@/components/app-header";
 import { AppSidebar } from "@/components/app-sidebar";
 import { meResponseSchema } from "@repo/contracts/auth";
@@ -32,6 +33,7 @@ export default async function AppLayout({
             <SidebarInset className="overflow-hidden">
               <AppHeader />
               <div className="flex flex-1 flex-col p-4 md:p-6">{children}</div>
+              <AppFooter />
             </SidebarInset>
           </SidebarProvider>
         </VenueSettingsProvider>
