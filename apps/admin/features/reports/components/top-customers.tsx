@@ -18,9 +18,9 @@ export function TopCustomers({
     <>
       <div className="bg-muted flex items-center justify-between gap-4 rounded-3xl p-4">
         <div>
-          <p className="text-sm font-medium">Pelanggan Berulang</p>
+          <p className="text-sm font-medium">Pelanggan berulang</p>
           <p className="text-muted-foreground text-xs">
-            memiliki minimal 2 booking selesai dalam periode ini
+            min. 2 booking selesai
           </p>
         </div>
         <span className="text-2xl font-semibold tabular-nums">

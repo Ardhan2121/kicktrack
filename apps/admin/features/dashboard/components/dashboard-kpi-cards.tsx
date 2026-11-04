@@ -61,7 +61,7 @@ export function DashboardKpiCards({ summary }: DashboardKpiCardsProps) {
           href="/reports"
           label="Sisa tagihan"
           value={money(summary.outstanding)}
-          hint={`${summary.outstandingCount} booking belum lunas · perlu ditindaklanjuti`}
+          hint={`${summary.outstandingCount} booking belum lunas`}
         />
       </div>
     </div>

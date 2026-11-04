@@ -50,7 +50,7 @@ export function ReportsPage({ initialReport }: ReportsPageProps) {
 
       <PageSection
         title="Lapangan & pelanggan"
-        description="Revenue lapangan dihitung berdasarkan tanggal bermain, segmen hanya dari booking selesai."
+        description="Ringkasan lapangan dan pelanggan."
       >
         <div className="grid gap-4 xl:grid-cols-12">
           <FieldPerformanceTable rows={report.fieldRows} />

@@ -30,9 +30,7 @@ export function CustomerSegmentCard({
     <Card className="xl:col-span-5">
       <CardHeader>
         <CardTitle>Segmen pelanggan</CardTitle>
-        <CardDescription>
-          Segmen dievaluasi pada akhir periode, hanya dari booking selesai.
-        </CardDescription>
+        <CardDescription>Berdasarkan booking selesai.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {customerTotal === 0 ? (

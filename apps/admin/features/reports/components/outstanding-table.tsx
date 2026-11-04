@@ -37,8 +37,7 @@ export function OutstandingTable({ rows }: OutstandingTableProps) {
       <CardHeader>
         <CardTitle>Sisa tagihan</CardTitle>
         <CardDescription>
-          Booking dalam rentang dengan sisa tagihan — klik kode booking untuk
-          menagih di halaman detail.
+          Booking yang masih memiliki sisa tagihan.
         </CardDescription>
       </CardHeader>
       <CardContent>

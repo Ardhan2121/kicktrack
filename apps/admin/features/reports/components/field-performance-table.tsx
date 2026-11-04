@@ -34,9 +34,7 @@ export function FieldPerformanceTable({ rows }: FieldPerformanceTableProps) {
     <Card className="xl:col-span-7">
       <CardHeader>
         <CardTitle>Performa lapangan</CardTitle>
-        <CardDescription>
-          Dikelompokkan per unit, revenue ikut tanggal bermain.
-        </CardDescription>
+        <CardDescription>Revenue per unit lapangan.</CardDescription>
       </CardHeader>
       <CardContent>
         {display.length === 0 ? (

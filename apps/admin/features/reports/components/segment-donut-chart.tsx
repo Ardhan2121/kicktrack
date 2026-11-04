@@ -87,20 +87,32 @@ export function SegmentDonut({ segments, total }: SegmentDonutProps) {
       </div>
       <ul className="flex min-w-0 flex-1 flex-col gap-3">
         {segments.map((s) => (
-          <li key={s.key} className="flex items-center gap-3 text-sm">
-            <span
-              className="size-3 shrink-0 rounded-full"
-              style={{ background: s.fill }}
-            />
-            <span className="min-w-0 flex-1 truncate font-medium">
-              {s.name}
-            </span>
-            <span className="text-muted-foreground text-xs tabular-nums">
-              {s.share}
-            </span>
-            <span className="w-8 text-right font-semibold tabular-nums">
-              {s.count}
-            </span>
+          <li key={s.key} className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-3 text-sm">
+              <span
+                className="size-3 shrink-0 rounded-full"
+                style={{ background: s.fill }}
+              />
+              <span className="min-w-0 flex-1 truncate font-medium">
+                {s.name}
+              </span>
+              <span className="text-muted-foreground text-xs tabular-nums">
+                {s.share}
+              </span>
+              <span className="w-8 text-right font-semibold tabular-nums">
+                {s.count}
+              </span>
+            </div>
+            <div className="bg-muted h-1.5 w-full overflow-hidden rounded-full">
+              <div
+                className="h-full rounded-full"
+                style={{
+                  width: s.share,
+                  minWidth: s.count > 0 ? "6px" : undefined,
+                  background: s.fill,
+                }}
+              />
+            </div>
           </li>
         ))}
       </ul>

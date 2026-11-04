@@ -34,9 +34,7 @@ export function PendingPayments({ rows }: PendingPaymentsProps) {
     <Card aria-label="Tagihan booking hari ini" className="xl:col-span-7">
       <CardHeader>
         <CardTitle>Belum lunas hari ini</CardTitle>
-        <CardDescription>
-          Catat pembayaran melalui halaman detail booking saat pelanggan tiba.
-        </CardDescription>
+        <CardDescription>Menunggu pembayaran dari booking hari ini.</CardDescription>
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
@@ -57,25 +55,20 @@ export function PendingPayments({ rows }: PendingPaymentsProps) {
               key={row.id}
               className="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
             >
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="font-mono text-xs text-muted-foreground">
-                  {row.code}
-                </span>
+              <div className="flex min-w-0 flex-col gap-0.5">
                 <Link
-                  className="truncate text-sm font-medium hover:underline"
+                  className="truncate font-mono text-sm font-medium hover:underline"
                   href={`/bookings/${row.id}`}
                 >
-                  {row.customer}
+                  {row.code}
                 </Link>
-              </div>
-              <div className="flex shrink-0 items-center gap-4">
-                <span className="text-muted-foreground text-xs tabular-nums">
-                  {scheduleLabel(row)}
-                </span>
-                <span className="min-w-24 text-right text-sm font-medium text-destructive tabular-nums">
-                  {formatCurrency(row.outstanding)}
+                <span className="truncate text-xs text-muted-foreground">
+                  {row.customer} · {scheduleLabel(row)}
                 </span>
               </div>
+              <span className="shrink-0 text-right text-sm font-medium text-destructive tabular-nums">
+                {formatCurrency(row.outstanding)}
+              </span>
             </div>
           ))
         )}
