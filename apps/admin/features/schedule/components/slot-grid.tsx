@@ -5,7 +5,6 @@ import type {
   ScheduleEntry,
   ScheduleEntryStatus,
 } from "@repo/contracts/schedule";
-import { Badge } from "@repo/ui/components/badge";
 import { Button } from "@repo/ui/components/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@repo/ui/components/empty";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -26,39 +25,25 @@ import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
 import {
-  entriesOverlap,
   formatHourLabel,
   getEntryPlacement,
   isSlotInPast,
-  minutesToTime,
   parseTimeToMinutes,
+  type SlotAnchor,
   type SlotSelection,
 } from "../lib/schedule";
 
-interface SlotGridBaseProps {
+interface SlotGridProps {
   date: string;
   slots: string[];
   now?: DateTimeParts | null;
   fieldTypes: FieldType[];
   fieldUnits: FieldUnit[];
   entries: ScheduleEntry[];
-}
-
-interface SlotGridSelectProps extends SlotGridBaseProps {
-  variant: "select";
-  sessionCount: number;
-  selection?: SlotSelection;
-  onSelectionChange: (selection?: SlotSelection) => void;
-}
-
-interface SlotGridPreviewProps extends SlotGridBaseProps {
-  variant: "preview";
   selectedSlot?: SlotSelection;
-  onSlotSelect: (selection: SlotSelection) => void;
+  onSlotSelect: (selection: SlotAnchor, options: { shiftKey: boolean }) => void;
   onEntrySelect: (entry: ScheduleEntry) => void;
 }
-
-export type SlotGridProps = SlotGridSelectProps | SlotGridPreviewProps;
 
 interface PositionedEntry {
   entry: ScheduleEntry;
@@ -87,17 +72,6 @@ const cellMotionBase =
 
 const entryStatuses = Object.keys(statusStyles) as ScheduleEntryStatus[];
 
-function SelectLegend() {
-  return (
-    <div className="flex flex-wrap gap-2">
-      <Badge variant="outline">Kosong</Badge>
-      <Badge>Dipilih</Badge>
-      <Badge variant="secondary">Terisi</Badge>
-      <Badge variant="secondary">Lewat</Badge>
-    </div>
-  );
-}
-
 function PreviewLegend() {
   return (
     <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
@@ -121,15 +95,9 @@ function PreviewLegend() {
 
 export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
   const { date, fieldTypes, fieldUnits, entries, now, slots } = props;
-  const isSelect = props.variant === "select";
-  const isPreview = props.variant === "preview";
-
-  const sessionCount = isSelect ? props.sessionCount : 1;
-  const selection = isSelect ? props.selection : undefined;
-  const onSelectionChange = isSelect ? props.onSelectionChange : undefined;
-  const selectedSlot = isPreview ? props.selectedSlot : undefined;
-  const onSlotSelect = isPreview ? props.onSlotSelect : undefined;
-  const onEntrySelect = isPreview ? props.onEntrySelect : undefined;
+  const selectedSlot = props.selectedSlot;
+  const onSlotSelect = props.onSlotSelect;
+  const onEntrySelect = props.onEntrySelect;
 
   const entriesByUnit = useMemo(() => {
     const result = new Map<string, Map<number, PositionedEntry>>();
@@ -156,7 +124,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
   const nowMinute =
     now && now.date === date ? parseTimeToMinutes(now.time) : null;
   const nowFraction =
-    isPreview && nowMinute !== null && slots.length > 0
+    nowMinute !== null && slots.length > 0
       ? (nowMinute - openMinutes) / (slots.length * 60)
       : null;
   const showNowLine =
@@ -231,15 +199,6 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
   }, [date]);
 
   if (slots.length === 0) {
-    if (isPreview) {
-      return (
-        <Empty>
-          <EmptyHeader>
-            <EmptyTitle>Venue tutup</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
-      );
-    }
     return (
       <div className="rounded-xl border border-dashed p-6 text-center">
         <p className="font-medium">Venue tutup</p>
@@ -250,7 +209,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
     );
   }
 
-  if (isPreview && fieldUnits.length === 0) {
+  if (fieldUnits.length === 0) {
     return (
       <Empty>
         <EmptyHeader>
@@ -263,102 +222,14 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
   const typeGroups = fieldTypes
     .map((fieldType) => ({
       fieldType,
-      units: fieldUnits.filter(
-        (unit) =>
-          unit.fieldTypeId === fieldType.id && (isPreview || unit.isActive),
-      ),
+      units: fieldUnits.filter((unit) => unit.fieldTypeId === fieldType.id),
     }))
     .filter((group) => group.fieldType.isActive && group.units.length > 0);
 
-  const selectedStartIndex = selection
-    ? slots.indexOf(selection.startTime)
+  const selectedStartIndex = selectedSlot
+    ? slots.indexOf(selectedSlot.startTime)
     : -1;
-
-  function renderSelectCells(unit: FieldUnit, fieldType: FieldType) {
-    return slots.map((slot, slotIndex) => {
-      // Cek seluruh rentang (slot → slot+durasi), bukan 1 jam:
-      // booking 16:00-17:00 memblokir start 15:00 durasi 2 sesi.
-      const rangeEnd = minutesToTime(
-        parseTimeToMinutes(slot) + sessionCount * 60,
-      );
-      const blockingEntry = entries.find(
-        (entry) =>
-          entry.fieldUnitId === unit.id &&
-          entry.status !== "no-show" &&
-          entriesOverlap(entry.startTime, entry.endTime, slot, rangeEnd),
-      );
-      const isSelected =
-        selection?.fieldUnitId === unit.id &&
-        selectedStartIndex >= 0 &&
-        slotIndex >= selectedStartIndex &&
-        slotIndex < selectedStartIndex + sessionCount;
-      const isSelectionStart =
-        selection?.fieldUnitId === unit.id && selection.startTime === slot;
-      const isAvailable = !blockingEntry;
-      const isPast = now ? isSlotInPast(date, slot, now) : false;
-      const isDisabled = isPast || (!isAvailable && !isSelected);
-
-      return (
-        <button
-          key={`${unit.id}-${slot}`}
-          type="button"
-          disabled={isDisabled}
-          aria-pressed={isSelected && !isPast}
-          title={
-            isPast && !blockingEntry
-              ? "Waktu sudah lewat"
-              : blockingEntry
-                ? `${blockingEntry.customerName} · ${blockingEntry.startTime}-${blockingEntry.endTime}`
-                : "Kosong · klik untuk cek ketersediaan"
-          }
-          className={cn(
-            cellMotionBase,
-            "flex h-14 min-w-0 flex-col items-center justify-center border-b border-l px-1 text-center text-xs first:border-l-0",
-            isAvailable &&
-              !isSelected &&
-              !isPast &&
-              "hover:bg-primary/10 hover:text-primary",
-            isSelected &&
-              !isPast &&
-              "bg-primary text-primary-foreground hover:bg-primary/90",
-            isPast && "bg-muted/40 text-muted-foreground/60 cursor-not-allowed",
-            !isAvailable &&
-              !isSelected &&
-              !isPast &&
-              "bg-muted/40 text-muted-foreground cursor-not-allowed",
-          )}
-          onClick={() => {
-            if (isPast) return;
-            if (isSelectionStart) {
-              onSelectionChange?.(undefined);
-              return;
-            }
-            if (!isAvailable) return;
-            onSelectionChange?.({
-              fieldTypeId: fieldType.id,
-              fieldUnitId: unit.id,
-              startTime: slot,
-            });
-          }}
-        >
-          {isSelected && !isPast ? (
-            <>
-              <span className="font-medium">Dipilih</span>
-              {isSelectionStart ? <span>{sessionCount} sesi</span> : null}
-            </>
-          ) : blockingEntry ? (
-            <span className="w-full truncate px-1">
-              {blockingEntry.customerName}
-            </span>
-          ) : isPast ? (
-            <span>Lewat</span>
-          ) : (
-            <span className="font-medium">Kosong</span>
-          )}
-        </button>
-      );
-    });
-  }
+  const selectedSessionCount = selectedSlot?.sessionCount ?? 1;
 
   function renderPreviewCells(unit: FieldUnit) {
     const covered = new Set<number>();
@@ -396,10 +267,15 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
       }
 
       const slot = slots[index] ?? "08:00";
-      const isSelected =
+      const isPast = now ? isSlotInPast(date, slot, now) : false;
+      const isSelectionStart =
         selectedSlot?.fieldUnitId === unit.id &&
         selectedSlot.startTime === slot;
-      const isPast = now ? isSlotInPast(date, slot, now) : false;
+      const isSelected =
+        selectedSlot?.fieldUnitId === unit.id &&
+        selectedStartIndex >= 0 &&
+        index >= selectedStartIndex &&
+        index < selectedStartIndex + selectedSessionCount;
       cells.push(
         <button
           key={`${unit.id}-${index}`}
@@ -408,9 +284,19 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
           aria-label={
             isPast
               ? `Slot lewat ${unit.name} pukul ${slot}`
-              : `Slot kosong ${unit.name} pukul ${slot}`
+              : isSelected
+                ? `Dipilih ${unit.name} pukul ${slot}`
+                : `Slot kosong ${unit.name} pukul ${slot}`
           }
-          title={isPast ? "Waktu sudah lewat" : undefined}
+          title={
+            isPast
+              ? "Waktu sudah lewat"
+              : isSelectionStart
+                ? selectedSessionCount > 1
+                  ? "Klik lagi untuk buka booking"
+                  : "Tahan Shift + klik slot lain untuk memperpanjang"
+                : undefined
+          }
           className={cn(
             cellMotionBase.replace(" active:scale-[0.97]", ""),
             "m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal",
@@ -420,15 +306,22 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                 ? "relative border-primary bg-primary/10 text-primary border-solid active:scale-[0.97]"
                 : "border-border text-muted-foreground/40 hover:border-muted-foreground/40 active:scale-[0.97]",
           )}
-          onClick={() =>
-            onSlotSelect?.({
-              fieldTypeId: unit.fieldTypeId,
-              fieldUnitId: unit.id,
-              startTime: slot,
-            })
+          onClick={(event) =>
+            onSlotSelect(
+              {
+                fieldTypeId: unit.fieldTypeId,
+                fieldUnitId: unit.id,
+                startTime: slot,
+              },
+              { shiftKey: event.shiftKey },
+            )
           }
         >
-          {isPast ? "Lewat" : "Kosong"}
+          {isSelectionStart && selectedSessionCount > 1
+            ? `${selectedSessionCount} sesi`
+            : isPast
+              ? "Lewat"
+              : "Kosong"}
           {isSelected ? (
             <motion.span
               aria-hidden
@@ -448,7 +341,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
   return (
     <div key={date} className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        {isSelect ? <SelectLegend /> : <PreviewLegend />}
+        <PreviewLegend />
         <div className="flex shrink-0 items-center gap-1">
           <Button
             variant="outline"
@@ -547,8 +440,6 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                       >
                         Nonaktif
                       </div>
-                    ) : isSelect ? (
-                      renderSelectCells(unit, fieldType)
                     ) : (
                       renderPreviewCells(unit)
                     )}

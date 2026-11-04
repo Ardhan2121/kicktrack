@@ -187,7 +187,7 @@ export function BookingsPage({ initialBookings }: BookingsPageProps) {
           </p>
         </div>
         <Button asChild>
-          <Link href="/bookings/new">
+          <Link href="/schedule">
             <Plus data-icon="inline-start" />
             Buat booking
           </Link>

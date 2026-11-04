@@ -58,7 +58,7 @@ export function DashboardPage({ initialDashboard }: DashboardPageProps) {
           </p>
         </div>
         <Button asChild>
-          <Link href="/bookings/new">
+          <Link href="/schedule">
             <Plus data-icon="inline-start" />
             Buat Booking
           </Link>

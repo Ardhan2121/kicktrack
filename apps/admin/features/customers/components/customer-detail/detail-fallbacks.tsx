@@ -25,7 +25,15 @@ export function BlockError({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
-export function EmptyBlock({ title = "Belum ada kunjungan", actionLabel = "Buat Booking" }: { title?: string; actionLabel?: string }) {
+export function EmptyBlock({
+  title = "Belum ada kunjungan",
+  actionLabel = "Buat Booking",
+  customerId,
+}: {
+  title?: string;
+  actionLabel?: string;
+  customerId?: string;
+}) {
   return (
     <Empty>
       <EmptyHeader>
@@ -37,7 +45,11 @@ export function EmptyBlock({ title = "Belum ada kunjungan", actionLabel = "Buat 
       </EmptyHeader>
       <EmptyContent>
         <Button size="sm" asChild>
-          <Link href="/bookings/new">{actionLabel}</Link>
+          <Link
+            href={customerId ? `/schedule?customerId=${customerId}` : "/schedule"}
+          >
+            {actionLabel}
+          </Link>
         </Button>
       </EmptyContent>
     </Empty>

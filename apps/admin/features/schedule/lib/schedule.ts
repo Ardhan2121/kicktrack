@@ -4,10 +4,63 @@ import type { Weekday } from "@repo/contracts/weekdays";
 
 import type { DateTimeParts } from "@/lib/datetime";
 
-export interface SlotSelection {
+export interface SlotAnchor {
   fieldTypeId: string;
   fieldUnitId: string;
   startTime: string;
+}
+
+export interface SlotSelection extends SlotAnchor {
+  sessionCount: number;
+}
+
+export const MAX_SESSION_COUNT = 12;
+
+interface ContiguousFreeSessionsParams {
+  entries: ScheduleEntry[];
+  fieldUnitId: string;
+  slots: string[];
+  fromTime: string;
+  toTime: string;
+}
+
+// Hitung sesi berurutan dari anchor ke slot tujuan ( dua arah ), berhenti
+// sebelum booking pertama yang menghalangi supaya rentang selalu bebas.
+export function getContiguousFreeSessions({
+  entries,
+  fieldUnitId,
+  slots,
+  fromTime,
+  toTime,
+}: ContiguousFreeSessionsParams): number {
+  const startIndex = slots.indexOf(fromTime);
+  const endIndex = slots.indexOf(toTime);
+  if (startIndex === -1 || endIndex === -1 || startIndex === endIndex) {
+    return 1;
+  }
+
+  const step = endIndex > startIndex ? 1 : -1;
+  const unitEntries = entries.filter(
+    (entry) =>
+      entry.fieldUnitId === fieldUnitId && entry.status !== "no-show",
+  );
+
+  let count = 1;
+  let current = startIndex + step;
+  while (count < MAX_SESSION_COUNT) {
+    const slot = slots[current];
+    if (!slot) break;
+    const rangeEnd = minutesToTime(parseTimeToMinutes(slot) + 60);
+    const isBlocked = unitEntries.some((entry) =>
+      entriesOverlap(entry.startTime, entry.endTime, slot, rangeEnd),
+    );
+    if (isBlocked) break;
+    count += 1;
+    if (current === endIndex) break;
+    current += step;
+  }
+
+  return count;
 }
 
 function pad(value: number): string {

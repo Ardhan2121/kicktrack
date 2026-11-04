@@ -73,7 +73,7 @@ export function DetailHeader({
           </Button>
           <Button size="sm" asChild>
             <Link
-              href="/bookings/new"
+              href={`/schedule?customerId=${customer.id}`}
               aria-label={`Buat booking untuk ${customer.name}`}
             >
               <Plus data-icon="inline-start" />

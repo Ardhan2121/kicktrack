@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@repo/ui/components/select";
-import { CalendarSearch, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import { memo } from "react";
 
 import { addDays } from "../lib/schedule";
@@ -22,7 +22,9 @@ interface ScheduleToolbarProps {
   fieldTypes: FieldType[];
   onDateChange: (date: string) => void;
   onFieldTypeChange: (fieldTypeId: string) => void;
-  onCheckAvailability: () => void;
+  // Ada ketika kasir sudah memilih slot ( label "16.00-18.00 · 2 sesi" ).
+  bookingSummary?: string;
+  onOpenBooking?: () => void;
 }
 
 export const ScheduleToolbar = memo(function ScheduleToolbar({
@@ -31,7 +33,8 @@ export const ScheduleToolbar = memo(function ScheduleToolbar({
   fieldTypes,
   onDateChange,
   onFieldTypeChange,
-  onCheckAvailability,
+  bookingSummary,
+  onOpenBooking,
 }: ScheduleToolbarProps) {
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -80,10 +83,12 @@ export const ScheduleToolbar = memo(function ScheduleToolbar({
             </SelectGroup>
           </SelectContent>
         </Select>
-        <Button type="button" onClick={onCheckAvailability}>
-          <CalendarSearch data-icon="inline-start" />
-          Cek Ketersediaan
-        </Button>
+        {bookingSummary && onOpenBooking ? (
+          <Button type="button" onClick={onOpenBooking}>
+            <CalendarPlus data-icon="inline-start" />
+            Booking {bookingSummary}
+          </Button>
+        ) : null}
       </div>
     </div>
   );

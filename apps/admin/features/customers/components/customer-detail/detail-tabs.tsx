@@ -146,7 +146,8 @@ function BookingsTab({ customer }: { customer: Customer }) {
     return [...upcoming, ...rest];
   }, [customer.bookings, status, from, to, sort, todayStr]);
 
-  if (customer.bookings.length === 0) return <EmptyBlock />;
+  if (customer.bookings.length === 0)
+    return <EmptyBlock customerId={customer.id} />;
 
   return (
     <div className="flex flex-col gap-3">

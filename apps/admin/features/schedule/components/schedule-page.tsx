@@ -1,6 +1,7 @@
 "use client";
 
 import type { FieldsData } from "@repo/contracts/fields";
+import type { Customer } from "@repo/contracts/customers";
 import type { ScheduleEntry } from "@repo/contracts/schedule";
 import { Button } from "@repo/ui/components/button";
 import { motion } from "motion/react";
@@ -16,11 +17,16 @@ import { useSchedule } from "../hooks/use-schedule";
 import {
   buildHourlySlots,
   filterScheduleUnits,
+  formatHourLabel,
+  getContiguousFreeSessions,
   getIsoWeekday,
   isSlotInPast,
+  minutesToTime,
+  parseTimeToMinutes,
+  type SlotAnchor,
   type SlotSelection,
 } from "../lib/schedule";
-import { AvailabilitySheet } from "./availability-sheet";
+import { BookingSheet } from "./booking-sheet";
 import { ScheduleBookingSheet } from "./schedule-booking-sheet";
 import { ScheduleToolbar } from "./schedule-toolbar";
 import { SlotGrid } from "./slot-grid";
@@ -28,13 +34,19 @@ import { SlotGridSkeleton } from "./slot-grid-skeleton";
 
 interface SchedulePageProps {
   initialFields: FieldsData;
+  initialCustomers: Customer[];
+  customerIdParam?: string;
 }
 
 // Identitas konstan supaya `?? []` tidak menciptakan array baru tiap render
 // (stabil untuk memo SlotGrid).
 const EMPTY_ENTRIES: ScheduleEntry[] = [];
 
-export function SchedulePage({ initialFields }: SchedulePageProps) {
+export function SchedulePage({
+  initialFields,
+  initialCustomers,
+  customerIdParam,
+}: SchedulePageProps) {
   const venueSettings = useVenueSettingsRequired();
   const today = useVenueToday();
   const now = useVenueNow();
@@ -46,8 +58,8 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
   const [fieldTypeId, setFieldTypeId] = useState("all");
   const [selectedSlot, setSelectedSlot] = useState<SlotSelection>();
   const [selectedEntry, setSelectedEntry] = useState<ScheduleEntry>();
-  const [availabilityOpen, setAvailabilityOpen] = useState(false);
   const [bookingOpen, setBookingOpen] = useState(false);
+  const [entrySheetOpen, setEntrySheetOpen] = useState(false);
 
   const {
     entries: scheduleEntries,
@@ -60,6 +72,13 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
   });
   const entries = scheduleEntries ?? EMPTY_ENTRIES;
   const [loadedDate, setLoadedDate] = useState<string | null>(null);
+
+  // Ref seleksi/entries/slots supaya callback seleksi selalu membaca nilai
+  // terbaru tanpa perlu bergantung pada state (pola sama dengan nowRef).
+  const selectedSlotRef = useRef<SlotSelection | undefined>(undefined);
+  selectedSlotRef.current = selectedSlot;
+  const entriesRef = useRef(entries);
+  entriesRef.current = entries;
 
   const isScheduleReady = !isScheduleLoading && !isScheduleError;
   useEffect(() => {
@@ -79,19 +98,13 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
     if (!operatingHour || !operatingHour.isOpen) return [];
     return buildHourlySlots(operatingHour.openTime, operatingHour.closeTime);
   }, [operatingHour]);
-
-  const firstUpcomingSlot = useMemo(() => {
-    if (!now) return slots[0];
-    return slots.find((slot) => !isSlotInPast(date, slot, now)) ?? slots[0];
-  }, [date, now, slots]);
+  const slotsRef = useRef<string[]>([]);
+  slotsRef.current = slots;
 
   const visibleUnits = useMemo(
     () => filterScheduleUnits(initialFields.units, fieldTypeId),
     [initialFields, fieldTypeId],
   );
-
-  const defaultTypeId =
-    initialFields.types.find((type) => type.isActive)?.id ?? "all";
 
   const skeletonGroups = useMemo(
     () =>
@@ -109,47 +122,88 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
     [initialFields, fieldTypeId],
   );
 
-  const selectSlot = useCallback((selection: SlotSelection) => {
-    const currentNow = nowRef.current;
-    if (currentNow && isSlotInPast(date, selection.startTime, currentNow)) {
-      return;
-    }
-    setSelectedSlot(selection);
-    setAvailabilityOpen(true);
-  }, [date]);
+  const selectSlot = useCallback(
+    (clicked: SlotAnchor, { shiftKey }: { shiftKey: boolean }) => {
+      const currentNow = nowRef.current;
+      if (currentNow && isSlotInPast(date, clicked.startTime, currentNow)) {
+        return;
+      }
+
+      const anchor = selectedSlotRef.current;
+      const isSameSlot =
+        anchor &&
+        anchor.fieldUnitId === clicked.fieldUnitId &&
+        anchor.startTime === clicked.startTime;
+
+      if (!shiftKey) {
+        // Klik slot yang sudah menjadi anchor → buka sheet booking.
+        if (isSameSlot) {
+          setBookingOpen(true);
+          return;
+        }
+        setSelectedSlot({ ...clicked, sessionCount: 1 });
+        return;
+      }
+
+      // Shift + klik di lapangan lain atau tanpa anchor → pindah anchor.
+      if (!anchor || anchor.fieldUnitId !== clicked.fieldUnitId) {
+        setSelectedSlot({ ...clicked, sessionCount: 1 });
+        return;
+      }
+
+      // Shift + klik pada rentang: durasi otomatis mengikuti jarak anchor
+      // ke slot tujuan, dipotong sebelum booking yang menghalangi.
+      const sessionCount = getContiguousFreeSessions({
+        entries: entriesRef.current,
+        fieldUnitId: clicked.fieldUnitId,
+        slots: slotsRef.current,
+        fromTime: anchor.startTime,
+        toTime: clicked.startTime,
+      });
+      const startTime =
+        anchor.startTime < clicked.startTime ? anchor.startTime : clicked.startTime;
+      setSelectedSlot({
+        fieldTypeId: clicked.fieldTypeId,
+        fieldUnitId: clicked.fieldUnitId,
+        startTime,
+        sessionCount,
+      });
+    },
+    [date],
+  );
 
   const selectEntry = useCallback((entry: ScheduleEntry) => {
     setSelectedEntry(entry);
-    setBookingOpen(true);
+    setEntrySheetOpen(true);
   }, []);
 
-  const openAvailability = useCallback(() => {
+  const changeDate = useCallback((nextDate: string) => {
+    setDate(nextDate);
     setSelectedSlot(undefined);
-    setAvailabilityOpen(true);
   }, []);
 
-  const changeAvailabilityOpen = useCallback((open: boolean) => {
-    setAvailabilityOpen(open);
-    if (!open) setSelectedSlot(undefined);
+  const changeFieldType = useCallback((nextFieldTypeId: string) => {
+    setFieldTypeId(nextFieldTypeId);
+    setSelectedSlot(undefined);
   }, []);
 
   const changeBookingOpen = useCallback((open: boolean) => {
     setBookingOpen(open);
+  }, []);
+
+  const changeEntrySheetOpen = useCallback((open: boolean) => {
+    setEntrySheetOpen(open);
     if (!open) setSelectedEntry(undefined);
   }, []);
 
-  const availabilitySelection = useMemo(
-    () => ({
-      fieldTypeId:
-        fieldTypeId !== "all"
-          ? fieldTypeId
-          : (selectedSlot?.fieldTypeId ?? defaultTypeId),
-      date,
-      startTime: selectedSlot?.startTime ?? firstUpcomingSlot ?? "08:00",
-      sessionCount: 1,
-    }),
-    [date, defaultTypeId, fieldTypeId, firstUpcomingSlot, selectedSlot],
-  );
+  const bookingSummary = useMemo(() => {
+    if (!selectedSlot) return undefined;
+    const endTime = minutesToTime(
+      parseTimeToMinutes(selectedSlot.startTime) +
+        selectedSlot.sessionCount * 60,
+    );
+    return `${formatHourLabel(selectedSlot.startTime)}-${formatHourLabel(endTime)} · ${selectedSlot.sessionCount} sesi`;
+  }, [selectedSlot]);
 
   const selectedUnitName = useMemo(
     () =>
@@ -169,7 +223,7 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
         </h1>
           <p className="text-muted-foreground text-sm">
             {operatingHour && operatingHour.isOpen
-              ? `Operasional ${operatingHour.openTime}-${operatingHour.closeTime} · klik blok untuk membuka detail booking`
+              ? "Klik slot kosong untuk memilih · Shift + klik untuk memperpanjang durasi · klik slot yang dipilih untuk booking"
               : "Venue tutup — pilih tanggal lain untuk melihat jadwal"}
           </p>
       </div>
@@ -178,9 +232,10 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
         date={date}
         fieldTypeId={fieldTypeId}
         fieldTypes={initialFields.types}
-        onDateChange={setDate}
-        onFieldTypeChange={setFieldTypeId}
-        onCheckAvailability={openAvailability}
+        onDateChange={changeDate}
+        onFieldTypeChange={changeFieldType}
+        bookingSummary={bookingSummary}
+        onOpenBooking={() => setBookingOpen(true)}
       />
 
       {isScheduleError ? (
@@ -209,7 +264,6 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
         </motion.div>
       ) : isDateLoaded && !isScheduleLoading ? (
         <SlotGrid
-          variant="preview"
           date={date}
           slots={slots}
           now={now}
@@ -224,19 +278,21 @@ export function SchedulePage({ initialFields }: SchedulePageProps) {
         <SlotGridSkeleton slots={slots} typeGroups={skeletonGroups} />
       )}
 
-      <AvailabilitySheet
-        open={availabilityOpen}
-        initialSelection={availabilitySelection}
+      <BookingSheet
+        open={bookingOpen}
+        onOpenChange={changeBookingOpen}
         fields={initialFields}
-        venue={venueSettings}
-        onOpenChange={changeAvailabilityOpen}
+        date={date}
+        selection={selectedSlot}
+        initialCustomers={initialCustomers}
+        initialCustomerId={customerIdParam}
       />
 
       <ScheduleBookingSheet
         entry={selectedEntry}
         unitName={selectedUnitName}
-        open={bookingOpen}
-        onOpenChange={changeBookingOpen}
+        open={entrySheetOpen}
+        onOpenChange={changeEntrySheetOpen}
       />
     </div>
   );
