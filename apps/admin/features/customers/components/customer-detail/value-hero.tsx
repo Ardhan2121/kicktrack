@@ -2,6 +2,8 @@
 
 import type { Customer } from "@repo/contracts/customers";
 import { formatCurrency, formatCurrencyAxis } from "@/lib/utils";
+import { CountingMoney } from "@/components/counting-money";
+import { CountingNumber } from "@repo/ui/components/counting-number";
 import {
   Card,
   CardDescription,
@@ -35,7 +37,7 @@ const chartConfig = {
 
 interface StatCellProps {
   label: string;
-  value: string;
+  value: React.ReactNode;
   hint?: string;
 }
 
@@ -89,20 +91,27 @@ export function ValueHero({ customer }: { customer: Customer }) {
       <div className="grid grid-cols-2 gap-px bg-border md:grid-cols-4">
         <StatCell
           label="Total pembayaran"
-          value={formatCurrency(customer.statistics.netPayments)}
+          value={<CountingMoney value={customer.statistics.netPayments} />}
           hint="termasuk pembayaran DP"
         />
         <StatCell
           label="Kunjungan selesai"
-          value={String(customer.statistics.completedBookings)}
+          value={
+            <CountingNumber
+              value={customer.statistics.completedBookings}
+              duration={1200}
+            />
+          }
           hint={`${insights.visitsLast30} dalam 30 hari`}
         />
         <StatCell
           label="Rata-rata / kunjungan"
           value={
-            insights.avgPerVisit === null
-              ? "—"
-              : formatCurrency(insights.avgPerVisit)
+            insights.avgPerVisit === null ? (
+              "—"
+            ) : (
+              <CountingMoney value={insights.avgPerVisit} />
+            )
           }
           hint="booking selesai"
         />

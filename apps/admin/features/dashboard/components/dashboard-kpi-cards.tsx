@@ -1,16 +1,13 @@
 import type { DashboardSummary } from "@repo/contracts/dashboard";
 
+import { CountingMoney } from "@/components/counting-money";
 import { StaggerItem } from "@/components/reveal";
-import { formatCurrencyAxis } from "@/lib/utils";
+import { CountingNumber } from "@repo/ui/components/counting-number";
 
 interface StatCellProps {
   label: string;
-  value: string;
+  value: React.ReactNode;
   hint: string;
-}
-
-function money(value: number): string {
-  return `Rp${formatCurrencyAxis(value)}`;
 }
 
 function StatCell({ label, value, hint }: StatCellProps) {
@@ -40,28 +37,36 @@ export function DashboardKpiCards({ summary }: DashboardKpiCardsProps) {
       <StaggerItem delay={0.37} className="bg-background">
         <StatCell
           label="Booking hari ini"
-          value={String(summary.bookingCount)}
+          value={<CountingNumber value={summary.bookingCount} duration={1200} />}
           hint={`${summary.upcomingCount} akan bermain`}
         />
       </StaggerItem>
       <StaggerItem delay={0.49} className="bg-background">
         <StatCell
           label="Pembayaran bersih"
-          value={money(summary.netPayments)}
+          value={<CountingMoney value={summary.netPayments} />}
           hint="total pembayaran hari ini"
         />
       </StaggerItem>
       <StaggerItem delay={0.61} className="bg-background">
         <StatCell
           label="Okupansi hari ini"
-          value={`${Math.round(summary.occupancy)}%`}
+          value={
+            <>
+              <CountingNumber
+                value={Math.round(summary.occupancy)}
+                duration={1200}
+              />
+              %
+            </>
+          }
           hint="persentase jam terisi dari jam operasional"
         />
       </StaggerItem>
       <StaggerItem delay={0.73} className="bg-background">
         <StatCell
           label="Sisa tagihan"
-          value={money(summary.outstanding)}
+          value={<CountingMoney value={summary.outstanding} />}
           hint={`${summary.outstandingCount} booking belum lunas`}
         />
       </StaggerItem>

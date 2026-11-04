@@ -1,8 +1,9 @@
 import { cn, formatCurrency } from "@/lib/utils";
+import { CountingMoney } from "@/components/counting-money";
 
 interface StatCellProps {
   label: string;
-  value: string;
+  value: React.ReactNode;
   hint: string;
   destructive?: boolean;
   className?: string;
@@ -45,17 +46,17 @@ export function BookingPaymentStats({
     >
       <StatCell
         label="Total"
-        value={formatCurrency(total)}
+        value={<CountingMoney value={total} />}
         hint={`DP min ${formatCurrency(minimumDownPayment)}`}
       />
       <StatCell
         label="Terbayar"
-        value={formatCurrency(verified)}
+        value={<CountingMoney value={verified} />}
         hint="kwitansi tervalidasi"
       />
       <StatCell
         label="Sisa tagihan"
-        value={formatCurrency(outstanding)}
+        value={<CountingMoney value={outstanding} />}
         hint={outstanding > 0 ? "belum terbayar" : "lunas penuh"}
         destructive={outstanding > 0}
         className="col-span-2 sm:col-span-1"

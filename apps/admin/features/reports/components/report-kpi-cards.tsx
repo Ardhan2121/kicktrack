@@ -1,10 +1,11 @@
-import { formatCurrencyAxis } from "@/lib/utils";
+import { CountingMoney } from "@/components/counting-money";
+import { CountingNumber } from "@repo/ui/components/counting-number";
 
 import type { ReportSummary } from "@repo/contracts/reports";
 
 interface StatCellProps {
   label: string;
-  value: string;
+  value: React.ReactNode;
   hint: string;
 }
 
@@ -18,10 +19,6 @@ function StatCell({ label, value, hint }: StatCellProps) {
       <span className="text-muted-foreground text-xs">{hint}</span>
     </div>
   );
-}
-
-function money(value: number): string {
-  return `Rp${formatCurrencyAxis(value)}`;
 }
 
 interface ReportKpiCardsProps {
@@ -40,22 +37,31 @@ export function ReportKpiCards({
     >
       <StatCell
         label="Nilai booking"
-        value={money(summary.bookingValue)}
+        value={<CountingMoney value={summary.bookingValue} />}
         hint={`${summary.bookingCount} booking · berdasarkan tanggal bermain`}
       />
       <StatCell
         label="Pembayaran bersih"
-        value={money(summary.netPayments)}
+        value={<CountingMoney value={summary.netPayments} />}
         hint={`${summary.paymentCount} transaksi · berdasarkan tanggal pembayaran`}
       />
       <StatCell
         label="Sisa tagihan"
-        value={money(summary.outstanding)}
+        value={<CountingMoney value={summary.outstanding} />}
         hint={`${summary.outstandingCount} booking`}
       />
       <StatCell
         label="Okupansi rata-rata"
-        value={`${summary.avgOccupancy}%`}
+        value={
+          <>
+            <CountingNumber
+              value={summary.avgOccupancy}
+              duration={1200}
+              decimals={Number.isInteger(summary.avgOccupancy) ? 0 : 1}
+            />
+            %
+          </>
+        }
         hint={`${fieldCount} unit lapangan`}
       />
     </div>
