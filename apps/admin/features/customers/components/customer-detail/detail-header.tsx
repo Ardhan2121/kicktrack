@@ -19,12 +19,15 @@ import { CustomerAvatar } from "../customer-avatar";
 import { EntityStatusBadge } from "@/features/shared/entity-status-badge";
 import { toLocalPhone, toWaLink } from "../../lib/detail-derive";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
+import { cn } from "@/lib/utils";
 
 interface DetailHeaderProps {
   customer: Customer;
   canManage: boolean;
   onEdit: () => void;
   onConfirmStatusChange: () => void;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 export function DetailHeader({
@@ -32,10 +35,18 @@ export function DetailHeader({
   canManage,
   onEdit,
   onConfirmStatusChange,
+  className,
+  style,
 }: DetailHeaderProps) {
   const { formatDate } = useFormat();
   return (
-    <header className="bg-background/95 sticky top-0 z-20 -mx-1 border-b px-1 py-3 backdrop-blur">
+    <header
+      style={style}
+      className={cn(
+        "bg-background/95 sticky top-0 z-20 -mx-1 border-b px-1 py-3 backdrop-blur",
+        className,
+      )}
+    >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 items-center gap-3">
           <CustomerAvatar name={customer.name} className="size-12 shrink-0" />

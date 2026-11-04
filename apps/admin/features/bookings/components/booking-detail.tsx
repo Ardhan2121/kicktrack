@@ -15,6 +15,7 @@ import {
   CardTitle,
 } from "@repo/ui/components/card";
 import { Separator } from "@repo/ui/components/separator";
+import { StaggerItem } from "@/components/reveal";
 import {
   Table,
   TableBody,
@@ -115,7 +116,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <div className="flex flex-col gap-4">
+      <StaggerItem delay={0.05} className="flex flex-col gap-4">
         <Button variant="ghost" size="sm" asChild className="w-fit">
           <Link href="/schedule">
             <ArrowLeft data-icon="inline-start" />
@@ -136,10 +137,10 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
           onStatus={askStatus}
           onPay={() => setPaymentOpen(true)}
         />
-      </div>
+      </StaggerItem>
 
       <div className="grid items-start gap-5 lg:grid-cols-3">
-        <div className="flex flex-col gap-5 lg:col-span-2">
+        <StaggerItem delay={0.17} className="flex flex-col gap-5 lg:col-span-2">
           <BookingScheduleCard booking={booking} />
 
           <Card>
@@ -196,9 +197,9 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
               )}
             </CardContent>
           </Card>
-        </div>
+        </StaggerItem>
 
-        <div className="flex flex-col gap-5">
+        <StaggerItem delay={0.29} className="flex flex-col gap-5">
           <BookingContactCard booking={booking} />
 
           <Card>
@@ -212,7 +213,7 @@ export function BookingDetail({ initialBooking }: BookingDetailProps) {
               <BookingActivityTimeline items={booking.history} />
             </CardContent>
           </Card>
-        </div>
+        </StaggerItem>
       </div>
 
       <BookingStatusDialog

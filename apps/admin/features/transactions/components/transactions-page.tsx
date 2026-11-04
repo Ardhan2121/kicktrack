@@ -16,6 +16,7 @@ import { ReceiptText } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { StaggerItem } from "@/components/reveal";
 import { formatCurrency } from "@/lib/utils";
 import { useTransactions } from "@/features/transactions/hooks/use-transactions";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
@@ -126,7 +127,7 @@ export function TransactionsPage({
   const transactions = liveTransactions ?? initialTransactions;
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <section className="flex flex-col gap-1">
+      <StaggerItem delay={0.05} className="flex flex-col gap-1">
         <p className="text-primary text-sm font-medium">Keuangan operasional</p>
         <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
           Transaksi
@@ -134,9 +135,10 @@ export function TransactionsPage({
         <p className="text-muted-foreground text-sm">
           Pantau seluruh Payment beserta statusnya.
         </p>
-      </section>
+      </StaggerItem>
 
-      <DataTable
+      <StaggerItem delay={0.17}>
+        <DataTable
         columns={columns}
         data={transactions}
         getRowId={(row) => row.id}
@@ -190,6 +192,7 @@ export function TransactionsPage({
           </Empty>
         }
       />
+      </StaggerItem>
     </div>
   );
 }

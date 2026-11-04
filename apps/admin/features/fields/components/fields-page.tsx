@@ -20,6 +20,7 @@ import { Map, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { StaggerItem } from "@/components/reveal";
 import { toastApiError } from "@/lib/api/error-toast";
 import { useFields } from "@/features/fields/hooks/use-fields";
 import { useFieldMutations } from "@/features/fields/hooks/use-field-mutations";
@@ -149,33 +150,36 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-5">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Lapangan
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Kelola tipe lapangan dan unit fisik yang tersedia di venue Anda.
-          </p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <Button
-            variant="outline"
-            disabled={fieldTypes.length === 0}
-            onClick={() => addFieldUnit()}
-          >
-            <Plus data-icon="inline-start" />
-            Tambah unit
-          </Button>
-          <Button onClick={addFieldType}>
-            <Plus data-icon="inline-start" />
-            Tambah tipe
-          </Button>
-        </div>
-      </section>
+      <StaggerItem delay={0.05}>
+        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              Lapangan
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Kelola tipe lapangan dan unit fisik yang tersedia di venue Anda.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="outline"
+              disabled={fieldTypes.length === 0}
+              onClick={() => addFieldUnit()}
+            >
+              <Plus data-icon="inline-start" />
+              Tambah unit
+            </Button>
+            <Button onClick={addFieldType}>
+              <Plus data-icon="inline-start" />
+              Tambah tipe
+            </Button>
+          </div>
+        </section>
+      </StaggerItem>
 
       {fieldTypes.length === 0 ? (
-        <Empty>
+        <StaggerItem delay={0.17}>
+          <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Map />
@@ -191,9 +195,10 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
               Tambah tipe
             </Button>
           </EmptyContent>
-        </Empty>
+          </Empty>
+        </StaggerItem>
       ) : (
-        <section className="grid items-start gap-6 lg:grid-cols-2">
+        <StaggerItem delay={0.17} className="grid items-start gap-6 lg:grid-cols-2">
           {fieldTypes.map((fieldType) => (
             <FieldTypeCard
               key={fieldType.id}
@@ -212,7 +217,7 @@ export function FieldsPage({ initialFields }: FieldsPageProps) {
               }
             />
           ))}
-        </section>
+        </StaggerItem>
       )}
 
       <FieldTypeFormSheet

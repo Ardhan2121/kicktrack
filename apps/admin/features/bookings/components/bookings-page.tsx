@@ -18,6 +18,7 @@ import { CalendarSearch, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo } from "react";
 
+import { StaggerItem } from "@/components/reveal";
 import { formatCurrency } from "@/lib/utils";
 import { useBookings } from "@/features/bookings/hooks/use-bookings";
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
@@ -173,28 +174,31 @@ export function BookingsPage({ initialBookings }: BookingsPageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
-          <p className="text-primary text-sm font-medium">
-            Operasional booking
-          </p>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Booking
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Cari booking berdasarkan pelanggan, filter tanggal dan status
-            pembayaran.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/schedule">
-            <Plus data-icon="inline-start" />
-            Buat booking
-          </Link>
-        </Button>
-      </section>
+      <StaggerItem delay={0.05}>
+        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-1">
+            <p className="text-primary text-sm font-medium">
+              Operasional booking
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              Booking
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Cari booking berdasarkan pelanggan, filter tanggal dan status
+              pembayaran.
+            </p>
+          </div>
+          <Button asChild>
+            <Link href="/schedule">
+              <Plus data-icon="inline-start" />
+              Buat booking
+            </Link>
+          </Button>
+        </section>
+      </StaggerItem>
 
-      <DataTable
+      <StaggerItem delay={0.17}>
+        <DataTable
         columns={columns}
         data={bookings}
         getRowId={(row) => row.id}
@@ -262,6 +266,7 @@ export function BookingsPage({ initialBookings }: BookingsPageProps) {
           </Empty>
         }
       />
+      </StaggerItem>
     </div>
   );
 }

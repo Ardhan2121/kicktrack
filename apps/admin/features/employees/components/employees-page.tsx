@@ -10,6 +10,7 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { StaggerItem } from "@/components/reveal";
 import { toastApiError } from "@/lib/api/error-toast";
 import { useEmployees } from "@/features/employees/hooks/use-employees";
 import { useEmployeeMutations } from "@/features/employees/hooks/use-employee-mutations";
@@ -98,27 +99,33 @@ export function EmployeesPage({ initialEmployees }: EmployeesPageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
-          <p className="text-primary text-sm font-medium">Akses operasional</p>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Karyawan
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Kelola akun karyawan yang dapat mengakses operasional KickTrack.
-          </p>
-        </div>
-        <Button onClick={() => setFormOpen(true)}>
-          <Plus data-icon="inline-start" />
-          Tambah karyawan
-        </Button>
-      </section>
+      <StaggerItem delay={0.05}>
+        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-1">
+            <p className="text-primary text-sm font-medium">
+              Akses operasional
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              Karyawan
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Kelola akun karyawan yang dapat mengakses operasional KickTrack.
+            </p>
+          </div>
+          <Button onClick={() => setFormOpen(true)}>
+            <Plus data-icon="inline-start" />
+            Tambah karyawan
+          </Button>
+        </section>
+      </StaggerItem>
 
-      <EmployeesTable
-        employees={employees}
-        onEdit={editEmployee}
-        onStatusChange={changeEmployeeStatus}
-      />
+      <StaggerItem delay={0.17}>
+        <EmployeesTable
+          employees={employees}
+          onEdit={editEmployee}
+          onStatusChange={changeEmployeeStatus}
+        />
+      </StaggerItem>
 
       <EmployeeFormSheet
         key={selectedEmployee?.id ?? "new-employee"}

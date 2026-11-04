@@ -28,7 +28,7 @@ export const OperatingHoursCard = memo(function OperatingHoursCard({
   const operatingHours = useWatch({ control, name: "operatingHours" });
 
   return (
-    <Card className="lg:col-span-2">
+    <Card>
       <CardHeader>
         <CardTitle>Jam operasional</CardTitle>
         <CardDescription>

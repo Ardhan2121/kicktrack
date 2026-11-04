@@ -13,6 +13,7 @@ import type { Control } from "react-hook-form";
 import { useForm, useFormState } from "react-hook-form";
 import { toast } from "sonner";
 
+import { StaggerItem } from "@/components/reveal";
 import { toastApiError } from "@/lib/api/error-toast";
 import { useVenueSettings } from "@/features/venue/hooks/use-venue-settings";
 import { useUpdateVenueSettings } from "@/features/venue/hooks/use-update-venue-settings";
@@ -54,15 +55,19 @@ export function VenueSettingsPage({ initialSettings }: VenueSettingsPageProps) {
       noValidate
       onSubmit={handleSubmit(saveSettings)}
     >
-      <VenueSettingsHeader control={control} isSubmitting={isSubmitting} />
+      <StaggerItem delay={0.05}>
+        <VenueSettingsHeader control={control} isSubmitting={isSubmitting} />
+      </StaggerItem>
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
-        <OperatingHoursCard control={control} />
+        <StaggerItem delay={0.17} className="lg:col-span-2">
+          <OperatingHoursCard control={control} />
+        </StaggerItem>
 
-        <div className="flex flex-col gap-6">
+        <StaggerItem delay={0.29} className="flex flex-col gap-6">
           <DownPaymentCard control={control} />
           <TimezoneCard control={control} />
-        </div>
+        </StaggerItem>
       </div>
     </form>
   );

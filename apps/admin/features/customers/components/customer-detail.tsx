@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { REVEAL_CLASS, StaggerItem } from "@/components/reveal";
 import { toastApiError } from "@/lib/api/error-toast";
 import { can } from "@/config/authorization";
 import { useSessionUser } from "@/features/auth/components/session-user-provider";
@@ -65,26 +66,35 @@ export function CustomerDetail({ initialCustomer }: CustomerDetailProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-5">
-      <Button variant="ghost" size="sm" className="self-start" asChild>
-        <Link href="/customers">
-          <ArrowLeft data-icon="inline-start" />
-          Kembali ke pelanggan
-        </Link>
-      </Button>
+      <StaggerItem delay={0.05} className="self-start">
+        <Button variant="ghost" size="sm" asChild>
+          <Link href="/customers">
+            <ArrowLeft data-icon="inline-start" />
+            Kembali ke pelanggan
+          </Link>
+        </Button>
+      </StaggerItem>
 
-      {/* 1. Header profil — sticky */}
+      {/* 1. Header profil — sticky; animasi langsung di elemennya, bukan
+          wrapper div, agar posisi sticky tidak rusak */}
       <DetailHeader
         customer={customer}
         canManage={canManage}
         onEdit={() => setFormOpen(true)}
         onConfirmStatusChange={confirmStatusChange}
+        className={REVEAL_CLASS}
+        style={{ animationDelay: "0.17s" }}
       />
 
       {/* 2. Hero nilai pelanggan: angka + tren 12 bulan + sisa tagihan aktif */}
-      <ValueHero customer={customer} />
+      <StaggerItem delay={0.29}>
+        <ValueHero customer={customer} />
+      </StaggerItem>
 
       {/* 3. Tab konten: pola · finansial · riwayat booking · profil & catatan */}
-      <DetailTabs customer={customer} />
+      <StaggerItem delay={0.41}>
+        <DetailTabs customer={customer} />
+      </StaggerItem>
 
       <CustomerFormSheet
         key={customer.id}

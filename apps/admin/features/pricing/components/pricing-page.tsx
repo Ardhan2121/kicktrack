@@ -25,6 +25,7 @@ import { CircleDollarSign } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { StaggerItem } from "@/components/reveal";
 import { toastApiError } from "@/lib/api/error-toast";
 import { useVenueSettingsRequired } from "@/features/venue/hooks/use-venue-settings";
 
@@ -74,7 +75,9 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
   if (fieldTypes.length === 0) {
     return (
       <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-        <PricingPageHeader />
+        <StaggerItem delay={0.05}>
+          <PricingPageHeader />
+        </StaggerItem>
         <Empty>
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -93,7 +96,10 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <PricingPageHeader />
+      <StaggerItem delay={0.05}>
+        <PricingPageHeader />
+      </StaggerItem>
+      <StaggerItem delay={0.17}>
       <Tabs
         value={activeTypeId}
         onValueChange={setActiveTypeId}
@@ -160,6 +166,7 @@ export function PricingPage({ initialPricing, fieldTypes }: PricingPageProps) {
           </CardFooter>
         </Card>
       </Tabs>
+      </StaggerItem>
     </div>
   );
 }

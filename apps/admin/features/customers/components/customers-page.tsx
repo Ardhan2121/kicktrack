@@ -13,6 +13,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { formatPhoneNumberIntl } from "react-phone-number-input";
 
+import { StaggerItem } from "@/components/reveal";
 import { toastApiError } from "@/lib/api/error-toast";
 import { can } from "@/config/authorization";
 import { useSessionUser } from "@/features/auth/components/session-user-provider";
@@ -178,24 +179,27 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
 
   return (
     <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-6">
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
-          <p className="text-primary text-sm font-medium">CRM pelanggan</p>
-          <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
-            Pelanggan
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Temukan pelanggan, pantau loyalitas, dan kelola kontak dalam satu
-            tempat.
-          </p>
-        </div>
-        <Button onClick={() => setFormOpen(true)}>
-          <Plus data-icon="inline-start" />
-          Tambah pelanggan
-        </Button>
-      </section>
+      <StaggerItem delay={0.05}>
+        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-1">
+            <p className="text-primary text-sm font-medium">CRM pelanggan</p>
+            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              Pelanggan
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Temukan pelanggan, pantau loyalitas, dan kelola kontak dalam satu
+              tempat.
+            </p>
+          </div>
+          <Button onClick={() => setFormOpen(true)}>
+            <Plus data-icon="inline-start" />
+            Tambah pelanggan
+          </Button>
+        </section>
+      </StaggerItem>
 
-      <DataTable
+      <StaggerItem delay={0.17}>
+        <DataTable
         columns={columns}
         data={customers}
         getRowId={(row) => row.id}
@@ -243,6 +247,7 @@ export function CustomersPage({ initialCustomers }: CustomersPageProps) {
           </div>
         }
       />
+      </StaggerItem>
 
       <CustomerFormSheet
         key={selectedCustomer?.id ?? "new-customer"}
