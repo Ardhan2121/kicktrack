@@ -1,0 +1,108 @@
+---
+title: ER Diagram
+---
+erDiagram
+  USERS ||--o{ REFRESH_TOKENS : memiliki
+  USERS ||--o{ BOOKINGS : membuat
+  USERS ||--o{ TRANSACTIONS : mencatat
+  USERS ||--o{ ACTIVITY_LOGS : melakukan
+  CUSTOMERS ||--o{ BOOKINGS : melakukan
+  FIELD_TYPES ||--o{ FIELD_UNITS : memiliki
+  FIELD_TYPES ||--o{ PRICING_SLOTS : menentukan
+  FIELD_TYPES ||--o{ BOOKINGS : dipesan-dalam
+  FIELD_UNITS ||--o{ BOOKING_SESSIONS : dipakai-pada
+  BOOKINGS ||--o{ TRANSACTIONS : dibayar-lewat
+  BOOKINGS ||--o{ ACTIVITY_LOGS : dicatat-pada
+
+  USERS {
+    string id PK
+    string name
+    string email UK
+    string passwordHash
+    string role
+    boolean isActive
+  }
+  REFRESH_TOKENS {
+    string id PK
+    string userId FK
+    string tokenHash UK
+    datetime expiresAt
+  }
+  CUSTOMERS {
+    string id PK
+    string name
+    string phone UK
+    string email
+    string teamName
+    boolean isActive
+  }
+  FIELD_TYPES {
+    string id PK
+    string name
+    boolean isActive
+  }
+  FIELD_UNITS {
+    string id PK
+    string fieldTypeId FK
+    string name
+    boolean isActive
+  }
+  PRICING_SLOTS {
+    string id PK
+    string fieldTypeId FK
+    int day
+    string startTime
+    int pricePerSession
+  }
+  BOOKINGS {
+    string id PK
+    string code UK
+    string customerId FK
+    string fieldTypeId FK
+    string fieldUnitId FK
+    string createdById FK
+    string date
+    string startTime
+    string endTime
+    string status
+    int totalPrice
+    int minimumDownPayment
+    string source
+  }
+  BOOKING_SESSIONS {
+    string id PK
+    string bookingId FK
+    string fieldUnitId FK
+    string date
+    string startTime
+    string endTime
+    int pricePerSession
+  }
+  TRANSACTIONS {
+    string id PK
+    string receiptNumber UK
+    string bookingId FK
+    string createdById FK
+    string verifiedById FK
+    string voidedById FK
+    string type
+    string status
+    int amount
+    string voidReason
+  }
+  ACTIVITY_LOGS {
+    string id PK
+    string bookingId FK
+    string actorId FK
+    string title
+    string description
+    string reason
+    json beforeValue
+    json afterValue
+  }
+  VENUE_SETTINGS {
+    string id PK
+    int minDownPaymentPercent
+    string timezone
+    json operatingHours
+  }

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     default: "KickTrack",
     template: "%s | KickTrack",
   },
-  description: "Sistem pengelolaan operasional venue futsal.",
+  description: "Sistem pengelolaan operasional venue olahraga.",
 };
 
 export default function RootLayout({

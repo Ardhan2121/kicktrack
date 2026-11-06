@@ -1,0 +1,16 @@
+---
+title: Sequence Diagram - Membuat Booking dan Pembayaran DP
+---
+sequenceDiagram
+  actor K as Karyawan
+  participant S as Sistem
+  participant DB as Basis Data
+
+  K->>S: "Pilih tanggal dan lapangan"
+  S->>DB: "Cek ketersediaan slot"
+  DB-->>S: "Slot tersedia + harga"
+  S-->>K: "Tampilkan total harga dan minimal DP"
+  K->>S: "Simpan booking + pembayaran DP"
+  S->>DB: "Simpan booking, sesi, dan transaksi DP"
+  DB-->>S: Berhasil
+  S-->>K: "Booking tersimpan (Booked)"

@@ -1,0 +1,19 @@
+---
+title: Sequence Diagram - Pembatalan Booking dan DP Hangus
+---
+sequenceDiagram
+  actor K as Karyawan
+  participant S as Sistem
+  participant DB as Basis Data
+
+  K->>S: "Buka detail booking"
+  S->>DB: "Ambil data booking"
+  DB-->>S: "Data booking"
+  S-->>K: "Tampilkan detail booking"
+  K->>S: "Batalkan booking + alasan"
+  S->>DB: "Ubah status jadi Cancelled"
+  S->>DB: "Hapus sesi booking"
+  S->>DB: "Tandai DP hangus"
+  S->>DB: "Catat riwayat aktivitas"
+  DB-->>S: Berhasil
+  S-->>K: "Booking dibatalkan, slot bebas"

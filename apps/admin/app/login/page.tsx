@@ -69,7 +69,7 @@ export default async function LoginPage() {
       <section className="relative hidden overflow-hidden bg-black lg:block">
         <Image
           src="/test.jpeg"
-          alt="Lapangan futsal"
+          alt="Lapangan olahraga"
           fill
           priority
           unoptimized

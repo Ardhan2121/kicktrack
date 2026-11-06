@@ -2,7 +2,7 @@
 
 **Sistem Informasi Manajemen Booking Lapangan Berbasis Web**
 
-KickTrack adalah aplikasi web internal untuk mengelola pelanggan, lapangan, jadwal, booking, pembayaran, dan laporan sebuah venue futsal. Aplikasi digunakan oleh **owner** dan **karyawan**; pelanggan tetap memesan melalui WhatsApp, telepon, media sosial, atau datang langsung. Booking baru dicatat setelah uang muka (DP) benar-benar diterima dan dipastikan oleh karyawan.
+KickTrack adalah aplikasi web internal untuk mengelola pelanggan, lapangan, jadwal, booking, pembayaran, dan laporan sebuah venue olahraga. Aplikasi digunakan oleh **owner** dan **karyawan**; pelanggan tetap memesan melalui WhatsApp, telepon, media sosial, atau datang langsung. Booking baru dicatat setelah uang muka (DP) benar-benar diterima dan dipastikan oleh karyawan.
 
 | Atribut         | Keterangan                                        |
 | --------------- | ------------------------------------------------- |
