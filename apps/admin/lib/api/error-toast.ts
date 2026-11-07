@@ -1,10 +1,7 @@
 import { toast } from "sonner";
 
-import {
-  ERROR_MESSAGES,
-  FALLBACK_ERROR_MESSAGE,
-  type AppErrorCode,
-} from "./error-messages";
+import { errorMessageOf, FALLBACK_ERROR_MESSAGE } from "./shared";
+import type { AppErrorCode } from "./shared";
 import { ApiError } from "./shared";
 
 export interface ToastApiErrorOptions {
@@ -19,8 +16,6 @@ export interface ToastApiErrorOptions {
   fallbackMessage?: string;
 }
 
-const KNOWN_CODES: ReadonlySet<string> = new Set(Object.keys(ERROR_MESSAGES));
-
 export function toastApiError(
   error: unknown,
   options?: ToastApiErrorOptions,
@@ -28,22 +23,15 @@ export function toastApiError(
   const fallback = options?.fallbackMessage ?? FALLBACK_ERROR_MESSAGE;
 
   if (error instanceof ApiError) {
-    const code = error.code as AppErrorCode;
+    const code = error.code;
     const override = options?.overrides?.[code];
 
     if (override !== undefined) {
       toast.error(override);
     } else if (options?.useServerMessage?.includes(code)) {
       toast.error(error.message);
-    } else if (KNOWN_CODES.has(error.code)) {
-      toast.error(ERROR_MESSAGES[code]);
     } else {
-      if (process.env.NODE_ENV !== "production") {
-        console.warn(
-          `[toastApiError] kode error belum terdaftar: ${error.code}`,
-        );
-      }
-      toast.error(fallback);
+      toast.error(errorMessageOf(code));
     }
 
     options?.onCode?.[code]?.();

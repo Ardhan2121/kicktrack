@@ -262,7 +262,7 @@ if (!result.success) {
 - Dilarang meneruskan koleksi data existing ke form hanya untuk pengecekan duplikat, misalnya `existingEmails` atau `existingPhones`.
 - Error milik server seperti `409 conflict` ditampilkan dari response backend saat integrasi tersedia, bukan diprediksi di frontend.
 - Penanganan error API wajib lewat `toastApiError` dari `@/lib/api/error-toast`. Dilarang menulis mapping kode error manual (`if/else` atau `switch` atas `ApiError.code`) di komponen — satu-satunya `instanceof ApiError` yang boleh ada adalah di dalam `error-toast.ts`.
-- Pesan error baru wajib ditambahkan ke katalog `ERROR_MESSAGES` di `@/lib/api/error-messages.ts`, dengan kode yang sudah terdaftar di enum `*ErrorCodeSchema` contracts. Kode baru tanpa pesan = type error (katalog bersifat exhaustive).
+- Kode dan pesan error server bersifat SSOT dari `ERROR_CATALOG` di `@repo/contracts/base/error` — frontend mengimpor langsung dari package, jadi error server baru otomatis dikenal tanpa mengedit frontend. Hanya kode dan pesan client (`NETWORK_ERROR`, `INVALID_RESPONSE`, `UNKNOWN`) yang didefinisikan di `@/lib/api/shared.ts`.
 - Pengecualian per layar hanya lewat opsi `toastApiError`: `overrides` (kalimat khusus konteks), `useServerMessage` (pesan dinamis ada nominal dari server), `onCode` (efek samping seperti `mutate()` ulang), `fallbackMessage`.
 
 ## 7. TypeScript

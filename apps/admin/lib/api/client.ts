@@ -10,8 +10,11 @@ import type {
 } from "@repo/contracts/auth";
 import type { ZodType } from "zod";
 
-import type { AppErrorCode } from "./error-messages";
-import { ApiError } from "./shared";
+import {
+  CLIENT_ERROR_MESSAGES,
+  isServerErrorCode,
+  ApiError,
+} from "./shared";
 
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001"
@@ -46,10 +49,10 @@ async function readBody(res: Response): Promise<unknown> {
 
 function toApiError(body: unknown): ApiError {
   const parsed = errorSchema.safeParse(body);
-  if (!parsed.success) {
-    return new ApiError("UNKNOWN", "Terjadi kesalahan.");
+  if (!parsed.success || !isServerErrorCode(parsed.data.code)) {
+    return new ApiError("UNKNOWN", CLIENT_ERROR_MESSAGES.UNKNOWN);
   }
-  return new ApiError(parsed.data.code as AppErrorCode, parsed.data.message);
+  return new ApiError(parsed.data.code, parsed.data.message);
 }
 
 // Endpoints auth tidak boleh menanti refresh (menghindari loop rekursif:
@@ -105,7 +108,10 @@ export async function request<T>(
       headers: buildHeaders(init),
     });
   } catch {
-    throw new ApiError("NETWORK_ERROR", "Tidak dapat menghubungi server.");
+    throw new ApiError(
+      "NETWORK_ERROR",
+      CLIENT_ERROR_MESSAGES.NETWORK_ERROR,
+    );
   }
 
   if (res.status === 401 && !isAuthEndpoint(path) && !isRetry) {
@@ -130,7 +136,7 @@ export async function request<T>(
     }
     throw new ApiError(
       "INVALID_RESPONSE",
-      "Respons server tidak sesuai kontrak.",
+      CLIENT_ERROR_MESSAGES.INVALID_RESPONSE,
     );
   }
   return parsed.data;
