@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type { BookingStatus } from "@repo/contracts/enums/booking-status";
 import { classifyCustomerSegment } from "@repo/contracts/enums/customer-segment";
 import type {
@@ -19,6 +15,7 @@ import type { TransactionBase } from "@repo/contracts/transactions/response";
 import { Prisma } from "@prisma/client";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 
 const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -109,10 +106,7 @@ export class CustomersService {
       include: historyInclude,
     });
     if (!row) {
-      throw new NotFoundException({
-        code: "CUSTOMER_NOT_FOUND",
-        message: "Pelanggan tidak ditemukan.",
-      });
+      throw new AppError("CUSTOMER_NOT_FOUND");
     }
     return this.toCustomer(row as CustomerRow);
   }
@@ -358,20 +352,14 @@ export class CustomersService {
     }
   }
 
-  private phoneConflict(): ConflictException {
-    return new ConflictException({
-      code: "CUSTOMER_PHONE_CONFLICT",
-      message: "Nomor telepon sudah dipakai pelanggan lain.",
-    });
+  private phoneConflict(): AppError {
+    return new AppError("CUSTOMER_PHONE_CONFLICT");
   }
 
   private async ensureExists(id: string) {
     const found = await this.prisma.customer.findUnique({ where: { id } });
     if (!found) {
-      throw new NotFoundException({
-        code: "CUSTOMER_NOT_FOUND",
-        message: "Pelanggan tidak ditemukan.",
-      });
+      throw new AppError("CUSTOMER_NOT_FOUND");
     }
     return found;
   }

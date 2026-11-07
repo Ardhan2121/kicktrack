@@ -5,6 +5,7 @@ import type {
   LoginErrorCode,
 } from "@repo/contracts/auth/response";
 import type { BookingErrorCode } from "@repo/contracts/bookings/response";
+import type { CustomerErrorCode } from "@repo/contracts/customers/response";
 
 export const errorDetailSchema = z.object({
   field: z.string().min(1),
@@ -34,6 +35,7 @@ export type ServerErrorCode =
   | LoginErrorCode
   | ChangePasswordErrorCode
   | BookingErrorCode
+  | CustomerErrorCode
   | "INTERNAL_SERVER_ERROR";
 
 export const ERROR_CATALOG = {
@@ -96,6 +98,10 @@ export const ERROR_CATALOG = {
   CUSTOMER_INACTIVE: {
     status: 403,
     message: "Pelanggan sudah dinonaktifkan.",
+  },
+  CUSTOMER_PHONE_CONFLICT: {
+    status: 409,
+    message: "Nomor telepon sudah dipakai pelanggan lain.",
   },
   UNAUTHORIZED: {
     status: 401,

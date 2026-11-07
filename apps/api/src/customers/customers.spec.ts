@@ -1,7 +1,7 @@
-import { ConflictException, NotFoundException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
 import type { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 import { CustomersService } from "./customers.service.js";
 
 function mockPrisma(overrides: { customer?: Record<string, unknown> } = {}) {
@@ -103,7 +103,7 @@ describe("CustomersService", () => {
     const error = await new CustomersService(prisma)
       .create(baseInput)
       .catch((e) => e);
-    expect(error).toBeInstanceOf(ConflictException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("CUSTOMER_PHONE_CONFLICT");
     expect(prisma.customer.create).not.toHaveBeenCalled();
   });
@@ -117,7 +117,7 @@ describe("CustomersService", () => {
     const error = await new CustomersService(prisma)
       .update("c1", { ...baseInput, phone: "081234567890" })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(ConflictException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("CUSTOMER_PHONE_CONFLICT");
   });
 
@@ -144,7 +144,7 @@ describe("CustomersService", () => {
     const error = await new CustomersService(prisma)
       .get("asing")
       .catch((e) => e);
-    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("CUSTOMER_NOT_FOUND");
   });
 
