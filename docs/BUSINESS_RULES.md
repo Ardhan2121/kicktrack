@@ -219,13 +219,13 @@ Booking yang telah `Completed` tetap tercatat pada unit dan sesi yang digunakan.
 
 ### BR-STS-009: Perubahan manual
 
-Karyawan mencatat `CheckedIn`, `Completed`, dan `NoShow` melalui UI. Selain auto-release (Bagian 10), sistem tidak mengubah status otomatis berdasarkan waktu.
+Karyawan mencatat `CheckedIn`, `Completed`, dan `NoShow` melalui UI. Selain otomatisasi cron (Bagian 10: auto-release, auto no-show, dan auto complete), sistem tidak mengubah status otomatis berdasarkan waktu.
 
-## 10. Auto-Release (Cron)
+## 10. Otomatisasi Status (Cron)
 
 ### BR-RLS-001: Jadwal cron
 
-Cron berjalan setiap 15 menit (`*/15 * * * *`) melalui `@nestjs/schedule`.
+Cron berjalan setiap 15 menit (`*/15 * * * *`) melalui `@nestjs/schedule`, untuk auto-release (BR-RLS-002), auto no-show (BR-ANS-001), dan auto complete (BR-ANC-001).
 
 ### BR-RLS-002: Kriteria auto-release
 
@@ -235,11 +235,27 @@ Booking dibatalkan otomatis jika memenuhi semuanya:
 2. Seluruh sesinya sudah lewat: tanggal booking sebelum hari ini (jam venue), atau hari ini dengan jam selesai booking <= jam sekarang.
 3. Masih memiliki sisa tagihan (belum lunas).
 
-Booking yang lunas tidak disentuh oleh cron; penandaan check-in/no-show-nya diserahkan ke operator.
+Booking yang lunas tidak dibatalkan oleh cron ini; apabila lewat harinya tanpa check-in, ia diserahkan ke auto no-show (BR-ANS-001).
 
 ### BR-RLS-003: Efek auto-release
 
 Booking menjadi `Cancelled`, seluruh sesi dihapus (slot dilepas), dan log aktivitas "Dibatalkan otomatis" dibuat dengan alasan `AUTO_RELEASE` dan aktor bernama "Sistem" (memakai owner pertama sebagai pemilik catatan). Guard status pada `updateMany` mencegah dobel-cancel jika operator keburukan membatalkan manual lebih dulu.
+
+### BR-ANS-001: Kriteria auto no-show
+
+Booking lunas yang tidak pernah check-in (pelanggan tidak datang) ditandai `NoShow` otomatis jika memenuhi semuanya:
+
+1. Status masih `Booked`.
+2. Tanggal booking sudah lewat: sebelum hari ini menurut jam venue. Booking yang sesinya baru selesai di hari yang sama sengaja tidak disentuh sampai tanggalnya berganti, sehingga pelanggan yang datang terlambat masih dapat di-check-in staf pada hari booking.
+3. Lunas (tidak ada sisa tagihan); booking dengan sisa tagihan adalah ranah auto-release (BR-RLS-002).
+
+### BR-ANS-002: Efek auto no-show
+
+Sama seperti penandaan `NoShow` manual (BR-STS-006, BR-STS-007): seluruh sesi dihapus sehingga slot langsung bisa di-rebook, DP dianggap hangus tanpa refund, dan log aktivitas "Ditandai absen otomatis" dibuat dengan alasan `AUTO_NO_SHOW` dan aktor bernama "Sistem". Guard status pada `updateMany` mencegah dobel-absen jika operator keburukan menandai manual lebih dulu.
+
+### BR-ANC-001: Auto complete
+
+Booking berstatus `CheckedIn` (pelanggan sudah bermain) yang tanggal bookingnya sudah lewat (jam venue) dan lunas diselesaikan otomatis menjadi `Completed`: sesi dipertahankan agar riwayat kunjungan tetap utuh (BR-STS-008), dan log aktivitas "Diselesaikan otomatis" dibuat dengan alasan `AUTO_COMPLETE` dan aktor "Sistem". Booking dengan sisa tagihan tidak disentuh dan tetap diserahkan ke operator.
 
 ## 11. CRM dan Laporan
 
