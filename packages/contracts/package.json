@@ -20,18 +20,6 @@
       "types": "./dist/base/error.d.ts",
       "default": "./dist/base/error.js"
     },
-    "./errors": {
-      "types": "./dist/errors/index.d.ts",
-      "default": "./dist/errors/index.js"
-    },
-    "./errors/catalog": {
-      "types": "./dist/errors/catalog.d.ts",
-      "default": "./dist/errors/catalog.js"
-    },
-    "./errors/catalog-coverage": {
-      "types": "./dist/errors/catalog-coverage.d.ts",
-      "default": "./dist/errors/catalog-coverage.js"
-    },
     "./enums/user-role": {
       "types": "./dist/enums/user-role.d.ts",
       "default": "./dist/enums/user-role.js"

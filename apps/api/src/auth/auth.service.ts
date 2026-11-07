@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  Injectable,
-  UnauthorizedException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import { userRoleSchema } from "@repo/contracts/enums/user-role";
@@ -11,7 +7,9 @@ import bcrypt from "bcrypt";
 import { randomBytes } from "node:crypto";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 import { parseTtlToMs, sha256Hex } from "./auth.utils.js";
+import { sessionExpired } from "./auth.errors.js";
 
 interface SessionUser {
   id: string;
@@ -19,12 +17,6 @@ interface SessionUser {
   email: string;
   role: UserRole;
 }
-
-const invalidCredentials = () =>
-  new UnauthorizedException({
-    code: "INVALID_CREDENTIALS",
-    message: "Email atau kata sandi salah.",
-  });
 
 @Injectable()
 export class AuthService {
@@ -38,56 +30,55 @@ export class AuthService {
     const user = await this.prisma.user.findUnique({
       where: { email: email.trim().toLowerCase() },
     });
+
     const passwordOk = user
       ? await bcrypt.compare(password, user.passwordHash)
       : false;
-    if (!user || !passwordOk) throw invalidCredentials();
+
+    if (!user || !passwordOk) throw new AppError("INVALID_CREDENTIALS");
+
     if (!user.isActive) {
-      throw new ForbiddenException({
-        code: "ACCOUNT_INACTIVE",
-        message: "Akun sudah nonaktif. Hubungi owner.",
-      });
+      throw new AppError("ACCOUNT_INACTIVE");
     }
+
     if (!userRoleSchema.safeParse(user.role).success) {
-      throw invalidCredentials();
+      throw new AppError("INVALID_CREDENTIALS");
     }
+
     const role = userRoleSchema.parse(user.role);
+
     return this.issueSession({ ...user, role });
   }
 
   async refresh(presentedToken: string | undefined) {
     if (!presentedToken) {
-      throw new UnauthorizedException({
-        code: "INVALID_CREDENTIALS",
-        message: "Sesi berakhir. Silakan masuk kembali.",
-      });
+      throw sessionExpired();
     }
+
     const record = await this.prisma.refreshToken.findUnique({
       where: { tokenHash: sha256Hex(presentedToken) },
       include: { user: true },
     });
+
     if (
       !record ||
       record.revokedAt !== null ||
       record.expiresAt.getTime() <= Date.now() ||
       !record.user.isActive
     ) {
-      throw new UnauthorizedException({
-        code: "INVALID_CREDENTIALS",
-        message: "Sesi berakhir. Silakan masuk kembali.",
-      });
+      throw sessionExpired();
     }
+
     await this.prisma.refreshToken.update({
       where: { id: record.id },
       data: { revokedAt: new Date() },
     });
+
     const role = userRoleSchema.safeParse(record.user.role);
     if (!role.success) {
-      throw new UnauthorizedException({
-        code: "INVALID_CREDENTIALS",
-        message: "Sesi berakhir. Silakan masuk kembali.",
-      });
+      throw sessionExpired();
     }
+
     return this.issueSession({ ...record.user, role: role.data });
   }
 
@@ -114,17 +105,11 @@ export class AuthService {
       where: { id: userId },
     });
     if (!user || !user.isActive) {
-      throw new UnauthorizedException({
-        code: "INVALID_CREDENTIALS",
-        message: "Sesi berakhir. Silakan masuk kembali.",
-      });
+      throw sessionExpired();
     }
     const currentOk = await bcrypt.compare(currentPassword, user.passwordHash);
     if (!currentOk) {
-      throw new UnauthorizedException({
-        code: "INVALID_CURRENT_PASSWORD",
-        message: "Kata sandi lama tidak sesuai.",
-      });
+      throw new AppError("INVALID_CURRENT_PASSWORD");
     }
     const saltRounds = Number(
       this.config.get<string>("BCRYPT_SALT_ROUNDS") ?? 10,
@@ -135,8 +120,6 @@ export class AuthService {
       data: { passwordHash },
     });
 
-    // Revoke semua refresh token milik user KECUALI sesi perangkat ini,
-    // sehingga perangkat lain harus login ulang; perangkat ini tetap login.
     await this.prisma.refreshToken.updateMany({
       where: {
         userId: user.id,
