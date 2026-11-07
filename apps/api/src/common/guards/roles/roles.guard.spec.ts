@@ -1,9 +1,9 @@
 import type { ExecutionContext } from "@nestjs/common";
-import { ForbiddenException, UnauthorizedException } from "@nestjs/common";
 import type { Reflector } from "@nestjs/core";
 import { describe, expect, it, vi } from "vitest";
 
 import type { JwtPayload } from "../../../auth/auth-jwt.strategy.js";
+import { AppError } from "../../errors/app-error.js";
 import { ROLES_KEY } from "../../decorators/roles/roles.decorator.js";
 import { RolesGuard } from "./roles.guard.js";
 
@@ -62,8 +62,8 @@ describe("RolesGuard", () => {
       );
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(ForbiddenException);
-      const res = (error as ForbiddenException).getResponse() as {
+      expect(error).toBeInstanceOf(AppError);
+      const res = (error as AppError).getResponse() as {
         code?: string;
       };
       expect(res.code).toBe("FORBIDDEN");
@@ -77,8 +77,8 @@ describe("RolesGuard", () => {
       );
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(UnauthorizedException);
-      const res = (error as UnauthorizedException).getResponse() as {
+      expect(error).toBeInstanceOf(AppError);
+      const res = (error as AppError).getResponse() as {
         code?: string;
       };
       expect(res.code).toBe("INVALID_CREDENTIALS");

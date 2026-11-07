@@ -1,9 +1,9 @@
-import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
 import { updateVenueSettingsSchema } from "@repo/contracts/venue";
 
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
+import { AppError } from "../common/errors/app-error.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import { VenueSettingsService } from "./venue-settings.service.js";
 
@@ -92,8 +92,8 @@ describe("updateVenueSettingsSchema via ZodValidationPipe", () => {
       pipe.transform({ ...validInput, timezone: "anjing" }, { type: "body" });
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(BadRequestException);
-      const res = (error as BadRequestException).getResponse() as {
+      expect(error).toBeInstanceOf(AppError);
+      const res = (error as AppError).getResponse() as {
         code?: string;
       };
       expect(res.code).toBe("VALIDATION_ERROR");
@@ -115,7 +115,7 @@ describe("updateVenueSettingsSchema via ZodValidationPipe", () => {
       );
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(BadRequestException);
+      expect(error).toBeInstanceOf(AppError);
     }
   });
 
@@ -133,8 +133,8 @@ describe("updateVenueSettingsSchema via ZodValidationPipe", () => {
       );
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(BadRequestException);
-      const res = (error as BadRequestException).getResponse() as {
+      expect(error).toBeInstanceOf(AppError);
+      const res = (error as AppError).getResponse() as {
         code?: string;
       };
       expect(res.code).toBe("VALIDATION_ERROR");
@@ -155,8 +155,8 @@ describe("updateVenueSettingsSchema via ZodValidationPipe", () => {
       );
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(BadRequestException);
-      const res = (error as BadRequestException).getResponse() as {
+      expect(error).toBeInstanceOf(AppError);
+      const res = (error as AppError).getResponse() as {
         code?: string;
       };
       expect(res.code).toBe("VALIDATION_ERROR");

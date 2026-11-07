@@ -1,14 +1,10 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { ERROR_CATALOG } from '@repo/contracts/base/error';
 import type { UserRole } from '@repo/contracts/enums/user-role';
 
 import type { JwtPayload } from '../../../auth/auth-jwt.strategy.js';
+import { AppError } from '../../errors/app-error.js';
 import { ROLES_KEY } from '../../decorators/roles/roles.decorator.js';
 
 @Injectable()
@@ -25,16 +21,13 @@ export class RolesGuard implements CanActivate {
       | JwtPayload
       | undefined;
     if (!user) {
-      throw new UnauthorizedException({
-        code: 'INVALID_CREDENTIALS',
-        message: 'Sesi berakhir. Silakan masuk kembali.',
-      });
+      throw new AppError(
+        "INVALID_CREDENTIALS",
+        ERROR_CATALOG.UNAUTHORIZED.message,
+      );
     }
     if (!required.includes(user.role)) {
-      throw new ForbiddenException({
-        code: 'FORBIDDEN',
-        message: 'Akses ditolak untuk peran ini.',
-      });
+      throw new AppError("FORBIDDEN");
     }
     return true;
   }

@@ -1,4 +1,3 @@
-import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -183,7 +182,7 @@ describe("field schemas via ZodValidationPipe", () => {
       pipe.transform({ name: "  " }, { type: "body" });
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(BadRequestException);
+      expect(error).toBeInstanceOf(AppError);
       expect(codeOf(error)).toBe("VALIDATION_ERROR");
     }
   });
@@ -194,7 +193,7 @@ describe("field schemas via ZodValidationPipe", () => {
       pipe.transform({ name: "Vinyl 1" }, { type: "body" });
       expect.unreachable();
     } catch (error) {
-      expect(error).toBeInstanceOf(BadRequestException);
+      expect(error).toBeInstanceOf(AppError);
       expect(codeOf(error)).toBe("VALIDATION_ERROR");
     }
   });
