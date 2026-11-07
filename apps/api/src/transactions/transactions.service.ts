@@ -1,12 +1,9 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type { Transaction } from "@repo/contracts/transactions";
 import { Prisma } from "@prisma/client";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 import { netPaid, outstanding } from "../bookings/booking-money.js";
 import { newReceiptNumber, todayIsoDate } from "../bookings/booking-code.js";
 
@@ -59,33 +56,24 @@ export class TransactionsService {
       },
     });
     if (!booking) {
-      throw new NotFoundException({
-        code: "BOOKING_NOT_FOUND",
-        message: "Booking tidak ditemukan.",
-      });
+      throw new AppError("BOOKING_NOT_FOUND");
     }
     if (
       booking.status === "completed" ||
       booking.status === "no-show" ||
       booking.status === "cancelled"
     ) {
-      throw new BadRequestException({
-        code: "INVALID_STATUS_TRANSITION",
-        message: "Booking sudah selesai atau dibatalkan, tidak bisa tambah bayar.",
-      });
+      throw new AppError(
+        "INVALID_STATUS_TRANSITION",
+        "Booking sudah selesai atau dibatalkan, tidak bisa tambah bayar.",
+      );
     }
     const sisa = outstanding(booking.totalPrice, booking.transactions);
     if (sisa <= 0) {
-      throw new BadRequestException({
-        code: "PAYMENT_EXCEEDS_TOTAL",
-        message: "Booking sudah lunas.",
-      });
+      throw new AppError("PAYMENT_EXCEEDS_TOTAL", "Booking sudah lunas.");
     }
     if (amount > sisa) {
-      throw new BadRequestException({
-        code: "PAYMENT_EXCEEDS_TOTAL",
-        message: `Nominal maksimal ${sisa}.`,
-      });
+      throw new AppError("PAYMENT_EXCEEDS_TOTAL", `Nominal maksimal ${sisa}.`);
     }
     const paid = netPaid(booking.transactions);
     for (let attempt = 1; ; attempt += 1) {

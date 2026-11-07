@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -7,6 +7,7 @@ import {
 } from "@repo/contracts/pricing";
 
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
+import { AppError } from "../common/errors/app-error.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import { PricingService } from "./pricing.service.js";
 
@@ -95,24 +96,24 @@ describe("PricingService", () => {
     const error = await new PricingService(prisma)
       .upsert("asing", baseInput)
       .catch((e) => e);
-    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("FIELD_TYPE_NOT_FOUND");
     expect(prisma.pricingSlot.upsert).not.toHaveBeenCalled();
   });
 
-  it("slot di luar jam operasional → 404 PRICING_SLOTS_INVALID", async () => {
+  it("slot di luar jam operasional → 400 PRICING_SLOTS_INVALID", async () => {
     const prisma = mockPrisma({});
     const error = await new PricingService(prisma)
       .upsert("ft1", {
         slots: [{ day: 1, startTime: "06:00", pricePerSession: 50000 }],
       })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("PRICING_SLOTS_INVALID");
     expect(prisma.pricingSlot.upsert).not.toHaveBeenCalled();
   });
 
-  it("slot pada hari venue tutup → 404 PRICING_SLOTS_INVALID", async () => {
+  it("slot pada hari venue tutup → 400 PRICING_SLOTS_INVALID", async () => {
     const prisma = mockPrisma({
       venueSettings: {
         findFirst: vi.fn().mockResolvedValue({

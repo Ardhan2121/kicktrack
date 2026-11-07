@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type {
   PricingSlot,
   UpsertPricingSlotsInput,
@@ -8,6 +8,7 @@ import type { VenueOperatingHour } from "@repo/contracts/venue";
 import { weekdayLabels } from "@repo/contracts/weekdays";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 
 function toWeekday(day: number): Weekday {
   return (day >= 1 && day <= 7 ? day : 1) as Weekday;
@@ -93,10 +94,10 @@ export class PricingService {
         slot.startTime < hour.openTime ||
         slot.startTime >= hour.closeTime;
       if (outside) {
-        throw new NotFoundException({
-          code: "PRICING_SLOTS_INVALID",
-          message: `Tarif ${weekdayLabels[toWeekday(slot.day)].short} pukul ${slot.startTime.replace(":", ".")} berada di luar jam operasional venue.`,
-        });
+        throw new AppError(
+          "PRICING_SLOTS_INVALID",
+          `Tarif ${weekdayLabels[toWeekday(slot.day)].short} pukul ${slot.startTime.replace(":", ".")} berada di luar jam operasional venue.`,
+        );
       }
     }
   }
@@ -119,10 +120,7 @@ export class PricingService {
       where: { id: fieldTypeId },
     });
     if (!found) {
-      throw new NotFoundException({
-        code: "FIELD_TYPE_NOT_FOUND",
-        message: "Tipe lapangan tidak ditemukan.",
-      });
+      throw new AppError("FIELD_TYPE_NOT_FOUND");
     }
     return found;
   }

@@ -8,6 +8,8 @@ import type { BookingErrorCode } from "@repo/contracts/bookings/response";
 import type { CustomerErrorCode } from "@repo/contracts/customers/response";
 import type { EmployeeErrorCode } from "@repo/contracts/employees/response";
 import type { FieldErrorCode } from "@repo/contracts/fields/response";
+import type { PricingErrorCode } from "@repo/contracts/pricing/response";
+import type { TransactionErrorCode } from "@repo/contracts/transactions/response";
 
 export const errorDetailSchema = z.object({
   field: z.string().min(1),
@@ -40,6 +42,8 @@ export type ServerErrorCode =
   | CustomerErrorCode
   | EmployeeErrorCode
   | FieldErrorCode
+  | PricingErrorCode
+  | TransactionErrorCode
   | "INTERNAL_SERVER_ERROR";
 
 export const ERROR_CATALOG = {
@@ -122,6 +126,18 @@ export const ERROR_CATALOG = {
   FIELD_UNIT_NOT_FOUND: {
     status: 404,
     message: "Unit lapangan tidak ditemukan.",
+  },
+  PRICING_SLOTS_INVALID: {
+    status: 400,
+    message: "Salah satu jam berada di luar jam operasional.",
+  },
+  TRANSACTION_NOT_FOUND: {
+    status: 404,
+    message: "Transaksi tidak ditemukan.",
+  },
+  TRANSACTION_ALREADY_VOID: {
+    status: 409,
+    message: "Transaksi sudah di-void.",
   },
   UNAUTHORIZED: {
     status: 401,
