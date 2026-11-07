@@ -1,10 +1,4 @@
-import {
-  BadRequestException,
-  ConflictException,
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type {
   AvailabilityResponse,
   Booking,
@@ -13,6 +7,7 @@ import type {
 import { Prisma } from "@prisma/client";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 import {
   AvailabilityService,
   minutesToTime,
@@ -57,16 +52,10 @@ export class BookingsService {
       where: { id: input.customerId },
     });
     if (!customer) {
-      throw new NotFoundException({
-        code: "CUSTOMER_NOT_FOUND",
-        message: "Pelanggan tidak ditemukan.",
-      });
+      throw new AppError("CUSTOMER_NOT_FOUND");
     }
     if (!customer.isActive) {
-      throw new ForbiddenException({
-        code: "CUSTOMER_INACTIVE",
-        message: "Pelanggan sudah dinonaktifkan.",
-      });
+      throw new AppError("CUSTOMER_INACTIVE");
     }
 
     const quote = await this.availability.getAvailability({
@@ -76,10 +65,10 @@ export class BookingsService {
       sessions: input.sessionCount,
     });
     if (!quote.isAvailable) {
-      throw new ConflictException({
-        code: "SLOT_UNAVAILABLE",
-        message: quote.unavailableReason ?? "Slot tidak tersedia.",
-      });
+      throw new AppError(
+        "SLOT_UNAVAILABLE",
+        quote.unavailableReason ?? undefined,
+      );
     }
     const unitId = this.resolveUnitId(input, quote);
 
@@ -87,16 +76,16 @@ export class BookingsService {
       input.paymentAmount <= 0 ||
       input.paymentAmount < quote.minimumDownPayment
     ) {
-      throw new BadRequestException({
-        code: "INSUFFICIENT_DOWN_PAYMENT",
-        message: `Uang muka minimal ${quote.minimumDownPayment}.`,
-      });
+      throw new AppError(
+        "INSUFFICIENT_DOWN_PAYMENT",
+        `Uang muka minimal ${quote.minimumDownPayment}.`,
+      );
     }
     if (input.paymentAmount > quote.totalPrice) {
-      throw new BadRequestException({
-        code: "PAYMENT_EXCEEDS_TOTAL",
-        message: `Pembayaran tidak boleh melebihi total ${quote.totalPrice}.`,
-      });
+      throw new AppError(
+        "PAYMENT_EXCEEDS_TOTAL",
+        `Pembayaran tidak boleh melebihi total ${quote.totalPrice}.`,
+      );
     }
 
     for (let attempt = 1; ; attempt += 1) {
@@ -156,10 +145,7 @@ export class BookingsService {
       },
     });
     if (!row) {
-      throw new NotFoundException({
-        code: "BOOKING_NOT_FOUND",
-        message: "Booking tidak ditemukan.",
-      });
+      throw new AppError("BOOKING_NOT_FOUND");
     }
     return toBooking(row as BookingResponseRow);
   }
@@ -170,19 +156,19 @@ export class BookingsService {
   ): string {
     if (input.fieldUnitId) {
       if (!quote.availableUnitIds.includes(input.fieldUnitId)) {
-        throw new ConflictException({
-          code: "SLOT_UNAVAILABLE",
-          message: "Unit yang dipilih tidak tersedia pada jam tersebut.",
-        });
+        throw new AppError(
+          "SLOT_UNAVAILABLE",
+          "Unit yang dipilih tidak tersedia pada jam tersebut.",
+        );
       }
       return input.fieldUnitId;
     }
     const fallback = quote.availableUnitIds[0];
     if (!fallback) {
-      throw new ConflictException({
-        code: "SLOT_UNAVAILABLE",
-        message: "Tidak ada unit yang tersedia pada jam tersebut.",
-      });
+      throw new AppError(
+        "SLOT_UNAVAILABLE",
+        "Tidak ada unit yang tersedia pada jam tersebut.",
+      );
     }
     return fallback;
   }
@@ -259,10 +245,10 @@ export class BookingsService {
 
   private rethrowIfSlotTaken(error: unknown): void {
     if (isUniqueViolation(error)) {
-      throw new ConflictException({
-        code: "SLOT_UNAVAILABLE",
-        message: "Slot baru saja dipesan pelanggan lain.",
-      });
+      throw new AppError(
+        "SLOT_UNAVAILABLE",
+        "Slot baru saja dipesan pelanggan lain.",
+      );
     }
   }
 }

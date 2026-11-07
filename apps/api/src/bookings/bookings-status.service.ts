@@ -1,12 +1,9 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type { Booking } from "@repo/contracts/bookings";
 import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 import { outstanding } from "./booking-money.js";
 import { type BookingResponseRow, toBooking } from "./bookings.mapper.js";
 import { venueNowParts } from "./venue-clock.js";
@@ -73,24 +70,21 @@ export class BookingsStatusService {
       },
     });
     if (!row) {
-      throw new NotFoundException({
-        code: "BOOKING_NOT_FOUND",
-        message: "Booking tidak ditemukan.",
-      });
+      throw new AppError("BOOKING_NOT_FOUND");
     }
     if (!isTransitionAllowed(row.status as Booking["status"], input.status)) {
-      throw new BadRequestException({
-        code: "INVALID_STATUS_TRANSITION",
-        message: `Status ${row.status} tidak bisa ke ${input.status}.`,
-      });
+      throw new AppError(
+        "INVALID_STATUS_TRANSITION",
+        `Status ${row.status} tidak bisa ke ${input.status}.`,
+      );
     }
     if (NEEDS_PAID.has(input.status)) {
       const sisa = outstanding(row.totalPrice, row.transactions);
       if (sisa > 0) {
-        throw new BadRequestException({
-          code: "OUTSTANDING_PAYMENT_REQUIRED",
-          message: `Masih ada sisa Rp${sisa}. Lunasi dulu.`,
-        });
+        throw new AppError(
+          "OUTSTANDING_PAYMENT_REQUIRED",
+          `Masih ada sisa Rp${sisa}. Lunasi dulu.`,
+        );
       }
     }
     if (DATE_GATED.has(input.status)) {
@@ -99,10 +93,10 @@ export class BookingsStatusService {
         ? venueNowParts(settings.timezone)
         : undefined;
       if (now && row.date !== now.date) {
-        throw new BadRequestException({
-          code: "BOOKING_NOT_TODAY",
-          message: `Aksi ini hanya bisa dilakukan pada tanggal booking (${row.date}).`,
-        });
+        throw new AppError(
+          "BOOKING_NOT_TODAY",
+          `Aksi ini hanya bisa dilakukan pada tanggal booking (${row.date}).`,
+        );
       }
       // Sisi awal disegel (check-in = sedang bermain), sisi akhir sengaja
       // bebas di hari yang sama supaya kesiapan lupa check-in masih bisa
@@ -114,10 +108,10 @@ export class BookingsStatusService {
         sessionStart &&
         now.time < sessionStart
       ) {
-        throw new BadRequestException({
-          code: "SESSION_NOT_STARTED",
-          message: `Sesi belum dimulai (mulai ${sessionStart}).`,
-        });
+        throw new AppError(
+          "SESSION_NOT_STARTED",
+          `Sesi belum dimulai (mulai ${sessionStart}).`,
+        );
       }
     }
     const updated = await this.prisma.$transaction(async (tx) => {

@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type {
   AvailabilityQuery,
   AvailabilityResponse,
@@ -7,6 +7,7 @@ import type {
 import type { VenueOperatingHour } from "@repo/contracts/venue";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 import { venueNowParts } from "./venue-clock.js";
 
 const CLOSED_REASON = "Venue tutup pada tanggal tersebut.";
@@ -68,10 +69,7 @@ export class AvailabilityService {
       where: { id: query.fieldTypeId },
     });
     if (!type || !type.isActive) {
-      throw new NotFoundException({
-        code: "FIELD_TYPE_NOT_FOUND",
-        message: "Tipe lapangan tidak ditemukan.",
-      });
+      throw new AppError("FIELD_TYPE_NOT_FOUND");
     }
 
     const settings = await this.prisma.venueSettings.findFirst();
