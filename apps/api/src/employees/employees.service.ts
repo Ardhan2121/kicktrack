@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type {
   CreateEmployeeInput,
   Employee,
@@ -13,6 +9,7 @@ import { Prisma } from "@prisma/client";
 import bcrypt from "bcrypt";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 
 interface EmployeeRow {
   id: string;
@@ -105,21 +102,15 @@ export class EmployeesService {
     }
   }
 
-  private emailConflict(): ConflictException {
-    return new ConflictException({
-      code: "EMPLOYEE_EMAIL_CONFLICT",
-      message: "Email sudah dipakai karyawan lain.",
-    });
+  private emailConflict(): AppError {
+    return new AppError("EMPLOYEE_EMAIL_CONFLICT");
   }
 
   private async ensureEmployee(id: string) {
     const found = await this.prisma.user.findUnique({ where: { id } });
-    if (!found || found.role !== "employee") {
-      throw new NotFoundException({
-        code: "EMPLOYEE_NOT_FOUND",
-        message: "Karyawan tidak ditemukan.",
-      });
-    }
+      if (!found || found.role !== "employee") {
+        throw new AppError("EMPLOYEE_NOT_FOUND");
+      }
     return found;
   }
 }

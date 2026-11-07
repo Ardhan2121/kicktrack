@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type {
   CreateFieldUnitInput,
   FieldStatusUpdate,
@@ -6,6 +6,7 @@ import type {
 } from "@repo/contracts/fields";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 
 @Injectable()
 export class FieldUnitsService {
@@ -37,10 +38,7 @@ export class FieldUnitsService {
   private async ensureExists(id: string) {
     const found = await this.prisma.fieldUnit.findUnique({ where: { id } });
     if (!found) {
-      throw new NotFoundException({
-        code: "FIELD_UNIT_NOT_FOUND",
-        message: "Unit lapangan tidak ditemukan.",
-      });
+      throw new AppError("FIELD_UNIT_NOT_FOUND");
     }
     return found;
   }
@@ -50,10 +48,7 @@ export class FieldUnitsService {
       where: { id: fieldTypeId },
     });
     if (!found) {
-      throw new NotFoundException({
-        code: "FIELD_TYPE_NOT_FOUND",
-        message: "Tipe lapangan tidak ditemukan.",
-      });
+      throw new AppError("FIELD_TYPE_NOT_FOUND");
     }
     return found;
   }

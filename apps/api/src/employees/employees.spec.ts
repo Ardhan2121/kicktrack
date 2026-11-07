@@ -1,12 +1,9 @@
-import {
-  ConflictException,
-  NotFoundException,
-} from "@nestjs/common";
 import { Prisma } from "@prisma/client";
 import bcrypt from "bcrypt";
 import { describe, expect, it, vi } from "vitest";
 
 import type { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 import { EmployeesService } from "./employees.service.js";
 
 function mockPrisma(overrides: { user?: Record<string, unknown> } = {}) {
@@ -86,7 +83,7 @@ describe("EmployeesService", () => {
       user: { findUnique: vi.fn().mockResolvedValue(employeeRow()) },
     });
     const task = new EmployeesService(prisma).create(baseInput);
-    await expect(task).rejects.toBeInstanceOf(ConflictException);
+    await expect(task).rejects.toBeInstanceOf(AppError);
     await expect(task.catch((e: unknown) => codeOf(e))).resolves.toBe(
       "EMPLOYEE_EMAIL_CONFLICT",
     );
@@ -105,7 +102,7 @@ describe("EmployeesService", () => {
       },
     });
     const task = new EmployeesService(prisma).create(baseInput);
-    await expect(task).rejects.toBeInstanceOf(ConflictException);
+    await expect(task).rejects.toBeInstanceOf(AppError);
     await expect(task.catch((e: unknown) => codeOf(e))).resolves.toBe(
       "EMPLOYEE_EMAIL_CONFLICT",
     );
@@ -143,7 +140,7 @@ describe("EmployeesService", () => {
       name: "Nadia",
       email: "lain@kicktrack.id",
     });
-    await expect(task).rejects.toBeInstanceOf(ConflictException);
+    await expect(task).rejects.toBeInstanceOf(AppError);
     await expect(task.catch((e: unknown) => codeOf(e))).resolves.toBe(
       "EMPLOYEE_EMAIL_CONFLICT",
     );
@@ -161,7 +158,7 @@ describe("EmployeesService", () => {
         name: "N",
         email: "n@kicktrack.id",
       });
-      await expect(task).rejects.toBeInstanceOf(NotFoundException);
+      await expect(task).rejects.toBeInstanceOf(AppError);
       await expect(task.catch((e: unknown) => codeOf(e))).resolves.toBe(
         "EMPLOYEE_NOT_FOUND",
       );

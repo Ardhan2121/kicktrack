@@ -6,6 +6,8 @@ import type {
 } from "@repo/contracts/auth/response";
 import type { BookingErrorCode } from "@repo/contracts/bookings/response";
 import type { CustomerErrorCode } from "@repo/contracts/customers/response";
+import type { EmployeeErrorCode } from "@repo/contracts/employees/response";
+import type { FieldErrorCode } from "@repo/contracts/fields/response";
 
 export const errorDetailSchema = z.object({
   field: z.string().min(1),
@@ -36,6 +38,8 @@ export type ServerErrorCode =
   | ChangePasswordErrorCode
   | BookingErrorCode
   | CustomerErrorCode
+  | EmployeeErrorCode
+  | FieldErrorCode
   | "INTERNAL_SERVER_ERROR";
 
 export const ERROR_CATALOG = {
@@ -102,6 +106,22 @@ export const ERROR_CATALOG = {
   CUSTOMER_PHONE_CONFLICT: {
     status: 409,
     message: "Nomor telepon sudah dipakai pelanggan lain.",
+  },
+  EMPLOYEE_EMAIL_CONFLICT: {
+    status: 409,
+    message: "Email sudah dipakai karyawan lain.",
+  },
+  EMPLOYEE_NOT_FOUND: {
+    status: 404,
+    message: "Karyawan tidak ditemukan.",
+  },
+  FIELD_TYPE_HAS_ACTIVE_UNITS: {
+    status: 400,
+    message: "Nonaktifkan seluruh unit aktif tipe ini sebelum menonaktifkan tipenya.",
+  },
+  FIELD_UNIT_NOT_FOUND: {
+    status: 404,
+    message: "Unit lapangan tidak ditemukan.",
   },
   UNAUTHORIZED: {
     status: 401,

@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import type {
   CreateFieldTypeInput,
   FieldStatusUpdate,
@@ -10,6 +6,7 @@ import type {
 } from "@repo/contracts/fields";
 
 import { PrismaService } from "../prisma/prisma.service.js";
+import { AppError } from "../common/errors/app-error.js";
 
 @Injectable()
 export class FieldTypesService {
@@ -35,11 +32,7 @@ export class FieldTypesService {
         where: { fieldTypeId: id, isActive: true },
       });
       if (activeUnits > 0) {
-        throw new BadRequestException({
-          code: "FIELD_TYPE_HAS_ACTIVE_UNITS",
-          message:
-            "Nonaktifkan seluruh unit aktif tipe ini sebelum menonaktifkan tipenya.",
-        });
+        throw new AppError("FIELD_TYPE_HAS_ACTIVE_UNITS");
       }
     }
     return this.prisma.fieldType.update({
@@ -51,10 +44,7 @@ export class FieldTypesService {
   private async ensureExists(id: string) {
     const found = await this.prisma.fieldType.findUnique({ where: { id } });
     if (!found) {
-      throw new NotFoundException({
-        code: "FIELD_TYPE_NOT_FOUND",
-        message: "Tipe lapangan tidak ditemukan.",
-      });
+      throw new AppError("FIELD_TYPE_NOT_FOUND");
     }
     return found;
   }

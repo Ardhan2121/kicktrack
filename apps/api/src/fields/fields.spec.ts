@@ -1,4 +1,4 @@
-import { BadRequestException, NotFoundException } from "@nestjs/common";
+import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -7,6 +7,7 @@ import {
 } from "@repo/contracts/fields";
 
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
+import { AppError } from "../common/errors/app-error.js";
 import type { PrismaService } from "../prisma/prisma.service.js";
 import { FieldTypesService } from "./field-types.service.js";
 import { FieldUnitsService } from "./field-units.service.js";
@@ -64,7 +65,7 @@ describe("FieldTypesService", () => {
     const error = await new FieldTypesService(prisma)
       .update("asing", { name: "Baru" })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("FIELD_TYPE_NOT_FOUND");
   });
 
@@ -78,7 +79,7 @@ describe("FieldTypesService", () => {
     const error = await new FieldTypesService(prisma)
       .updateStatus("ft1", { isActive: false })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(BadRequestException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("FIELD_TYPE_HAS_ACTIVE_UNITS");
     expect(prisma.fieldType.update).not.toHaveBeenCalled();
   });
@@ -110,7 +111,7 @@ describe("FieldUnitsService", () => {
     const error = await new FieldUnitsService(prisma)
       .create({ name: "Vinyl 1", fieldTypeId: "asing" })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("FIELD_TYPE_NOT_FOUND");
     expect(prisma.fieldUnit.create).not.toHaveBeenCalled();
   });
@@ -142,7 +143,7 @@ describe("FieldUnitsService", () => {
     const error = await new FieldUnitsService(prisma)
       .update("fu1", { name: "Vinyl 1", fieldTypeId: "asing" })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("FIELD_TYPE_NOT_FOUND");
   });
 
@@ -153,7 +154,7 @@ describe("FieldUnitsService", () => {
     const error = await new FieldUnitsService(prisma)
       .update("asing", { name: "X", fieldTypeId: "ft1" })
       .catch((e) => e);
-    expect(error).toBeInstanceOf(NotFoundException);
+    expect(error).toBeInstanceOf(AppError);
     expect(codeOf(error)).toBe("FIELD_UNIT_NOT_FOUND");
   });
 
