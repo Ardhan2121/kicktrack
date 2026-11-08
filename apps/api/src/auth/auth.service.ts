@@ -42,13 +42,12 @@ export class AuthService {
       throw new AppError("ACCOUNT_INACTIVE");
     }
 
-    if (!userRoleSchema.safeParse(user.role).success) {
+    const role = userRoleSchema.safeParse(user.role);
+    if (!role.success) {
       throw new AppError("INVALID_CREDENTIALS");
     }
 
-    const role = userRoleSchema.parse(user.role);
-
-    return this.issueSession({ ...user, role });
+    return this.issueSession({ ...user, role: role.data });
   }
 
   async refresh(presentedToken: string | undefined) {
