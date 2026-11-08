@@ -3,66 +3,25 @@ import type {
   DashboardPendingRow,
   DashboardQuery,
   DashboardResponse,
-  DashboardTimelineEntry,
 } from "@repo/contracts/dashboard";
 import { venueOperatingHourSchema } from "@repo/contracts/venue/response";
 import type { VenueOperatingHour } from "@repo/contracts/venue/response";
 
 import { outstanding } from "../bookings/booking-money.js";
 import { venueNowParts } from "../bookings/venue-clock.js";
+import {
+  getIsoWeekday,
+  parseTimeToMinutes,
+  toTzDate,
+} from "../common/utils/time.js";
 import { PrismaService } from "../prisma/prisma.service.js";
-
-interface DashboardSessionRow {
-  id: string;
-  fieldUnitId: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-  booking: {
-    id: string;
-    code: string;
-    status: string;
-    totalPrice: number;
-    fieldUnit: { name: string };
-    customer: { name: string };
-    transactions: Array<{ amount: number; status: string }>;
-  };
-}
-
-interface DashboardUnitRow {
-  id: string;
-  name: string;
-  fieldType: { name: string };
-}
-
-interface DashboardTransactionRow {
-  amount: number;
-  createdAt: Date;
-}
-
-interface BookingSpan {
-  start: string;
-  end: string;
-}
-
-function toTzDate(value: Date, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(value);
-}
-
-function parseMinutes(time: string): number {
-  const [hours = "0", minutes = "0"] = time.split(":");
-  return Number(hours) * 60 + Number(minutes);
-}
-
-function getIsoWeekday(date: string): number {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return day === 0 ? 7 : day;
-}
+import {
+  buildSpans,
+  buildTimelineEntries,
+  type DashboardSessionRow,
+  type DashboardTransactionRow,
+  type DashboardUnitRow,
+} from "./dashboard-calculations.js";
 
 function zSafeArray(raw: unknown): VenueOperatingHour[] {
   const parsed = venueOperatingHourSchema.array().safeParse(raw);
@@ -121,7 +80,7 @@ export class DashboardService {
     );
     const isOpen = Boolean(operatingHour?.isOpen);
 
-    const spans = this.buildSpans(sessions);
+    const spans = buildSpans(sessions);
     const bookedMinutes = sessions
       .filter(
         (session) =>
@@ -133,7 +92,8 @@ export class DashboardService {
           sum +
           Math.max(
             0,
-            parseMinutes(session.endTime) - parseMinutes(session.startTime),
+            parseTimeToMinutes(session.endTime) -
+              parseTimeToMinutes(session.startTime),
           ),
         0,
       );
@@ -141,8 +101,8 @@ export class DashboardService {
       isOpen && operatingHour
         ? Math.max(
             0,
-            parseMinutes(operatingHour.closeTime) -
-              parseMinutes(operatingHour.openTime),
+            parseTimeToMinutes(operatingHour.closeTime) -
+              parseTimeToMinutes(operatingHour.openTime),
           ) * units.length
         : 0;
 
@@ -208,7 +168,7 @@ export class DashboardService {
           name: unit.name,
           typeName: unit.fieldType.name,
         })),
-        entries: this.buildTimelineEntries(sessions),
+        entries: buildTimelineEntries(sessions),
       },
       pendingPayments: pendingRows,
       nextUp: nextUp
@@ -226,52 +186,5 @@ export class DashboardService {
           }
         : null,
     };
-  }
-
-  private buildSpans(
-    sessions: DashboardSessionRow[],
-  ): Map<string, BookingSpan & { booking: DashboardSessionRow["booking"] }> {
-    const spans = new Map<
-      string,
-      BookingSpan & { booking: DashboardSessionRow["booking"] }
-    >();
-    for (const session of sessions) {
-      const existing = spans.get(session.booking.id);
-      const span: BookingSpan = existing
-        ? {
-            start: session.startTime < existing.start ? session.startTime : existing.start,
-            end: session.endTime > existing.end ? session.endTime : existing.end,
-          }
-        : { start: session.startTime, end: session.endTime };
-      spans.set(session.booking.id, { ...span, booking: session.booking });
-    }
-    return spans;
-  }
-
-  private buildTimelineEntries(
-    sessions: DashboardSessionRow[],
-  ): DashboardTimelineEntry[] {
-    const byBooking = new Map<string, DashboardSessionRow[]>();
-    for (const session of sessions) {
-      const rows = byBooking.get(session.booking.id) ?? [];
-      rows.push(session);
-      byBooking.set(session.booking.id, rows);
-    }
-    return [...byBooking.entries()].map(([id, rows]) => {
-      const sorted = [...rows].sort((a, b) =>
-        a.startTime.localeCompare(b.startTime),
-      );
-      const first = sorted[0] as DashboardSessionRow;
-      const last = sorted[sorted.length - 1] as DashboardSessionRow;
-      return {
-        id,
-        code: first.booking.code,
-        unitId: first.fieldUnitId,
-        start: first.startTime,
-        end: last.endTime,
-        customer: first.booking.customer.name,
-        status: first.booking.status as DashboardTimelineEntry["status"],
-      };
-    });
   }
 }
