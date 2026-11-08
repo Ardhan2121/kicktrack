@@ -8,17 +8,14 @@ import { Prisma } from "@prisma/client";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { AppError } from "../common/errors/app-error.js";
-import {
-  AvailabilityService,
-  minutesToTime,
-  parseTimeToMinutes,
-} from "./availability.service.js";
+import { minutesToTime, parseTimeToMinutes } from "../common/utils/time.js";
+import { AvailabilityService } from "./availability.service.js";
 import {
   newBookingCode,
   newReceiptNumber,
   todayIsoDate,
 } from "./booking-code.js";
-import { type BookingResponseRow, toBooking } from "./bookings.mapper.js";
+import { bookingInclude, toBooking } from "./bookings.mapper.js";
 
 const MAX_CODE_ATTEMPTS = 5;
 const INITIAL_STATUS = "booked";
@@ -97,7 +94,7 @@ export class BookingsService {
           unitId,
           quote,
         );
-        return toBooking(created as BookingResponseRow);
+        return toBooking(created);
       } catch (error) {
         const target = isUniqueViolation(error);
         if (
@@ -117,37 +114,21 @@ export class BookingsService {
 
   async list(): Promise<Booking[]> {
     const rows = await this.prisma.booking.findMany({
-      include: {
-        customer: true,
-        fieldType: true,
-        fieldUnit: true,
-        sessions: { orderBy: { startTime: "asc" } },
-        transactions: { orderBy: { createdAt: "asc" } },
-        activities: { orderBy: { createdAt: "desc" } },
-        createdBy: { select: { name: true } },
-      },
+      include: bookingInclude,
       orderBy: [{ date: "desc" }, { createdAt: "desc" }],
     });
-    return rows.map((row) => toBooking(row as BookingResponseRow));
+    return rows.map((row) => toBooking(row));
   }
 
   async findById(id: string): Promise<Booking> {
     const row = await this.prisma.booking.findUnique({
       where: { id },
-      include: {
-        customer: true,
-        fieldType: true,
-        fieldUnit: true,
-        sessions: { orderBy: { startTime: "asc" } },
-        transactions: { orderBy: { createdAt: "asc" } },
-        activities: { orderBy: { createdAt: "desc" } },
-        createdBy: { select: { name: true } },
-      },
+      include: bookingInclude,
     });
     if (!row) {
       throw new AppError("BOOKING_NOT_FOUND");
     }
-    return toBooking(row as BookingResponseRow);
+    return toBooking(row);
   }
 
   private resolveUnitId(
@@ -231,15 +212,7 @@ export class BookingsService {
           },
         },
       },
-      include: {
-        customer: true,
-        fieldType: true,
-        fieldUnit: true,
-        sessions: { orderBy: { startTime: "asc" } },
-        transactions: { orderBy: { createdAt: "asc" } },
-        activities: { orderBy: { createdAt: "desc" } },
-        createdBy: { select: { name: true } },
-      },
+      include: bookingInclude,
     });
   }
 

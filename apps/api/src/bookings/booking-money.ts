@@ -12,7 +12,3 @@ export function netPaid(transactions: PaidRow[]): number {
 export function outstanding(totalPrice: number, transactions: PaidRow[]): number {
   return Math.max(totalPrice - netPaid(transactions), 0);
 }
-
-export function isFullyPaid(totalPrice: number, transactions: PaidRow[]): boolean {
-  return outstanding(totalPrice, transactions) === 0;
-}

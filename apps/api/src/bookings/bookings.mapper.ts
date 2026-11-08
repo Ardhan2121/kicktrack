@@ -1,38 +1,23 @@
+import { Prisma } from "@prisma/client";
 import type { Booking } from "@repo/contracts/bookings";
 
-export interface BookingResponseRow {
-  id: string;
-  code: string;
-  source: string;
-  date: string;
-  /** Snapshot jam sesi pertama-terakhir; terisi untuk booking baru, null untuk data lama. */
-  startTime: string | null;
-  endTime: string | null;
-  status: string;
-  totalPrice: number;
-  minimumDownPaymentPercent: number;
-  minimumDownPayment: number;
-  createdAt: Date;
-  customer: { id: string; name: string; phone: string; teamName: string };
-  fieldType: { id: string; name: string };
-  fieldUnit: { id: string; name: string };
-  sessions: { startTime: string; endTime: string; pricePerSession: number }[];
-  transactions: {
-    id: string;
-    receiptNumber: string;
-    amount: number;
-    status: string;
-    createdAt: Date;
-  }[];
-  activities: {
-    id: string;
-    title: string;
-    description: string;
-    actorName: string;
-    createdAt: Date;
-  }[];
-  createdBy: { name: string };
-}
+export const bookingInclude = {
+  customer: true,
+  fieldType: true,
+  fieldUnit: true,
+  sessions: { orderBy: { startTime: "asc" } },
+  transactions: { orderBy: { createdAt: "asc" } },
+  activities: { orderBy: { createdAt: "desc" } },
+  createdBy: { select: { name: true } },
+} satisfies Prisma.BookingInclude;
+
+/**
+ * Row booking + relasi untuk mapper. `startTime`/`endTime` adalah snapshot
+ * jam sesi pertama-terakhir; terisi untuk booking baru, null untuk data lama.
+ */
+export type BookingResponseRow = Prisma.BookingGetPayload<{
+  include: typeof bookingInclude;
+}>;
 
 export function toBooking(row: BookingResponseRow): Booking {
   // Booking no-show/cancelled melepas sesinya (slot bebas di-rebook), jadi

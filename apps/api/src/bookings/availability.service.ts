@@ -8,6 +8,11 @@ import type { VenueOperatingHour } from "@repo/contracts/venue";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { AppError } from "../common/errors/app-error.js";
+import {
+  getIsoWeekday,
+  minutesToTime,
+  parseTimeToMinutes,
+} from "../common/utils/time.js";
 import { venueNowParts } from "./venue-clock.js";
 
 const CLOSED_REASON = "Venue tutup pada tanggal tersebut.";
@@ -15,22 +20,6 @@ const PAST_REASON = "Waktu mulai sudah lewat.";
 const NO_TARIFF_REASON = "Tarif untuk salah satu sesi belum diatur.";
 const NO_UNIT_REASON =
   "Tidak ada unit yang tersedia selama seluruh sesi tersebut.";
-
-function getIsoWeekday(date: string): number {
-  const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  return day === 0 ? 7 : day;
-}
-
-export function parseTimeToMinutes(value: string): number {
-  const [hours = 0, minutes = 0] = value.split(":").map(Number);
-  return hours * 60 + minutes;
-}
-
-export function minutesToTime(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return `${String(hours).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
-}
 
 function toOperatingHours(value: unknown): VenueOperatingHour[] {
   return Array.isArray(value)
@@ -81,7 +70,7 @@ export class AvailabilityService {
       (query.date < now.date ||
         (query.date === now.date && query.startTime <= now.time))
     ) {
-      return this.unavailable([], 0, 0, PAST_REASON);
+      return this.unavailable([], 0, 0, 0, PAST_REASON);
     }
 
     const operatingHour = toOperatingHours(settings?.operatingHours).find(
@@ -92,7 +81,7 @@ export class AvailabilityService {
     );
 
     if (!operatingHour || !operatingHour.isOpen) {
-      return this.unavailable([], 0, 0, CLOSED_REASON);
+      return this.unavailable([], 0, 0, 0, CLOSED_REASON);
     }
     if (
       query.startTime < operatingHour.openTime ||
@@ -102,13 +91,14 @@ export class AvailabilityService {
         [],
         0,
         0,
+        0,
         `Di luar jam operasional (${operatingHour.openTime}-${operatingHour.closeTime}).`,
       );
     }
 
     const sessions = await this.quoteSessions(query);
     if (!sessions) {
-      return this.unavailable([], 0, 0, NO_TARIFF_REASON);
+      return this.unavailable([], 0, 0, 0, NO_TARIFF_REASON);
     }
     const totalPrice = sessions.reduce(
       (total, session) => total + session.pricePerSession,
@@ -125,15 +115,13 @@ export class AvailabilityService {
       sessions.map((session) => session.startTime),
     );
     if (availableUnitIds.length === 0) {
-      return {
-        ...this.unavailable(
-          sessions,
-          totalPrice,
-          minimumDownPayment,
-          NO_UNIT_REASON,
-        ),
+      return this.unavailable(
+        sessions,
+        totalPrice,
         minimumDownPaymentPercent,
-      };
+        minimumDownPayment,
+        NO_UNIT_REASON,
+      );
     }
 
     return {
@@ -149,6 +137,7 @@ export class AvailabilityService {
   private unavailable(
     sessions: AvailabilitySession[],
     totalPrice: number,
+    minimumDownPaymentPercent: number,
     minimumDownPayment: number,
     unavailableReason: string,
   ): AvailabilityResponse {
@@ -156,7 +145,7 @@ export class AvailabilityService {
       isAvailable: false,
       sessions,
       totalPrice,
-      minimumDownPaymentPercent: 0,
+      minimumDownPaymentPercent,
       minimumDownPayment,
       availableUnitIds: [],
       unavailableReason,

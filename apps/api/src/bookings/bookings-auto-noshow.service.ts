@@ -3,7 +3,7 @@ import { Cron } from "@nestjs/schedule";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { outstanding } from "./booking-money.js";
-import { venueNowParts } from "./venue-clock.js";
+import { loadCronContext } from "./cron-context.js";
 
 const AUTO_NO_SHOW_REASON = "AUTO_NO_SHOW";
 const AUTO_COMPLETE_REASON = "AUTO_COMPLETE";
@@ -39,14 +39,9 @@ export class BookingsAutoNoShowService {
   }
 
   async noShowExpiredBookings(): Promise<number> {
-    const settings = await this.prisma.venueSettings.findFirst();
-    const now = venueNowParts(settings?.timezone ?? "Asia/Jakarta");
-    // Activity log butuh aktor berupa User: pakai owner pertama, nama "Sistem".
-    const actor = await this.prisma.user.findFirst({
-      where: { role: "owner", isActive: true },
-      orderBy: { createdAt: "asc" },
-    });
-    if (!actor) return 0;
+    const context = await loadCronContext(this.prisma);
+    if (!context) return 0;
+    const { now, actor } = context;
 
     const candidates = await this.prisma.booking.findMany({
       where: { status: "booked", date: { lt: now.date } },
@@ -86,13 +81,9 @@ export class BookingsAutoNoShowService {
   }
 
   async completeExpiredCheckIns(): Promise<number> {
-    const settings = await this.prisma.venueSettings.findFirst();
-    const now = venueNowParts(settings?.timezone ?? "Asia/Jakarta");
-    const actor = await this.prisma.user.findFirst({
-      where: { role: "owner", isActive: true },
-      orderBy: { createdAt: "asc" },
-    });
-    if (!actor) return 0;
+    const context = await loadCronContext(this.prisma);
+    if (!context) return 0;
+    const { now, actor } = context;
 
     const candidates = await this.prisma.booking.findMany({
       where: { status: "checked-in", date: { lt: now.date } },

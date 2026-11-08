@@ -3,7 +3,7 @@ import { Cron } from "@nestjs/schedule";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { outstanding } from "./booking-money.js";
-import { venueNowParts } from "./venue-clock.js";
+import { loadCronContext } from "./cron-context.js";
 
 const AUTO_RELEASE_REASON = "AUTO_RELEASE";
 const RELEASE_DESCRIPTION =
@@ -29,14 +29,9 @@ export class BookingsAutoReleaseService {
   }
 
   async releaseExpiredBookings(): Promise<number> {
-    const settings = await this.prisma.venueSettings.findFirst();
-    const now = venueNowParts(settings?.timezone ?? "Asia/Jakarta");
-    // Activity log butuh aktor berupa User: pakai owner pertama, nama "Sistem".
-    const actor = await this.prisma.user.findFirst({
-      where: { role: "owner", isActive: true },
-      orderBy: { createdAt: "asc" },
-    });
-    if (!actor) return 0;
+    const context = await loadCronContext(this.prisma);
+    if (!context) return 0;
+    const { now, actor } = context;
 
     const candidates = await this.prisma.booking.findMany({
       where: {

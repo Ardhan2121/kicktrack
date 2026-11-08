@@ -13,6 +13,5 @@ import { BookingsAutoNoShowService } from "./bookings-auto-noshow.service.js";
 @Module({
   controllers: [AvailabilityController, ScheduleController, BookingsController],
   providers: [AvailabilityService, ScheduleService, BookingsService, BookingsStatusService, BookingsAutoReleaseService, BookingsAutoNoShowService],
-  exports: [AvailabilityService, ScheduleService],
 })
 export class BookingsModule {}

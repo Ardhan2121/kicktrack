@@ -5,7 +5,7 @@ import type { BookingStatusTransition } from "@repo/contracts/bookings/request";
 import { PrismaService } from "../prisma/prisma.service.js";
 import { AppError } from "../common/errors/app-error.js";
 import { outstanding } from "./booking-money.js";
-import { type BookingResponseRow, toBooking } from "./bookings.mapper.js";
+import { bookingInclude, toBooking } from "./bookings.mapper.js";
 import { venueNowParts } from "./venue-clock.js";
 
 const ALLOWED: Record<Booking["status"], BookingStatusTransition["status"][]> =
@@ -22,14 +22,11 @@ const NEEDS_PAID: ReadonlySet<BookingStatusTransition["status"]> = new Set([
   "completed",
 ]);
 
-/** Hanya boleh dieksekusi di tanggal booking itu sendiri (jam venue). */
+/**
+ * Hanya dieksekusi di tanggal booking itu sendiri (jam venue), dan baru
+ * valid setelah sesi dimulai: check-in (sedang bermain) & absen.
+ */
 const DATE_GATED: ReadonlySet<BookingStatusTransition["status"]> = new Set([
-  "checked-in",
-  "no-show",
-]);
-
-/** Baru valid setelah sesi dimulai: check-in (sedang bermain) & absen. */
-const SESSION_GATED: ReadonlySet<BookingStatusTransition["status"]> = new Set([
   "checked-in",
   "no-show",
 ]);
@@ -40,7 +37,7 @@ const RELEASES_SLOT: ReadonlySet<BookingStatusTransition["status"]> = new Set([
   "cancelled",
 ]);
 
-export function isTransitionAllowed(
+function isTransitionAllowed(
   from: Booking["status"],
   to: BookingStatusTransition["status"],
 ): boolean {
@@ -59,15 +56,7 @@ export class BookingsStatusService {
   ): Promise<Booking> {
     const row = await this.prisma.booking.findUnique({
       where: { id },
-      include: {
-        customer: true,
-        fieldType: true,
-        fieldUnit: true,
-        sessions: { orderBy: { startTime: "asc" } },
-        transactions: { orderBy: { createdAt: "asc" } },
-        activities: { orderBy: { createdAt: "desc" } },
-        createdBy: { select: { name: true } },
-      },
+      include: bookingInclude,
     });
     if (!row) {
       throw new AppError("BOOKING_NOT_FOUND");
@@ -102,12 +91,7 @@ export class BookingsStatusService {
       // bebas di hari yang sama supaya kesiapan lupa check-in masih bisa
       // dikoreksi staf.
       const sessionStart = row.startTime ?? row.sessions.at(0)?.startTime;
-      if (
-        now &&
-        SESSION_GATED.has(input.status) &&
-        sessionStart &&
-        now.time < sessionStart
-      ) {
+      if (now && sessionStart && now.time < sessionStart) {
         throw new AppError(
           "SESSION_NOT_STARTED",
           `Sesi belum dimulai (mulai ${sessionStart}).`,
@@ -123,15 +107,7 @@ export class BookingsStatusService {
             ? { sessions: { deleteMany: {} } }
             : {}),
         },
-        include: {
-          customer: true,
-          fieldType: true,
-          fieldUnit: true,
-          sessions: { orderBy: { startTime: "asc" } },
-          transactions: { orderBy: { createdAt: "asc" } },
-          activities: { orderBy: { createdAt: "desc" } },
-          createdBy: { select: { name: true } },
-        },
+        include: bookingInclude,
       });
       await tx.activityLog.create({
         data: {
@@ -148,6 +124,6 @@ export class BookingsStatusService {
       });
       return next;
     });
-    return toBooking(updated as BookingResponseRow);
+    return toBooking(updated);
   }
 }
