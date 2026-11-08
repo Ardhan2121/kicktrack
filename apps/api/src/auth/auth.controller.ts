@@ -11,6 +11,7 @@ import type { Request, Response } from "express";
 import { ActiveUser } from "../common/decorators/active-user/active-user.decorator.js";
 import { Public } from "../common/decorators/public/public.decorator.js";
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
+import { ACCESS_TTL, REFRESH_TTL } from "./auth.constants.js";
 import type { JwtPayload } from "./auth-jwt.strategy.js";
 import { parseTtlToMs } from "./auth.utils.js";
 import { AuthService } from "./auth.service.js";
@@ -91,16 +92,16 @@ export class AuthController {
     res.cookie("access", accessToken, {
       ...base,
       maxAge: parseTtlToMs(
-        this.config.get<string>("JWT_ACCESS_TTL") ?? "15m",
-        15 * 60_000,
+        this.config.get<string>("JWT_ACCESS_TTL") ?? ACCESS_TTL.fallback,
+        ACCESS_TTL.fallbackMs,
       ),
     });
     res.cookie("refresh", refreshToken, {
       ...base,
       path: "/auth",
       maxAge: parseTtlToMs(
-        this.config.get<string>("JWT_REFRESH_TTL") ?? "7d",
-        7 * 86_400_000,
+        this.config.get<string>("JWT_REFRESH_TTL") ?? REFRESH_TTL.fallback,
+        REFRESH_TTL.fallbackMs,
       ),
     });
   }

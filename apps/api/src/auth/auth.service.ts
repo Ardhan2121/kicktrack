@@ -8,6 +8,7 @@ import { randomBytes } from "node:crypto";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { AppError } from "../common/errors/app-error.js";
+import { REFRESH_TTL } from "./auth.constants.js";
 import { parseTtlToMs, sha256Hex } from "./auth.utils.js";
 import { sessionExpired } from "./auth.errors.js";
 
@@ -141,8 +142,8 @@ export class AuthService {
     });
     const refreshToken = randomBytes(32).toString("hex");
     const refreshTtlMs = parseTtlToMs(
-      this.config.get<string>("JWT_REFRESH_TTL") ?? "7d",
-      7 * 86_400_000,
+      this.config.get<string>("JWT_REFRESH_TTL") ?? REFRESH_TTL.fallback,
+      REFRESH_TTL.fallbackMs,
     );
     await this.prisma.refreshToken.create({
       data: {
