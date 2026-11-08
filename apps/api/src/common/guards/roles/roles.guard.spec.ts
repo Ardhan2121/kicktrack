@@ -2,7 +2,7 @@ import type { ExecutionContext } from "@nestjs/common";
 import type { Reflector } from "@nestjs/core";
 import { describe, expect, it, vi } from "vitest";
 
-import type { JwtPayload } from "../../../auth/auth-jwt.strategy.js";
+import type { JwtPayload } from "../../types/jwt-payload.js";
 import { AppError } from "../../errors/app-error.js";
 import { ROLES_KEY } from "../../decorators/roles/roles.decorator.js";
 import { RolesGuard } from "./roles.guard.js";

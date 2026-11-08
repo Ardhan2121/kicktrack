@@ -3,7 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { ERROR_CATALOG } from '@repo/contracts/base/error';
 import type { UserRole } from '@repo/contracts/enums/user-role';
 
-import type { JwtPayload } from '../../../auth/auth-jwt.strategy.js';
+import type { JwtPayload } from '../../types/jwt-payload.js';
 import { AppError } from '../../errors/app-error.js';
 import { ROLES_KEY } from '../../decorators/roles/roles.decorator.js';
 

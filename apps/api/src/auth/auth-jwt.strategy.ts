@@ -6,16 +6,9 @@ import type { Request } from "express";
 
 import { PrismaService } from "../prisma/prisma.service.js";
 import { AppError } from "../common/errors/app-error.js";
-import type { UserRole } from "@repo/contracts/enums/user-role";
 import { userRoleSchema } from "@repo/contracts/enums/user-role";
+import type { JwtPayload } from "../common/types/jwt-payload.js";
 import { sessionExpired } from "./auth.errors.js";
-
-export interface JwtPayload {
-  sub: string;
-  name: string;
-  email: string;
-  role: UserRole;
-}
 
 @Injectable()
 export class AuthJwtStrategy extends PassportStrategy(Strategy, "jwt") {

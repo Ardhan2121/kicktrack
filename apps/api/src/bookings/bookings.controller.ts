@@ -8,7 +8,7 @@ import {
 } from "@repo/contracts/bookings";
 
 import { ActiveUser } from "../common/decorators/active-user/active-user.decorator.js";
-import type { JwtPayload } from "../auth/auth-jwt.strategy.js";
+import type { JwtPayload } from "../common/types/jwt-payload.js";
 import { Roles } from "../common/decorators/roles/roles.decorator.js";
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
 import { BookingsService } from "./bookings.service.js";

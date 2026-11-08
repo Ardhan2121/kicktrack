@@ -12,7 +12,7 @@ import { ActiveUser } from "../common/decorators/active-user/active-user.decorat
 import { Public } from "../common/decorators/public/public.decorator.js";
 import { ZodValidationPipe } from "../common/pipes/zod-validation/zod-validation.pipe.js";
 import { ACCESS_TTL, REFRESH_TTL } from "./auth.constants.js";
-import type { JwtPayload } from "./auth-jwt.strategy.js";
+import type { JwtPayload } from "../common/types/jwt-payload.js";
 import { parseTtlToMs } from "./auth.utils.js";
 import { AuthService } from "./auth.service.js";
 
