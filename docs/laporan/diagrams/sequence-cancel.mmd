@@ -10,10 +10,14 @@ sequenceDiagram
   S->>DB: "Ambil data booking"
   DB-->>S: "Data booking"
   S-->>K: "Tampilkan detail booking"
-  K->>S: "Batalkan booking + alasan"
-  S->>DB: "Ubah status jadi Cancelled"
-  S->>DB: "Hapus sesi booking"
-  S->>DB: "Tandai DP hangus"
+
+  Note over K,S: "Pembatalan hanya boleh dari status Booked; tanpa refund dan tanpa transaksi baru."
+
+  K->>S: "Batalkan booking"
+  S->>S: "Validasi transisi Booked -> Cancelled"
+  S->>DB: "Ubah status menjadi Cancelled"
+  S->>DB: "Hapus seluruh sesi booking (slot dilepas)"
   S->>DB: "Catat riwayat aktivitas"
+  Note over S,DB: "DP hangus bersifat implisit: tidak ada penulisan transaksi/pembayaran baru."
   DB-->>S: Berhasil
   S-->>K: "Booking dibatalkan, slot bebas"

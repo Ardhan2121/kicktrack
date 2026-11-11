@@ -5,12 +5,16 @@ erDiagram
   USERS ||--o{ REFRESH_TOKENS : memiliki
   USERS ||--o{ BOOKINGS : membuat
   USERS ||--o{ TRANSACTIONS : mencatat
+  USERS ||--o{ TRANSACTIONS : memverifikasi
+  USERS ||--o{ TRANSACTIONS : membatalkan
   USERS ||--o{ ACTIVITY_LOGS : melakukan
   CUSTOMERS ||--o{ BOOKINGS : melakukan
   FIELD_TYPES ||--o{ FIELD_UNITS : memiliki
   FIELD_TYPES ||--o{ PRICING_SLOTS : menentukan
   FIELD_TYPES ||--o{ BOOKINGS : dipesan-dalam
+  FIELD_UNITS ||--o{ BOOKINGS : dipakai-untuk
   FIELD_UNITS ||--o{ BOOKING_SESSIONS : dipakai-pada
+  BOOKINGS ||--o{ BOOKING_SESSIONS : memiliki
   BOOKINGS ||--o{ TRANSACTIONS : dibayar-lewat
   BOOKINGS ||--o{ ACTIVITY_LOGS : dicatat-pada
 
@@ -21,12 +25,16 @@ erDiagram
     string passwordHash
     string role
     boolean isActive
+    datetime createdAt
+    datetime updatedAt
   }
   REFRESH_TOKENS {
     string id PK
     string userId FK
     string tokenHash UK
     datetime expiresAt
+    datetime revokedAt "nullable"
+    datetime createdAt
   }
   CUSTOMERS {
     string id PK
@@ -34,18 +42,25 @@ erDiagram
     string phone UK
     string email
     string teamName
+    string notes
     boolean isActive
+    datetime createdAt
+    datetime updatedAt
   }
   FIELD_TYPES {
     string id PK
     string name
     boolean isActive
+    datetime createdAt
+    datetime updatedAt
   }
   FIELD_UNITS {
     string id PK
     string fieldTypeId FK
     string name
     boolean isActive
+    datetime createdAt
+    datetime updatedAt
   }
   PRICING_SLOTS {
     string id PK
@@ -62,12 +77,15 @@ erDiagram
     string fieldUnitId FK
     string createdById FK
     string date
-    string startTime
-    string endTime
+    string startTime "nullable"
+    string endTime "nullable"
     string status
     int totalPrice
+    int minimumDownPaymentPercent
     int minimumDownPayment
     string source
+    datetime createdAt
+    datetime updatedAt
   }
   BOOKING_SESSIONS {
     string id PK
@@ -77,32 +95,40 @@ erDiagram
     string startTime
     string endTime
     int pricePerSession
+    datetime createdAt
   }
   TRANSACTIONS {
     string id PK
     string receiptNumber UK
     string bookingId FK
     string createdById FK
-    string verifiedById FK
-    string voidedById FK
+    string verifiedById FK "nullable"
+    string voidedById FK "nullable"
     string type
     string status
     int amount
+    datetime verifiedAt "nullable"
+    datetime voidedAt "nullable"
     string voidReason
+    datetime createdAt
+    datetime updatedAt
   }
   ACTIVITY_LOGS {
     string id PK
-    string bookingId FK
+    string bookingId FK "nullable"
     string actorId FK
+    string actorName
     string title
     string description
     string reason
-    json beforeValue
-    json afterValue
+    json beforeValue "nullable"
+    json afterValue "nullable"
+    datetime createdAt
   }
   VENUE_SETTINGS {
     string id PK
     int minDownPaymentPercent
     string timezone
     json operatingHours
+    datetime updatedAt
   }

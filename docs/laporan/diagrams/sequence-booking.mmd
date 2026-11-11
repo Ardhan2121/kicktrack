@@ -6,11 +6,12 @@ sequenceDiagram
   participant S as Sistem
   participant DB as Basis Data
 
-  K->>S: "Pilih tanggal dan lapangan"
-  S->>DB: "Cek ketersediaan slot"
-  DB-->>S: "Slot tersedia + harga"
-  S-->>K: "Tampilkan total harga dan minimal DP"
+  K->>S: "Pilih tanggal, tipe lapangan, dan slot"
+  S->>DB: "Cek ketersediaan seluruh sesi"
+  DB-->>S: "Sesi tersedia + harga per sesi"
+  S-->>K: "Tampilkan total harga, minimal DP, dan unit tersedia"
   K->>S: "Simpan booking + pembayaran DP"
-  S->>DB: "Simpan booking, sesi, dan transaksi DP"
+  S->>S: "Validasi DP minimal, unit, dan seluruh sesi"
+  S->>DB: "Simpan booking, sesi, dan transaksi DP (atomik)"
   DB-->>S: Berhasil
   S-->>K: "Booking tersimpan (Booked)"

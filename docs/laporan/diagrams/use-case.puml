@@ -17,14 +17,16 @@ rectangle "Sistem Informasi Booking Lapangan Olahraga" {
   usecase "Membuat Booking" as UC4
   usecase "Mengatur Durasi & Memilih Pelanggan" as UC5
   usecase "Mencatat Transaksi DP / Pelunasan" as UC6
-  usecase "Memverifikasi Pembayaran" as UC7
-  usecase "Melakukan Check-in Sesi" as UC8
-  usecase "Menandai No-show" as UC9
+  usecase "Melakukan Check-in Sesi" as UC7
+  usecase "Menandai No-show" as UC8
+  usecase "Menyelesaikan Booking (Completed)" as UC9
   usecase "Membatalkan Booking" as UC10
   usecase "Melihat Riwayat Transaksi" as UC11
-  usecase "Mengelola Data Pelanggan" as UC12
-  usecase "Mengelola Lapangan, Unit & Harga" as UC13
-  usecase "Mengelola Data Karyawan & Pengaturan Venue" as UC14
+  usecase "Melihat & Menambah Data Pelanggan" as UC12
+  usecase "Mengubah / Menonaktifkan Pelanggan" as UC13
+  usecase "Mengelola Lapangan, Unit & Harga" as UC14
+  usecase "Mengelola Data Karyawan & Pengaturan Venue" as UC15
+  usecase "Melihat Laporan" as UC16
 
   UC1 -[hidden]down- UC2
   UC2 -[hidden]down- UC3
@@ -39,6 +41,8 @@ rectangle "Sistem Informasi Booking Lapangan Olahraga" {
   UC11 -[hidden]down- UC12
   UC12 -[hidden]down- UC13
   UC13 -[hidden]down- UC14
+  UC14 -[hidden]down- UC15
+  UC15 -[hidden]down- UC16
 }
 
 ' Owner kiri
@@ -46,28 +50,37 @@ Owner -[#blue]- UC1
 Owner -[#blue]- UC2
 Owner -[#blue]- UC3
 Owner -[#blue]- UC4
+Owner -[#blue]- UC5
+Owner -[#blue]- UC6
+Owner -[#blue]- UC7
 Owner -[#blue]- UC8
+Owner -[#blue]- UC9
 Owner -[#blue]- UC10
 Owner -[#blue]- UC11
 Owner -[#blue]- UC12
 Owner -[#blue]- UC13
 Owner -[#blue]- UC14
+Owner -[#blue]- UC15
+Owner -[#blue]- UC16
 
 ' Karyawan kanan
 Employee -[#green]- UC1
 Employee -[#green]- UC2
 Employee -[#green]- UC3
 Employee -[#green]- UC4
+Employee -[#green]- UC6
+Employee -[#green]- UC7
 Employee -[#green]- UC8
+Employee -[#green]- UC9
 Employee -[#green]- UC10
 Employee -[#green]- UC11
+Employee -[#green]- UC12
+Employee -[#green]- UC16
 
 ' Relasi use case
 UC4 ..> UC5 : <<include>>
 UC4 ..> UC6 : <<include>>
-UC6 ..> UC7 : <<include>>
-UC8 ..> UC9 : <<extend>>
-UC10 ..> UC6 : <<include>>
+UC7 ..> UC8 : <<extend>>
 
 ' Memaksa posisi aktor
 Owner -[hidden]right- UC1

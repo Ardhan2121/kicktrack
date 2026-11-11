@@ -1,5 +1,5 @@
 ---
-title: Sequence Diagram - Check-in dan No-show Sesi
+title: Sequence Diagram - Check-in, No-show, dan Penyelesaian
 ---
 sequenceDiagram
   actor K as Karyawan
@@ -13,14 +13,25 @@ sequenceDiagram
 
   alt Pelanggan hadir
     K->>S: "Check-in sesi"
-    S->>DB: "Ubah status jadi CheckedIn"
+    S->>S: "Validasi hari-H, sesi sudah mulai, dan lunas"
+    S->>DB: "Ubah status menjadi CheckedIn"
     DB-->>S: Berhasil
     S-->>K: "Sesi berjalan"
+
+    opt Sesi selesai
+      K->>S: "Selesaikan booking"
+      S->>S: "Validasi transisi CheckedIn -> Completed dan lunas"
+      S->>DB: "Ubah status menjadi Completed"
+      DB-->>S: Berhasil
+      S-->>K: "Booking selesai"
+    end
   else Pelanggan tidak hadir
     K->>S: "Tandai no-show"
-    S->>DB: "Ubah status jadi NoShow"
-    S->>DB: "Hapus sesi (slot bebas)"
-    S->>DB: "DP hangus"
+    S->>S: "Validasi hari-H dan sesi sudah mulai"
+    S->>DB: "Ubah status menjadi NoShow"
+    S->>DB: "Hapus seluruh sesi (slot dilepas)"
+    S->>DB: "Catat riwayat aktivitas"
+    Note over S,DB: "DP hangus implisit; tidak ada refund/transaksi baru."
     DB-->>S: Berhasil
     S-->>K: "Booking selesai (no-show)"
   end
