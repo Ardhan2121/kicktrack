@@ -43,7 +43,11 @@ import { toastApiError } from "@/lib/api/error-toast";
 import { BOOKING_SOURCE_OPTIONS } from "@/lib/labels";
 
 import { useAvailability } from "../hooks/use-availability";
-import { minutesToTime, parseTimeToMinutes, type SlotSelection } from "../lib/schedule";
+import {
+  minutesToTime,
+  parseTimeToMinutes,
+  type SlotSelection,
+} from "../lib/schedule";
 
 import { CustomerPickerDialog } from "@/features/customers/components/customer-picker-dialog";
 
@@ -68,6 +72,7 @@ export const BookingSheet = memo(function BookingSheet({
   initialCustomerId,
 }: BookingSheetProps) {
   const [customerId, setCustomerId] = useState("");
+  const [createdCustomer, setCreatedCustomer] = useState<Customer>();
   const [source, setSource] = useState<BookingSource>("whatsapp");
   const [initialPayment, setInitialPayment] = useState(0);
   const [customerFormOpen, setCustomerFormOpen] = useState(false);
@@ -88,6 +93,7 @@ export const BookingSheet = memo(function BookingSheet({
         (customer) => customer.id === initialCustomerId && customer.isActive,
       );
     setCustomerId(exists ? initialCustomerId : "");
+    setCreatedCustomer(undefined);
     setSource("whatsapp");
     setInitialPayment(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -123,9 +129,9 @@ export const BookingSheet = memo(function BookingSheet({
   const selectedUnitName = selection
     ? fields.units.find((unit) => unit.id === selection.fieldUnitId)?.name
     : undefined;
-  const selectedCustomer = customers.find(
-    (customer) => customer.id === customerId,
-  );
+  const selectedCustomer =
+    customers.find((customer) => customer.id === customerId) ??
+    (createdCustomer?.id === customerId ? createdCustomer : undefined);
   const endTime = selection
     ? minutesToTime(
         parseTimeToMinutes(selection.startTime) + selection.sessionCount * 60,
@@ -134,17 +140,18 @@ export const BookingSheet = memo(function BookingSheet({
 
   const canSubmit = Boolean(
     selection &&
-      customerId &&
-      quote?.isAvailable &&
-      quote.availableUnitIds.includes(selection.fieldUnitId) &&
-      initialPayment >= quote.minimumDownPayment &&
-      initialPayment <= quote.totalPrice &&
-      !isMutating,
+    customerId &&
+    quote?.isAvailable &&
+    quote.availableUnitIds.includes(selection.fieldUnitId) &&
+    initialPayment >= quote.minimumDownPayment &&
+    initialPayment <= quote.totalPrice &&
+    !isMutating,
   );
 
   async function addCustomer(values: CustomerFormValues) {
     try {
       const created = await persistCustomer(undefined, values);
+      setCreatedCustomer(created);
       setCustomerId(created.id);
       toast.success("Pelanggan ditambahkan.");
     } catch (error) {
@@ -161,6 +168,7 @@ export const BookingSheet = memo(function BookingSheet({
       );
       return false;
     }
+    setCreatedCustomer(undefined);
     setCustomerId(existing.id);
     return true;
   }
@@ -365,8 +373,14 @@ export const BookingSheet = memo(function BookingSheet({
           open={customerPickerOpen}
           onOpenChange={setCustomerPickerOpen}
           customers={activeCustomers}
-          onSelect={(customer) => setCustomerId(customer.id)}
-          onCreateNew={() => setCustomerFormOpen(true)}
+          onSelect={(customer) => {
+            setCreatedCustomer(undefined);
+            setCustomerId(customer.id);
+          }}
+          onCreateNew={() => {
+            setCustomerPickerOpen(false);
+            setCustomerFormOpen(true);
+          }}
         />
       </SheetContent>
     </Sheet>
