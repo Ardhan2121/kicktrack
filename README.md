@@ -222,6 +222,9 @@ cp apps/api/.env.example apps/api/.env
 | `JWT_REFRESH_TTL`     | Masa berlaku refresh token (default `7d`)                          |
 | `BCRYPT_SALT_ROUNDS`  | Jumlah putaran hashing kata sandi (default `10`)                   |
 | `FRONTEND_URL`        | Origin admin yang diizinkan CORS (default `http://localhost:3000`) |
+| `SEED_DEMO`           | Set `0` untuk melewati data demo pelanggan/booking/transaksi       |
+| `SEED_RESET`          | Set `append` saat memakai `--yes` agar data demo tidak dihapus     |
+| `SEED_FAKER_SEED`     | Seed Faker untuk nama pelanggan/karyawan/tim (default `20261112`)  |
 
 Admin menggunakan `apps/admin/.env.local` dengan variabel `NEXT_PUBLIC_API_URL` yang mengarah ke API (default `http://localhost:3001`).
 
@@ -229,15 +232,42 @@ Admin menggunakan `apps/admin/.env.local` dengan variabel `NEXT_PUBLIC_API_URL` 
 
 ```bash
 npm run prisma:migrate --workspace=api
+
+# Interaktif: isi jumlah pelanggan per segmen dan booking operasional
 npm run seed --workspace=api
+
+# Non-interaktif dengan nilai default (cocok untuk CI)
+npm run seed --workspace=api -- --yes
+
+# Hanya data dasar (owner, karyawan, lapangan, tarif)
+SEED_DEMO=0 npm run seed --workspace=api
 ```
 
-Seed membuat akun owner, lima akun karyawan, pengaturan venue (`Asia/Jakarta`, buka 08.00–22.00, minimal DP 50%), tiga tipe lapangan dengan tujuh unit, tarif per jam, dan 30 pelanggan contoh. Seed bersifat idempoten sehingga aman dijalankan ulang.
+Seed membuat akun owner, 50 akun karyawan, pengaturan venue (`Asia/Jakarta`, buka 08.00–22.00, minimal DP 50%), tiga tipe lapangan dengan delapan unit, tarif per jam, serta pelanggan contoh beserta riwayat booking/transaksi. Jumlah pelanggan mengikuti input (default 40). Nama pelanggan, karyawan, dan tim dibuat dengan Faker locale `id_ID` secara deterministik, sehingga hasil seed tetap sama setiap kali dijalankan ulang.
 
-| Akun     | Email                                                                          | Kata sandi                      |
-| -------- | ------------------------------------------------------------------------------ | ------------------------------- |
-| Owner    | `owner@kicktrack.id`                                                           | Mengikuti `SEED_OWNER_PASSWORD` |
-| Karyawan | `andi.wijaya@kicktrack.id`, `rina.marlina@kicktrack.id`, dan tiga akun lainnya | `changeme123`                   |
+Saat dijalankan interaktif, seed menanyakan:
+
+| Opsi                      | Default | Keterangan                                        |
+| ------------------------- | ------- | ------------------------------------------------- |
+| Pelanggan loyal           | 6       | Rutin booking, minimal 5 sesi selesai             |
+| Pelanggan aktif           | 10      | 2–4 sesi selesai, masih aktif                     |
+| Pelanggan baru            | 8       | Baru mendaftar, maksimal 1 sesi selesai           |
+| Pelanggan pasif           | 10      | Punya riwayat, tidak ada booking 30 hari terakhir |
+| Pelanggan nonaktif        | 6       | Tidak punya riwayat booking                       |
+| Booking no-show           | 8       | DP hangus, slot dilepas                           |
+| Booking cancelled         | 6       | DP hangus, slot dilepas                           |
+| Booking upcoming          | 12      | Booking masa depan                                |
+| Booking hari ini          | 4       | Sebagian checked-in, sebagian belum               |
+| Rentang histori           | 210     | Hari ke belakang untuk data selesai               |
+| Rentang masa depan        | 14      | Hari ke depan untuk booking upcoming              |
+| Reset data demo pelanggan | Ya      | Hapus booking/transaksi pelanggan seed lalu ulang |
+
+Jumlah pelanggan bebas (minimal 1) dan tidak dibatasi 40. Mode reset menghapus booking/transaksi pelanggan seed, termasuk pelanggan seed lama yang tidak lagi masuk daftar saat ini; data pelanggan lain tetap aman. Gunakan `-- --yes` untuk memakai semua default, atau `SEED_RESET=append` bersama `--yes` untuk menambah data tanpa menghapus.
+
+| Akun     | Email                                              | Kata sandi                      |
+| -------- | -------------------------------------------------- | ------------------------------- |
+| Owner    | `owner@kicktrack.id`                               | Mengikuti `SEED_OWNER_PASSWORD` |
+| Karyawan | `karyawan.1@kicktrack.id` sampai `karyawan.50@...` | `changeme123`                   |
 
 > Ganti kata sandi bawaan sebelum menggunakan aplikasi di luar lingkungan demo.
 
