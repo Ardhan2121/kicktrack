@@ -51,7 +51,7 @@ function DataTableToolbar<TData extends RowData>({
 
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
         {column ? (
           <Input
             value={searchValue}

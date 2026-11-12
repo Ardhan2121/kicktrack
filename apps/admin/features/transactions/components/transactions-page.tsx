@@ -17,10 +17,18 @@ import Link from "next/link";
 import { useMemo } from "react";
 
 import { StaggerItem } from "@/components/reveal";
+import { toTimeZoneDateString } from "@/lib/datetime";
 import { formatCurrency } from "@/lib/utils";
 import { useTransactions } from "@/features/transactions/hooks/use-transactions";
-import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
+import {
+  useFormat,
+  useVenueTimezone,
+} from "@/features/venue/hooks/use-venue-datetime";
 
+import {
+  TransactionDateRangeFilter,
+  type TransactionDateRange,
+} from "./transaction-date-range-filter";
 import {
   TransactionStatusBadge,
   TransactionTypeBadge,
@@ -28,7 +36,6 @@ import {
 import {
   TRANSACTION_STATUS_OPTIONS,
   TRANSACTION_TABLE_COLUMN_LABELS,
-  TRANSACTION_TYPE_OPTIONS,
 } from "@/lib/labels";
 
 interface TransactionsPageProps {
@@ -37,6 +44,7 @@ interface TransactionsPageProps {
 
 function buildColumns(
   formatDateTime: (value: string | null) => string,
+  timeZone: string,
 ): DataTableProps<Transaction>["columns"] {
   return [
     {
@@ -45,6 +53,14 @@ function buildColumns(
         `${transaction.receiptNumber} ${transaction.bookingCode} ${transaction.customer.name} ${transaction.customer.teamName}`,
       enableHiding: false,
       enableSorting: false,
+    },
+    {
+      id: "createdDate",
+      accessorFn: (transaction) =>
+        toTimeZoneDateString(transaction.createdAt, timeZone),
+      enableHiding: false,
+      enableSorting: false,
+      filterFn: "inDateRange",
     },
     {
       id: "createdAt",
@@ -121,7 +137,11 @@ export function TransactionsPage({
   initialTransactions,
 }: TransactionsPageProps) {
   const { formatDateTime } = useFormat();
-  const columns = useMemo(() => buildColumns(formatDateTime), [formatDateTime]);
+  const timeZone = useVenueTimezone();
+  const columns = useMemo(
+    () => buildColumns(formatDateTime, timeZone),
+    [formatDateTime, timeZone],
+  );
   const { transactions: liveTransactions } =
     useTransactions(initialTransactions);
   const transactions = liveTransactions ?? initialTransactions;
@@ -139,59 +159,71 @@ export function TransactionsPage({
 
       <StaggerItem delay={0.17}>
         <DataTable
-        columns={columns}
-        data={transactions}
-        getRowId={(row) => row.id}
-        initialState={{
-          columnVisibility: { search: false },
-          pagination: { pageIndex: 0, pageSize: 10 },
-          sorting: [{ id: "createdAt", desc: true }],
-        }}
-        toolbar={(table) => (
-          <DataTableToolbar
-            table={table}
-            searchColumn="search"
-            searchPlaceholder="Cari transaksi, booking, pelanggan, atau tim..."
-            columnLabels={{
-              createdAt: TRANSACTION_TABLE_COLUMN_LABELS.createdAt,
-              receiptNumber: TRANSACTION_TABLE_COLUMN_LABELS.receiptNumber,
-              bookingCode: TRANSACTION_TABLE_COLUMN_LABELS.bookingCode,
-              customer: TRANSACTION_TABLE_COLUMN_LABELS.customer,
-              type: TRANSACTION_TABLE_COLUMN_LABELS.type,
-              status: TRANSACTION_TABLE_COLUMN_LABELS.status,
-              amount: TRANSACTION_TABLE_COLUMN_LABELS.amount,
-            }}
-          >
-            <DataTableSelectFilter
-              table={table}
-              columnId="type"
-              options={TRANSACTION_TYPE_OPTIONS}
-              allLabel="Semua jenis"
-              ariaLabel="Filter jenis transaksi"
-            />
-            <DataTableSelectFilter
-              table={table}
-              columnId="status"
-              options={TRANSACTION_STATUS_OPTIONS}
-              allLabel="Semua status"
-              ariaLabel="Filter status transaksi"
-            />
-          </DataTableToolbar>
-        )}
-        emptyState={
-          <Empty>
-            <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <ReceiptText />
-              </EmptyMedia>
-              <EmptyTitle>Transaksi tidak ditemukan</EmptyTitle>
-              <EmptyDescription>
-                Belum ada transaksi atau data tidak sesuai dengan filter aktif.
-              </EmptyDescription>
-            </EmptyHeader>
-          </Empty>
-        }
-      />
+          columns={columns}
+          data={transactions}
+          getRowId={(row) => row.id}
+          initialState={{
+            columnVisibility: { search: false, createdDate: false },
+            pagination: { pageIndex: 0, pageSize: 10 },
+            sorting: [{ id: "createdAt", desc: true }],
+          }}
+          toolbar={(table) => {
+            const rangeColumn = table.getColumn("createdDate");
+            const rawRange = rangeColumn?.getFilterValue();
+            const range: TransactionDateRange = Array.isArray(rawRange)
+              ? [
+                  typeof rawRange[0] === "string" ? rawRange[0] : undefined,
+                  typeof rawRange[1] === "string" ? rawRange[1] : undefined,
+                ]
+              : [undefined, undefined];
+            return (
+              <DataTableToolbar
+                table={table}
+                searchColumn="search"
+                searchPlaceholder="Cari transaksi, booking, pelanggan, atau tim..."
+                columnLabels={{
+                  createdAt: TRANSACTION_TABLE_COLUMN_LABELS.createdAt,
+                  receiptNumber: TRANSACTION_TABLE_COLUMN_LABELS.receiptNumber,
+                  bookingCode: TRANSACTION_TABLE_COLUMN_LABELS.bookingCode,
+                  customer: TRANSACTION_TABLE_COLUMN_LABELS.customer,
+                  type: TRANSACTION_TABLE_COLUMN_LABELS.type,
+                  status: TRANSACTION_TABLE_COLUMN_LABELS.status,
+                  amount: TRANSACTION_TABLE_COLUMN_LABELS.amount,
+                }}
+              >
+                <TransactionDateRangeFilter
+                  value={range}
+                  onChange={([start, end]) =>
+                    rangeColumn?.setFilterValue(
+                      start || end ? [start, end] : undefined,
+                    )
+                  }
+                />
+                <DataTableSelectFilter
+                  table={table}
+                  columnId="status"
+                  options={TRANSACTION_STATUS_OPTIONS}
+                  allLabel="Semua status"
+                  ariaLabel="Filter status transaksi"
+                />
+              </DataTableToolbar>
+            );
+          }}
+          emptyState={
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <ReceiptText />
+                </EmptyMedia>
+                <EmptyTitle>Transaksi tidak ditemukan</EmptyTitle>
+                <EmptyDescription>
+                  Belum ada transaksi atau data tidak sesuai dengan filter
+                  aktif.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          }
+        />
       </StaggerItem>
     </div>
   );

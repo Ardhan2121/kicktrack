@@ -68,18 +68,24 @@ export function formatMonth(year: number, monthIndex: number): string {
   }).format(new Date(year, monthIndex, 1));
 }
 
-export function todayDateString(timeZone: string): string {
+export function toTimeZoneDateString(value: string, timeZone: string): string {
+  const parsed = parseDatetime(value);
+  if (Number.isNaN(parsed.getTime())) return "";
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(parsed);
   const year = parts.find((part) => part.type === "year")?.value ?? "";
   const month = parts.find((part) => part.type === "month")?.value ?? "";
   const day = parts.find((part) => part.type === "day")?.value ?? "";
 
   return `${year}-${month}-${day}`;
+}
+
+export function todayDateString(timeZone: string): string {
+  return toTimeZoneDateString(new Date().toISOString(), timeZone);
 }
 
 export function nowParts(timeZone: string): DateTimeParts {
@@ -100,4 +106,3 @@ export function nowParts(timeZone: string): DateTimeParts {
     time: `${value("hour")}:${value("minute")}`,
   };
 }
-

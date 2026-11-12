@@ -8,6 +8,7 @@ import {
   createPaginatedRowModel,
   createSortedRowModel,
   filterFn_equalsString,
+  filterFn_inDateRange,
   filterFn_includesString,
   rowPaginationFeature,
   rowSortingFeature,
@@ -58,6 +59,7 @@ const dataTableFeatures = tableFeatures({
   filterFns: {
     equalsString: filterFn_equalsString,
     includesString: filterFn_includesString,
+    inDateRange: filterFn_inDateRange,
   },
   sortFns: {
     alphanumeric: sortFn_alphanumeric,
@@ -197,7 +199,9 @@ function DataTable<TData extends RowData>({
             rows.map((row) => (
               <TableRow
                 key={row.id}
-                onClick={onRowClick ? () => onRowClick(row.original) : undefined}
+                onClick={
+                  onRowClick ? () => onRowClick(row.original) : undefined
+                }
                 className={onRowClick ? "cursor-pointer" : undefined}
               >
                 {row.getVisibleCells().map((cell) => (
