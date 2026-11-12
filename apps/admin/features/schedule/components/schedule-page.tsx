@@ -271,6 +271,7 @@ export function SchedulePage({
           date={date}
           slots={slots}
           now={now}
+          timeZone={venueSettings.timezone}
           fieldTypes={initialFields.types}
           fieldUnits={visibleUnits}
           entries={entries}

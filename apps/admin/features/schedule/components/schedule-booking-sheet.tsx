@@ -10,6 +10,8 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@repo/ui/components/sheet";
+import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { memo } from "react";
 
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
@@ -70,13 +72,17 @@ export const ScheduleBookingSheet = memo(function ScheduleBookingSheet({
                 </dd>
               </div>
             </dl>
-            <p className="text-muted-foreground text-sm">
-              Buka halaman detail booking untuk melihat rincian dan aksi
-              selengkapnya.
-            </p>
           </div>
         ) : null}
         <div className="flex flex-col gap-2 p-6">
+          {entry ? (
+            <Button asChild>
+              <Link href={`/bookings/${entry.id}`}>
+                Lihat detail booking
+                <ArrowUpRight data-icon="inline-end" />
+              </Link>
+            </Button>
+          ) : null}
           <Button
             type="button"
             variant="outline"

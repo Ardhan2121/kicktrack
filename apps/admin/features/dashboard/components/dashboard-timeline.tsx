@@ -6,7 +6,11 @@ import { Card, CardContent } from "@repo/ui/components/card";
 
 import type { DashboardTimeline } from "@repo/contracts/dashboard";
 
-import { useVenueNow } from "@/features/venue/hooks/use-venue-datetime";
+import { NowMarker } from "@/components/now-marker";
+import {
+  useVenueNow,
+  useVenueTimezone,
+} from "@/features/venue/hooks/use-venue-datetime";
 import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -116,6 +120,7 @@ export function DashboardTimeline({
   timeline: DashboardTimeline;
 }) {
   const { time } = useVenueNow() ?? {};
+  const timezone = useVenueTimezone();
   const nowMinute = time ? parseTime(time) : null;
 
   if (timeline.units.length === 0) {
@@ -145,10 +150,18 @@ export function DashboardTimeline({
 
   const openTime = timeline.openTime;
   const closeTime = timeline.closeTime;
-  const totalMinute = parseTime(closeTime) - parseTime(openTime);
+  const openMinute = parseTime(openTime);
+  const totalMinute = parseTime(closeTime) - openMinute;
   const hours = Array.from({ length: totalMinute / 60 }, (_, index) =>
     `${String(Number(openTime.slice(0, 2)) + index).padStart(2, "0")}.00`,
   );
+  const showNowMarker =
+    nowMinute !== null &&
+    nowMinute >= openMinute &&
+    nowMinute <= parseTime(closeTime);
+  const nowPercent = showNowMarker
+    ? ((nowMinute - openMinute) / totalMinute) * 100
+    : 0;
 
   return (
     <Card aria-label="Jadwal unit hari ini">
@@ -158,7 +171,7 @@ export function DashboardTimeline({
             <div className="flex">
               <div className={LABEL_WIDTH} />
               <div className="flex-1">
-                <div className="flex">
+                <div className="relative flex h-5 items-center">
                   {hours.map((hour) => (
                     <span
                       key={hour}
@@ -167,6 +180,14 @@ export function DashboardTimeline({
                       {hour}
                     </span>
                   ))}
+                  {showNowMarker && time ? (
+                    <span
+                      className="absolute top-1/2 z-20 -translate-x-1/2 -translate-y-1/2"
+                      style={{ left: `${nowPercent}%` }}
+                    >
+                      <NowMarker time={time} timeZone={timezone} />
+                    </span>
+                  ) : null}
                 </div>
               </div>
             </div>

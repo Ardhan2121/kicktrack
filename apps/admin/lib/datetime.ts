@@ -88,6 +88,18 @@ export function todayDateString(timeZone: string): string {
   return toTimeZoneDateString(new Date().toISOString(), timeZone);
 }
 
+export function formatClock(time: string): string {
+  return time.replace(":", ".");
+}
+
+export function formatTimeZoneShort(timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("id-ID", {
+    timeZone,
+    timeZoneName: "short",
+  }).formatToParts(new Date());
+  return parts.find((part) => part.type === "timeZoneName")?.value ?? timeZone;
+}
+
 export function nowParts(timeZone: string): DateTimeParts {
   const parts = new Intl.DateTimeFormat("en-GB", {
     timeZone,

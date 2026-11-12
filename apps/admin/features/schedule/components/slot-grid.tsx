@@ -8,6 +8,12 @@ import type {
 import { Button } from "@repo/ui/components/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@repo/ui/components/empty";
 import { Kbd, KbdGroup } from "@repo/ui/components/kbd";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@repo/ui/components/tooltip";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import {
@@ -21,6 +27,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { NowMarker } from "@/components/now-marker";
 import type { DateTimeParts } from "@/lib/datetime";
 import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
@@ -38,6 +45,7 @@ interface SlotGridProps {
   date: string;
   slots: string[];
   now?: DateTimeParts | null;
+  timeZone: string;
   fieldTypes: FieldType[];
   fieldUnits: FieldUnit[];
   entries: ScheduleEntry[];
@@ -79,6 +87,26 @@ const cellPress = "active:scale-[0.96]";
 
 const entryStatuses = Object.keys(statusStyles) as ScheduleEntryStatus[];
 
+function CellTooltip({
+  content,
+  children,
+}: {
+  content?: ReactNode;
+  children: ReactNode;
+}) {
+  if (!content) return <>{children}</>;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="top" sideOffset={6} className="max-w-56">
+        {content}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+
 function PreviewLegend() {
   return (
     <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
@@ -101,7 +129,7 @@ function PreviewLegend() {
 }
 
 export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
-  const { date, fieldTypes, fieldUnits, entries, now, slots } = props;
+  const { date, fieldTypes, fieldUnits, entries, now, slots, timeZone } = props;
   const selectedSlot = props.selectedSlot;
   const onSlotSelect = props.onSlotSelect;
   const onEntrySelect = props.onEntrySelect;
@@ -254,22 +282,34 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
         }
 
         cells.push(
-          <button
+          <CellTooltip
             key={`${unit.id}-${index}`}
-            type="button"
-            style={{ gridColumn: `span ${span} / span ${span}` }}
-            title={`${entry.customerName} ${entry.startTime}-${entry.endTime} · ${statusLabels[entry.status]}`}
-            aria-label={`${entry.customerName} ${entry.startTime}-${entry.endTime} ${statusLabels[entry.status]}`}
-            className={cn(
-              cellMotionBase,
-              cellPress,
-              "m-0.5 relative flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium",
-              statusStyles[entry.status],
-            )}
-            onClick={() => onEntrySelect?.(entry)}
+            content={
+              <span className="flex flex-col gap-0.5 text-left">
+                <span className="font-medium">{entry.customerName}</span>
+                <span className="tabular-nums opacity-80">
+                  {formatHourLabel(entry.startTime)}–
+                  {formatHourLabel(entry.endTime)} ·{" "}
+                  {statusLabels[entry.status]}
+                </span>
+              </span>
+            }
           >
-            <span className="block truncate">{entry.customerName}</span>
-          </button>,
+            <button
+              type="button"
+              style={{ gridColumn: `span ${span} / span ${span}` }}
+              aria-label={`${entry.customerName} ${entry.startTime}-${entry.endTime} ${statusLabels[entry.status]}`}
+              className={cn(
+                cellMotionBase,
+                cellPress,
+                "m-0.5 relative flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium",
+                statusStyles[entry.status],
+              )}
+              onClick={() => onEntrySelect?.(entry)}
+            >
+              <span className="block truncate">{entry.customerName}</span>
+            </button>
+          </CellTooltip>,
         );
         continue;
       }
@@ -284,86 +324,87 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
         selectedStartIndex >= 0 &&
         index >= selectedStartIndex &&
         index < selectedStartIndex + selectedSessionCount;
+      const tooltipContent = isPast
+        ? "Waktu sudah lewat"
+        : isSelectionStart
+          ? selectedSessionCount > 1
+            ? "Klik lagi untuk buka booking"
+            : "Tahan Shift + klik slot lain untuk memperpanjang"
+          : undefined;
+
       cells.push(
-        <button
-          key={`${unit.id}-${index}`}
-          type="button"
-          disabled={isPast}
-          aria-label={
-            isPast
-              ? `Slot lewat ${unit.name} pukul ${slot}`
-              : isSelected
-                ? `Dipilih ${unit.name} pukul ${slot}`
-                : `Slot kosong ${unit.name} pukul ${slot}`
-          }
-          title={
-            isPast
-              ? "Waktu sudah lewat"
-              : isSelectionStart
-                ? selectedSessionCount > 1
-                  ? "Klik lagi untuk buka booking"
-                  : "Tahan Shift + klik slot lain untuk memperpanjang"
-                : undefined
-          }
-          className={cn(
-            cellMotionBase,
-            "m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal",
-            isPast
-              ? "bg-muted/40 text-muted-foreground/60 cursor-not-allowed"
-              : isSelectionStart
-                ? // Cell awal: border transparan, ring animasi jadi satu-satunya border.
-                  cn(cellPress, "relative border-transparent bg-primary/10 text-primary")
+        <CellTooltip key={`${unit.id}-${index}`} content={tooltipContent}>
+          <button
+            type="button"
+            aria-disabled={isPast}
+            aria-label={
+              isPast
+                ? `Slot lewat ${unit.name} pukul ${slot}`
                 : isSelected
-                  ? // Cell lanjutan dalam batch: tanpa ring luar agar tidak tabrakan
-                    // dengan tetangga; cukup border solid + flash menjalar.
-                    cn(cellPress, "relative border-primary bg-primary/10 text-primary")
-                  : cn(cellPress, "border-border text-muted-foreground/40 hover:border-muted-foreground/40"),
-          )}
-          onClick={(event) =>
-            onSlotSelect(
-              {
-                fieldTypeId: unit.fieldTypeId,
-                fieldUnitId: unit.id,
-                startTime: slot,
-              },
-              { shiftKey: event.shiftKey },
-            )
-          }
-        >
-          {isSelectionStart && selectedSessionCount > 1
-            ? `${selectedSessionCount} sesi`
-            : isPast
-              ? "Lewat"
-              : "Kosong"}
-          {isSelectionStart ? (
-            <motion.span
-              aria-hidden
-              initial={reduceMotion ? false : { opacity: 0, scale: 1.25 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={
-                reduceMotion
-                  ? { duration: 0.15 }
-                  : { type: "spring", stiffness: 380, damping: 18 }
-              }
-              className="pointer-events-none absolute -inset-[3px] rounded-lg border-2 border-primary"
-            />
-          ) : null}
-          {isSelected && !isSelectionStart && !reduceMotion ? (
-            <motion.span
-              aria-hidden
-              initial={{ opacity: 0.5, scale: 0.9 }}
-              animate={{ opacity: 0, scale: 1 }}
-              transition={{
-                type: "spring",
-                stiffness: 380,
-                damping: 20,
-                // Batch (Shift+klik): flash "menjalar" dari slot awal.
-                delay: (index - selectedStartIndex) * 0.035,
-              }}
-              className="pointer-events-none absolute inset-0 rounded-md bg-primary/40"
-            />
-          ) : null}
-        </button>,
+                  ? `Dipilih ${unit.name} pukul ${slot}`
+                  : `Slot kosong ${unit.name} pukul ${slot}`
+            }
+            className={cn(
+              cellMotionBase,
+              "m-0.5 h-13 rounded-lg border border-dashed px-1 text-[11px] font-normal",
+              isPast
+                ? "bg-muted/40 text-muted-foreground/60 cursor-not-allowed"
+                : isSelectionStart
+                  ? // Cell awal: border transparan, ring animasi jadi satu-satunya border.
+                    cn(cellPress, "relative border-transparent bg-primary/10 text-primary")
+                  : isSelected
+                    ? // Cell lanjutan dalam batch: tanpa ring luar agar tidak tabrakan
+                      // dengan tetangga; cukup border solid + flash menjalar.
+                      cn(cellPress, "relative border-primary bg-primary/10 text-primary")
+                    : cn(cellPress, "border-border text-muted-foreground/40 hover:border-muted-foreground/40"),
+            )}
+            onClick={(event) => {
+              if (isPast) return;
+              onSlotSelect(
+                {
+                  fieldTypeId: unit.fieldTypeId,
+                  fieldUnitId: unit.id,
+                  startTime: slot,
+                },
+                { shiftKey: event.shiftKey },
+              );
+            }}
+          >
+            {isSelectionStart && selectedSessionCount > 1
+              ? `${selectedSessionCount} sesi`
+              : isPast
+                ? "Lewat"
+                : "Kosong"}
+            {isSelectionStart ? (
+              <motion.span
+                aria-hidden
+                initial={reduceMotion ? false : { opacity: 0, scale: 1.25 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0.15 }
+                    : { type: "spring", stiffness: 380, damping: 18 }
+                }
+                className="pointer-events-none absolute -inset-[3px] rounded-lg border-2 border-primary"
+              />
+            ) : null}
+            {isSelected && !isSelectionStart && !reduceMotion ? (
+              <motion.span
+                aria-hidden
+                initial={{ opacity: 0.5, scale: 0.9 }}
+                animate={{ opacity: 0, scale: 1 }}
+                transition={{
+                  type: "spring",
+                  stiffness: 380,
+                  damping: 20,
+                  // Batch (Shift+klik): flash "menjalar" dari slot awal.
+                  delay: (index - selectedStartIndex) * 0.035,
+                }}
+                className="pointer-events-none absolute inset-0 rounded-md bg-primary/40"
+              />
+            ) : null}
+          </button>
+        </CellTooltip>,
       );
     }
 
@@ -372,6 +413,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
 
   return (
     <div key={date} className="flex flex-col gap-4">
+      <TooltipProvider delayDuration={200}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <PreviewLegend />
         <div className="flex shrink-0 items-center gap-1">
@@ -479,28 +521,17 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                 ))}
               </Fragment>
             ))}
-            {showNowLine ? (
+            {showNowLine && now ? (
               <div
-                aria-hidden
-                className="pointer-events-none absolute top-9 bottom-0 z-10"
+                className="pointer-events-none absolute top-9 bottom-0 z-20"
                 style={{ left: `calc(${(nowFraction ?? 0) * 100}% - 1px)` }}
               >
-                <div className="h-full w-0.5 bg-primary/70" />
-                <div className="absolute -top-1 left-1/2 -translate-x-1/2">
-                  <span className="relative block size-2 rounded-full bg-primary">
-                    {!reduceMotion ? (
-                      <motion.span
-                        className="absolute inset-0 rounded-full bg-primary/40"
-                        animate={{ scale: [1, 2.2], opacity: [0.6, 0] }}
-                        transition={{
-                          duration: 2,
-                          repeat: Infinity,
-                          ease: "easeOut",
-                        }}
-                      />
-                    ) : null}
-                  </span>
-                </div>
+                <div aria-hidden className="bg-primary/70 h-full w-0.5" />
+                <NowMarker
+                  time={now.time}
+                  timeZone={timeZone}
+                  className="pointer-events-auto absolute -top-2.5 left-1/2 -translate-x-1/2"
+                />
               </div>
             ) : null}
           </div>
@@ -525,6 +556,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
           <Kbd>Klik</Kbd> slot terpilih buka booking
         </span>
       </div>
+      </TooltipProvider>
     </div>
   );
 });
