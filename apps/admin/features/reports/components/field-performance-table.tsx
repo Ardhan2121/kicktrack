@@ -5,6 +5,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@repo/ui/components/card";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@repo/ui/components/empty";
 import { Progress } from "@repo/ui/components/progress";
 import {
   Table,
@@ -15,6 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
+import { LayoutGrid } from "lucide-react";
 
 import { formatCurrency } from "@/lib/utils";
 
@@ -38,10 +46,18 @@ export function FieldPerformanceTable({ rows }: FieldPerformanceTableProps) {
       </CardHeader>
       <CardContent>
         {display.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            Belum ada lapangan aktif. Tambahkan unit di menu Pengaturan
-            Lapangan.
-          </p>
+          <Empty className="border-dashed py-8">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <LayoutGrid />
+              </EmptyMedia>
+              <EmptyTitle>Belum ada lapangan aktif</EmptyTitle>
+              <EmptyDescription>
+                Tambahkan unit di menu Pengaturan Lapangan untuk melihat
+                performanya.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <Table>
             <TableHeader>

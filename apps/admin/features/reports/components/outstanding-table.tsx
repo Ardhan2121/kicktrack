@@ -10,6 +10,13 @@ import {
   CardTitle,
 } from "@repo/ui/components/card";
 import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@repo/ui/components/empty";
+import {
   Table,
   TableBody,
   TableCell,
@@ -18,6 +25,7 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table";
+import { BadgeCheck } from "lucide-react";
 
 import { useFormat } from "@/features/venue/hooks/use-venue-datetime";
 import { formatCurrency } from "@/lib/utils";
@@ -42,9 +50,17 @@ export function OutstandingTable({ rows }: OutstandingTableProps) {
       </CardHeader>
       <CardContent>
         {rows.length === 0 ? (
-          <p className="text-muted-foreground text-sm">
-            Semua booking dalam rentang ini sudah lunas.
-          </p>
+          <Empty className="border-dashed py-8">
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <BadgeCheck />
+              </EmptyMedia>
+              <EmptyTitle>Semua tagihan sudah lunas</EmptyTitle>
+              <EmptyDescription>
+                Tidak ada booking dengan sisa tagihan pada rentang ini.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ) : (
           <Table>
             <TableHeader>
