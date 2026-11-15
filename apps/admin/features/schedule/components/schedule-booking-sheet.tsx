@@ -77,7 +77,7 @@ export const ScheduleBookingSheet = memo(function ScheduleBookingSheet({
         <div className="flex flex-col gap-2 p-6">
           {entry ? (
             <Button asChild>
-              <Link href={`/bookings/${entry.id}`}>
+              <Link href={`/bookings/${entry.bookingId}`}>
                 Lihat detail booking
                 <ArrowUpRight data-icon="inline-end" />
               </Link>

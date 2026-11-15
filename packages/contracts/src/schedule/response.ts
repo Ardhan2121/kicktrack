@@ -8,6 +8,7 @@ export type { BookingStatus as ScheduleEntryStatus } from "@repo/contracts/enums
 export const scheduleEntrySchema = z
   .object({
     id: z.string().min(1),
+    bookingId: z.string().min(1),
     code: z.string().min(1),
   })
   .and(createScheduleEntryRequestSchema);

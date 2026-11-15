@@ -1,10 +1,8 @@
 "use client";
 
 import type { FieldType, FieldUnit } from "@repo/contracts/fields";
-import type {
-  ScheduleEntry,
-  ScheduleEntryStatus,
-} from "@repo/contracts/schedule";
+import type { ScheduleEntry } from "@repo/contracts/schedule";
+
 import { Button } from "@repo/ui/components/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@repo/ui/components/empty";
 import { Kbd, KbdGroup } from "@repo/ui/components/kbd";
@@ -29,6 +27,11 @@ import {
 
 import { NowMarker } from "@/components/now-marker";
 import type { DateTimeParts } from "@/lib/datetime";
+import {
+  BOOKING_STATUS_KEYS,
+  BOOKING_STATUS_BLOCK_STYLES,
+  BOOKING_STATUS_DOT_STYLES,
+} from "@/lib/booking-status-styles";
 import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -59,24 +62,9 @@ interface PositionedEntry {
   span: number;
 }
 
-const statusStyles: Record<ScheduleEntryStatus, string> = {
-  booked: "bg-primary text-primary-foreground hover:bg-primary/90",
-  "checked-in": "bg-emerald-600 text-white hover:bg-emerald-600/90",
-  completed: "bg-muted text-muted-foreground hover:bg-muted/80",
-  "no-show": "bg-destructive/15 text-destructive hover:bg-destructive/25",
-  cancelled: "bg-muted text-muted-foreground line-through hover:bg-muted/80",
-};
-
-const statusLabels: Record<ScheduleEntryStatus, string> =
-  BOOKING_STATUS_LABELS;
-
-const statusDots: Record<ScheduleEntryStatus, string> = {
-  booked: "bg-primary",
-  "checked-in": "bg-emerald-600",
-  completed: "bg-muted-foreground/40",
-  "no-show": "bg-destructive/60",
-  cancelled: "bg-muted-foreground/60",
-};
+const statusStyles = BOOKING_STATUS_BLOCK_STYLES;
+const statusDots = BOOKING_STATUS_DOT_STYLES;
+const statusLabels = BOOKING_STATUS_LABELS;
 
 // Hover (warna) respons instan 100ms; press/release transform asimetris —
 // lepas dengan back-out overshoot agar terasa "bounce" (prinsip micro-interaction).
@@ -85,7 +73,7 @@ const cellMotionBase =
 
 const cellPress = "active:scale-[0.96]";
 
-const entryStatuses = Object.keys(statusStyles) as ScheduleEntryStatus[];
+const entryStatuses = BOOKING_STATUS_KEYS;
 
 function CellTooltip({
   content,
@@ -105,7 +93,6 @@ function CellTooltip({
     </Tooltip>
   );
 }
-
 
 function PreviewLegend() {
   return (
@@ -208,7 +195,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
     (count: number) => {
       const el = scrollRef.current;
       if (!el) return;
-      const columnWidth = (4.75 * 16);
+      const columnWidth = 4.75 * 16;
       setProgrammaticScroll(el.scrollLeft + count * columnWidth);
     },
     [setProgrammaticScroll],
@@ -302,7 +289,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
               className={cn(
                 cellMotionBase,
                 cellPress,
-                "m-0.5 relative flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium",
+                "relative m-0.5 flex h-13 items-center rounded-lg px-2 text-left text-xs font-medium",
                 statusStyles[entry.status],
               )}
               onClick={() => onEntrySelect?.(entry)}
@@ -351,12 +338,21 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                 ? "bg-muted/40 text-muted-foreground/60 cursor-not-allowed"
                 : isSelectionStart
                   ? // Cell awal: border transparan, ring animasi jadi satu-satunya border.
-                    cn(cellPress, "relative border-transparent bg-primary/10 text-primary")
+                    cn(
+                      cellPress,
+                      "bg-primary/10 text-primary relative border-transparent",
+                    )
                   : isSelected
                     ? // Cell lanjutan dalam batch: tanpa ring luar agar tidak tabrakan
                       // dengan tetangga; cukup border solid + flash menjalar.
-                      cn(cellPress, "relative border-primary bg-primary/10 text-primary")
-                    : cn(cellPress, "border-border text-muted-foreground/40 hover:border-muted-foreground/40"),
+                      cn(
+                        cellPress,
+                        "border-primary bg-primary/10 text-primary relative",
+                      )
+                    : cn(
+                        cellPress,
+                        "border-border text-muted-foreground/40 hover:border-muted-foreground/40",
+                      ),
             )}
             onClick={(event) => {
               if (isPast) return;
@@ -385,7 +381,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                     ? { duration: 0.15 }
                     : { type: "spring", stiffness: 380, damping: 18 }
                 }
-                className="pointer-events-none absolute -inset-[3px] rounded-lg border-2 border-primary"
+                className="border-primary pointer-events-none absolute -inset-[3px] rounded-lg border-2"
               />
             ) : null}
             {isSelected && !isSelectionStart && !reduceMotion ? (
@@ -400,7 +396,7 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
                   // Batch (Shift+klik): flash "menjalar" dari slot awal.
                   delay: (index - selectedStartIndex) * 0.035,
                 }}
-                className="pointer-events-none absolute inset-0 rounded-md bg-primary/40"
+                className="bg-primary/40 pointer-events-none absolute inset-0 rounded-md"
               />
             ) : null}
           </button>
@@ -414,148 +410,148 @@ export const SlotGrid = memo(function SlotGrid(props: SlotGridProps) {
   return (
     <div key={date} className="flex flex-col gap-4">
       <TooltipProvider delayDuration={200}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <PreviewLegend />
-        <div className="flex shrink-0 items-center gap-1">
-          <Button
-            variant="outline"
-            size="icon"
-            className="size-7"
-            disabled={!canScrollLeft}
-            aria-label="Geser jadwal ke kiri"
-            onClick={() => scrollToColumns(-3)}
-          >
-            <ChevronLeft />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon"
-            className="size-7"
-            disabled={!canScrollRight}
-            aria-label="Geser jadwal ke kanan"
-            onClick={() => scrollToColumns(3)}
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-      </div>
-
-      <div className="flex overflow-hidden rounded-xl border">
-        <div className="bg-background w-32 shrink-0 border-r">
-          <div className="bg-muted flex h-9 items-center border-b px-3 text-xs font-medium">
-            Lapangan
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <PreviewLegend />
+          <div className="flex shrink-0 items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-7"
+              disabled={!canScrollLeft}
+              aria-label="Geser jadwal ke kiri"
+              onClick={() => scrollToColumns(-3)}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-7"
+              disabled={!canScrollRight}
+              aria-label="Geser jadwal ke kanan"
+              onClick={() => scrollToColumns(3)}
+            >
+              <ChevronRight />
+            </Button>
           </div>
-          {typeGroups.map(({ fieldType, units }) => (
-            <Fragment key={fieldType.id}>
-              <div className="bg-muted/40 text-muted-foreground flex h-9 items-center border-b px-3 text-xs font-medium">
-                {fieldType.name}
-              </div>
-              {units.map((unit) => (
-                <div
-                  key={unit.id}
-                  className="flex h-14 items-center border-b px-3"
-                >
-                  <span className="truncate text-sm font-medium">
-                    {unit.name}
-                  </span>
-                </div>
-              ))}
-            </Fragment>
-          ))}
         </div>
 
-        <div className="min-w-0 relative flex-1">
-          {canScrollLeft ? (
-            <div
-              aria-hidden
-              className="from-background pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r to-transparent"
-            />
-          ) : null}
-          {canScrollRight ? (
-            <div
-              aria-hidden
-              className="from-background pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l to-transparent"
-            />
-          ) : null}
-          <div
-            ref={scrollRef}
-            onScroll={handleScroll}
-            className="overflow-x-auto overscroll-x-contain"
-          >
-          <div
-            className="relative grid"
-            style={{
-              gridTemplateColumns: `repeat(${slots.length}, minmax(4.75rem, 1fr))`,
-              minWidth: `${slots.length * 4.75}rem`,
-            }}
-          >
-            {slots.map((slot) => (
-              <div
-                key={slot}
-                className="bg-muted flex h-9 items-center justify-center border-b border-l px-1 text-center text-xs font-medium first:border-l-0"
-              >
-                {formatHourLabel(slot)}
-              </div>
-            ))}
-
+        <div className="flex overflow-hidden rounded-xl border">
+          <div className="bg-background w-32 shrink-0 border-r">
+            <div className="bg-muted flex h-9 items-center border-b px-3 text-xs font-medium">
+              Lapangan
+            </div>
             {typeGroups.map(({ fieldType, units }) => (
               <Fragment key={fieldType.id}>
-                <div
-                  className="bg-muted/40 h-9 border-b"
-                  style={{ gridColumn: "1 / -1" }}
-                  aria-hidden="true"
-                />
+                <div className="bg-muted/40 text-muted-foreground flex h-9 items-center border-b px-3 text-xs font-medium">
+                  {fieldType.name}
+                </div>
                 {units.map((unit) => (
-                  <div key={unit.id} className="contents">
-                    {!unit.isActive ? (
-                      <div
-                        className="bg-muted/30 text-muted-foreground/60 flex h-14 items-center justify-center border-b px-2 text-center text-xs"
-                        style={{ gridColumn: "1 / -1" }}
-                      >
-                        Nonaktif
-                      </div>
-                    ) : (
-                      renderPreviewCells(unit)
-                    )}
+                  <div
+                    key={unit.id}
+                    className="flex h-14 items-center border-b px-3"
+                  >
+                    <span className="truncate text-sm font-medium">
+                      {unit.name}
+                    </span>
                   </div>
                 ))}
               </Fragment>
             ))}
-            {showNowLine && now ? (
-              <div
-                className="pointer-events-none absolute top-9 bottom-0 z-20"
-                style={{ left: `calc(${(nowFraction ?? 0) * 100}% - 1px)` }}
-              >
-                <div aria-hidden className="bg-primary/70 h-full w-0.5" />
-                <NowMarker
-                  time={now.time}
-                  timeZone={timeZone}
-                  className="pointer-events-auto absolute -top-2.5 left-1/2 -translate-x-1/2"
-                />
-              </div>
-            ) : null}
           </div>
+
+          <div className="relative min-w-0 flex-1">
+            {canScrollLeft ? (
+              <div
+                aria-hidden
+                className="from-background pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r to-transparent"
+              />
+            ) : null}
+            {canScrollRight ? (
+              <div
+                aria-hidden
+                className="from-background pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l to-transparent"
+              />
+            ) : null}
+            <div
+              ref={scrollRef}
+              onScroll={handleScroll}
+              className="overflow-x-auto overscroll-x-contain"
+            >
+              <div
+                className="relative grid"
+                style={{
+                  gridTemplateColumns: `repeat(${slots.length}, minmax(4.75rem, 1fr))`,
+                  minWidth: `${slots.length * 4.75}rem`,
+                }}
+              >
+                {slots.map((slot) => (
+                  <div
+                    key={slot}
+                    className="bg-muted flex h-9 items-center justify-center border-b border-l px-1 text-center text-xs font-medium first:border-l-0"
+                  >
+                    {formatHourLabel(slot)}
+                  </div>
+                ))}
+
+                {typeGroups.map(({ fieldType, units }) => (
+                  <Fragment key={fieldType.id}>
+                    <div
+                      className="bg-muted/40 h-9 border-b"
+                      style={{ gridColumn: "1 / -1" }}
+                      aria-hidden="true"
+                    />
+                    {units.map((unit) => (
+                      <div key={unit.id} className="contents">
+                        {!unit.isActive ? (
+                          <div
+                            className="bg-muted/30 text-muted-foreground/60 flex h-14 items-center justify-center border-b px-2 text-center text-xs"
+                            style={{ gridColumn: "1 / -1" }}
+                          >
+                            Nonaktif
+                          </div>
+                        ) : (
+                          renderPreviewCells(unit)
+                        )}
+                      </div>
+                    ))}
+                  </Fragment>
+                ))}
+                {showNowLine && now ? (
+                  <div
+                    className="pointer-events-none absolute top-9 bottom-0 z-20"
+                    style={{ left: `calc(${(nowFraction ?? 0) * 100}% - 1px)` }}
+                  >
+                    <div aria-hidden className="bg-primary/70 h-full w-0.5" />
+                    <NowMarker
+                      time={now.time}
+                      timeZone={timeZone}
+                      className="pointer-events-auto absolute -top-2.5 left-1/2 -translate-x-1/2"
+                    />
+                  </div>
+                ) : null}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-        <span className="text-foreground font-medium">Pintasan:</span>
-        <span className="flex items-center gap-1.5">
-          <Kbd>Klik</Kbd> pilih slot
-        </span>
-        <span className="flex items-center gap-1.5">
-          <KbdGroup>
-            <Kbd>Shift</Kbd>
-            <span>+</span>
-            <Kbd>Klik</Kbd>
-          </KbdGroup>
-          perpanjang durasi
-        </span>
-        <span className="flex items-center gap-1.5">
-          <Kbd>Klik</Kbd> slot terpilih buka booking
-        </span>
-      </div>
+        <div className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+          <span className="text-foreground font-medium">Pintasan:</span>
+          <span className="flex items-center gap-1.5">
+            <Kbd>Klik</Kbd> pilih slot
+          </span>
+          <span className="flex items-center gap-1.5">
+            <KbdGroup>
+              <Kbd>Shift</Kbd>
+              <span>+</span>
+              <Kbd>Klik</Kbd>
+            </KbdGroup>
+            perpanjang durasi
+          </span>
+          <span className="flex items-center gap-1.5">
+            <Kbd>Klik</Kbd> slot terpilih buka booking
+          </span>
+        </div>
       </TooltipProvider>
     </div>
   );

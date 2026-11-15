@@ -13,6 +13,10 @@ import {
   useFormat,
   useVenueToday,
 } from "@/features/venue/hooks/use-venue-datetime";
+import {
+  BOOKING_STATUS_DOT_STYLES,
+  BOOKING_STATUS_KEYS,
+} from "@/lib/booking-status-styles";
 import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -22,16 +26,10 @@ import { DashboardTimeline } from "./dashboard-timeline";
 import { NextUpBooking } from "./next-up-booking";
 import { PendingPayments } from "./pending-payments";
 
-const LEGEND_ITEMS: Array<{
-  status: keyof typeof BOOKING_STATUS_LABELS;
-  className: string;
-}> = [
-  { status: "checked-in", className: "bg-(--chart-1)" },
-  { status: "booked", className: "bg-(--chart-2)" },
-  { status: "completed", className: "bg-muted border border-border" },
-  { status: "no-show", className: "bg-destructive/40" },
-  { status: "cancelled", className: "bg-muted border border-border" },
-];
+const LEGEND_ITEMS = BOOKING_STATUS_KEYS.map((status) => ({
+  status,
+  className: BOOKING_STATUS_DOT_STYLES[status],
+}));
 
 interface DashboardPageProps {
   initialDashboard: DashboardResponse;
@@ -41,7 +39,8 @@ export function DashboardPage({ initialDashboard }: DashboardPageProps) {
   const { dashboard, isValidating } = useDashboard(initialDashboard);
   const today = useVenueToday();
   const { formatDate } = useFormat();
-  const dateLabel = formatDate(dashboard.date, "fullWeekday") ||
+  const dateLabel =
+    formatDate(dashboard.date, "fullWeekday") ||
     formatDate(today, "fullWeekday");
 
   return (

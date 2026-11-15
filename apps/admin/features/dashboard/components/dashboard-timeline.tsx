@@ -11,6 +11,10 @@ import {
   useVenueNow,
   useVenueTimezone,
 } from "@/features/venue/hooks/use-venue-datetime";
+import {
+  BOOKING_STATUS_BLOCK_STYLES,
+  BOOKING_STATUS_KEYS,
+} from "@/lib/booking-status-styles";
 import { BOOKING_STATUS_LABELS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 
@@ -29,12 +33,7 @@ function timeLabel(value: string): string {
 }
 
 function blockClass(status: TimelineEntry["status"]): string {
-  if (status === "checked-in") return "bg-(--chart-1)/90 text-white";
-  if (status === "booked") return "bg-(--chart-2)/90 text-white";
-  if (status === "no-show") return "bg-destructive/10 text-destructive";
-  if (status === "cancelled")
-    return "bg-muted text-muted-foreground line-through";
-  return "bg-muted text-muted-foreground";
+  return BOOKING_STATUS_BLOCK_STYLES[status] ?? "";
 }
 
 interface TimelineRowProps {
@@ -65,14 +64,12 @@ function TimelineRow({
     <div className="flex items-stretch">
       <div className="bg-card sticky left-0 z-10 flex w-16 shrink-0 flex-col justify-center px-3">
         <p className="truncate text-xs font-medium">{unitName}</p>
-        <p className="text-muted-foreground truncate text-[10px]">
-          {typeName}
-        </p>
+        <p className="text-muted-foreground truncate text-[10px]">{typeName}</p>
       </div>
-      <div className="relative h-11 flex-1 border-t border-border/60">
+      <div className="border-border/60 relative h-11 flex-1 border-t">
         <div className="absolute inset-0 flex">
           {hours.map((hour) => (
-            <div key={hour} className="flex-1 border-l border-border/40" />
+            <div key={hour} className="border-border/40 flex-1 border-l" />
           ))}
         </div>
         {showNow ? (
@@ -101,10 +98,10 @@ function TimelineRow({
               width: `${((parseTime(entry.end) - parseTime(entry.start)) / totalMinute) * 100}%`,
             }}
           >
-            <span className="truncate text-xs font-medium leading-tight">
+            <span className="truncate text-xs leading-tight font-medium">
               {entry.customer}
             </span>
-            <span className="opacity-70 truncate text-[10px] leading-tight tabular-nums">
+            <span className="truncate text-[10px] leading-tight tabular-nums opacity-70">
               {timeLabel(entry.start)}–{timeLabel(entry.end)}
             </span>
           </Link>
@@ -140,9 +137,7 @@ export function DashboardTimeline({
     return (
       <Card aria-label="Jadwal unit hari ini">
         <CardContent>
-          <p className="text-muted-foreground text-sm">
-            Venue tutup hari ini.
-          </p>
+          <p className="text-muted-foreground text-sm">Venue tutup hari ini.</p>
         </CardContent>
       </Card>
     );
@@ -152,8 +147,10 @@ export function DashboardTimeline({
   const closeTime = timeline.closeTime;
   const openMinute = parseTime(openTime);
   const totalMinute = parseTime(closeTime) - openMinute;
-  const hours = Array.from({ length: totalMinute / 60 }, (_, index) =>
-    `${String(Number(openTime.slice(0, 2)) + index).padStart(2, "0")}.00`,
+  const hours = Array.from(
+    { length: totalMinute / 60 },
+    (_, index) =>
+      `${String(Number(openTime.slice(0, 2)) + index).padStart(2, "0")}.00`,
   );
   const showNowMarker =
     nowMinute !== null &&
@@ -175,7 +172,7 @@ export function DashboardTimeline({
                   {hours.map((hour) => (
                     <span
                       key={hour}
-                      className="flex-1 text-center text-[10px] text-muted-foreground tabular-nums"
+                      className="text-muted-foreground flex-1 text-center text-[10px] tabular-nums"
                     >
                       {hour}
                     </span>

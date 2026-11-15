@@ -14,6 +14,7 @@ interface SessionRow {
   startTime: string;
   endTime: string;
   booking: {
+    id: string;
     code: string;
     fieldTypeId: string;
     status: string;
@@ -25,6 +26,7 @@ interface SessionRow {
 function toEntry(session: SessionRow): ScheduleEntry {
   return {
     id: session.id,
+    bookingId: session.booking.id,
     code: session.booking.code,
     fieldTypeId: session.booking.fieldTypeId,
     fieldUnitId: session.fieldUnitId,
