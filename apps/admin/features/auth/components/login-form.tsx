@@ -11,9 +11,15 @@ import {
 } from "@repo/ui/components/field";
 import { Input } from "@repo/ui/components/input";
 import { LogIn } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
+import { toastApiError } from "@/lib/api/error-toast";
+import { useLogin } from "@/features/auth/hooks/use-login";
+
 export function LoginForm() {
+  const router = useRouter();
+  const { login, isMutating: isSubmitting } = useLogin();
   const {
     register,
     handleSubmit,
@@ -26,12 +32,19 @@ export function LoginForm() {
     },
   });
 
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      const { user } = await login(values.email, values.password);
+      router.push(user.role === "owner" ? "/dashboard" : "/schedule");
+    } catch (error) {
+      toastApiError(error, {
+        fallbackMessage: "Login gagal. Silakan coba lagi.",
+      });
+    }
+  });
+
   return (
-    <form
-      className="flex flex-col gap-6"
-      noValidate
-      onSubmit={handleSubmit(() => undefined)}
-    >
+    <form className="flex flex-col gap-6" noValidate onSubmit={onSubmit}>
       <FieldGroup>
         <div className="flex flex-col items-center gap-1 text-center">
           <h1 className="text-2xl font-semibold">Masuk ke akun Anda</h1>
@@ -70,7 +83,7 @@ export function LoginForm() {
         </Field>
 
         <Field>
-          <Button type="submit" className="w-full">
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
             <LogIn />
             Masuk
           </Button>

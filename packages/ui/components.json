@@ -19,5 +19,8 @@
   },
   "menuColor": "default",
   "menuAccent": "subtle",
-  "rtl": false
+  "rtl": false,
+  "registries": {
+    "@reui": "https://reui.io/r/{style}/{name}.json"
+  }
 }

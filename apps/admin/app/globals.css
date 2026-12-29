@@ -1,1 +1,9 @@
 @import "@repo/ui/globals.css";
+
+/* MagicUI animated-theme-toggler: nonaktifkan animasi default
+   View Transitions agar reveal clip-path yang mengontrol transisi. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}

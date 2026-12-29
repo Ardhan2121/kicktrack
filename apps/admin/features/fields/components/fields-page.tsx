@@ -1,0 +1,249 @@
+"use client";
+
+import type {
+  CreateFieldTypeInput,
+  CreateFieldUnitInput,
+  FieldsData,
+  FieldType,
+  FieldUnit,
+} from "@repo/contracts/fields";
+import { Button } from "@repo/ui/components/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@repo/ui/components/empty";
+import { Map, Plus } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { StaggerItem } from "@/components/reveal";
+import { toastApiError } from "@/lib/api/error-toast";
+import { useFields } from "@/features/fields/hooks/use-fields";
+import { useFieldMutations } from "@/features/fields/hooks/use-field-mutations";
+
+import {
+  FieldStatusDialog,
+  type FieldStatusTarget,
+} from "./field-status-dialog";
+import { FieldTypeCard } from "./field-type-card";
+import { FieldTypeFormSheet } from "./field-type-form-sheet";
+import { FieldUnitFormSheet } from "./field-unit-form-sheet";
+
+interface FieldsPageProps {
+  initialFields: FieldsData;
+}
+
+export function FieldsPage({ initialFields }: FieldsPageProps) {
+  const { fields, mutate } = useFields(initialFields);
+  const {
+    saveType,
+    saveUnit,
+    changeStatus: updateStatus,
+  } = useFieldMutations();
+  const fieldTypes = fields?.types ?? initialFields.types;
+  const fieldUnits = fields?.units ?? initialFields.units;
+  const [selectedFieldType, setSelectedFieldType] = useState<FieldType>();
+  const [selectedFieldUnit, setSelectedFieldUnit] = useState<FieldUnit>();
+  const [initialFieldTypeId, setInitialFieldTypeId] = useState<string>();
+  const [statusTarget, setStatusTarget] = useState<FieldStatusTarget>();
+  const [typeFormOpen, setTypeFormOpen] = useState(false);
+  const [unitFormOpen, setUnitFormOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+
+  const fieldErrorOptions = {
+    onCode: {
+      FIELD_TYPE_NOT_FOUND: () => void mutate(),
+      FIELD_UNIT_NOT_FOUND: () => void mutate(),
+    },
+  };
+
+  async function saveFieldType(values: CreateFieldTypeInput) {
+    const isEditing = selectedFieldType !== undefined;
+    try {
+      await saveType(selectedFieldType?.id, values);
+      toast.success(
+        isEditing ? "Tipe lapangan diperbarui." : "Tipe lapangan ditambahkan.",
+      );
+    } catch (error) {
+      toastApiError(error, fieldErrorOptions);
+      throw error;
+    }
+  }
+
+  async function saveFieldUnit(values: CreateFieldUnitInput) {
+    const isEditing = selectedFieldUnit !== undefined;
+    try {
+      await saveUnit(selectedFieldUnit?.id, values);
+      toast.success(
+        isEditing ? "Unit lapangan diperbarui." : "Unit lapangan ditambahkan.",
+      );
+    } catch (error) {
+      toastApiError(error, fieldErrorOptions);
+      throw error;
+    }
+  }
+
+  async function confirmStatusChange(target: FieldStatusTarget) {
+    const entityLabel = target.kind === "type" ? "Tipe" : "Unit";
+    try {
+      await updateStatus(target.kind, target.value.id, !target.value.isActive);
+      setStatusOpen(false);
+      setStatusTarget(undefined);
+      toast.success(
+        target.value.isActive
+          ? `${entityLabel} dinonaktifkan.`
+          : `${entityLabel} diaktifkan.`,
+      );
+    } catch (error) {
+      toastApiError(error, fieldErrorOptions);
+    }
+  }
+
+  function addFieldType() {
+    setSelectedFieldType(undefined);
+    setTypeFormOpen(true);
+  }
+
+  function editFieldType(fieldType: FieldType) {
+    setSelectedFieldType(fieldType);
+    setTypeFormOpen(true);
+  }
+
+  function addFieldUnit(fieldType?: FieldType) {
+    setSelectedFieldUnit(undefined);
+    setInitialFieldTypeId(fieldType?.id);
+    setUnitFormOpen(true);
+  }
+
+  function editFieldUnit(fieldUnit: FieldUnit) {
+    setSelectedFieldUnit(fieldUnit);
+    setInitialFieldTypeId(undefined);
+    setUnitFormOpen(true);
+  }
+
+  function changeStatus(target: FieldStatusTarget) {
+    setStatusTarget(target);
+    setStatusOpen(true);
+  }
+
+  function changeTypeFormOpen(open: boolean) {
+    setTypeFormOpen(open);
+    if (!open) setSelectedFieldType(undefined);
+  }
+
+  function changeUnitFormOpen(open: boolean) {
+    setUnitFormOpen(open);
+    if (!open) {
+      setSelectedFieldUnit(undefined);
+      setInitialFieldTypeId(undefined);
+    }
+  }
+
+  function changeStatusOpen(open: boolean) {
+    setStatusOpen(open);
+    if (!open) setStatusTarget(undefined);
+  }
+
+  return (
+    <div className="mx-auto flex w-full max-w-screen-2xl flex-col gap-5">
+      <StaggerItem delay={0.05}>
+        <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-1">
+            <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+              Lapangan
+            </h1>
+            <p className="text-muted-foreground text-sm">
+              Kelola tipe lapangan dan unit fisik yang tersedia di venue Anda.
+            </p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="outline"
+              disabled={fieldTypes.length === 0}
+              onClick={() => addFieldUnit()}
+            >
+              <Plus data-icon="inline-start" />
+              Tambah unit
+            </Button>
+            <Button onClick={addFieldType}>
+              <Plus data-icon="inline-start" />
+              Tambah tipe
+            </Button>
+          </div>
+        </section>
+      </StaggerItem>
+
+      {fieldTypes.length === 0 ? (
+        <StaggerItem delay={0.17}>
+          <Empty>
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Map />
+            </EmptyMedia>
+            <EmptyTitle>Belum ada tipe lapangan</EmptyTitle>
+            <EmptyDescription>
+              Buat tipe pertama sebelum menambahkan unit lapangan.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button onClick={addFieldType}>
+              <Plus data-icon="inline-start" />
+              Tambah tipe
+            </Button>
+          </EmptyContent>
+          </Empty>
+        </StaggerItem>
+      ) : (
+        <StaggerItem delay={0.17} className="grid items-start gap-6 lg:grid-cols-2">
+          {fieldTypes.map((fieldType) => (
+            <FieldTypeCard
+              key={fieldType.id}
+              fieldType={fieldType}
+              units={fieldUnits.filter(
+                (fieldUnit) => fieldUnit.fieldTypeId === fieldType.id,
+              )}
+              onAddUnit={addFieldUnit}
+              onEditType={editFieldType}
+              onEditUnit={editFieldUnit}
+              onChangeTypeStatus={(value) =>
+                changeStatus({ kind: "type", value })
+              }
+              onChangeUnitStatus={(value) =>
+                changeStatus({ kind: "unit", value })
+              }
+            />
+          ))}
+        </StaggerItem>
+      )}
+
+      <FieldTypeFormSheet
+        key={selectedFieldType?.id ?? "new-field-type"}
+        fieldType={selectedFieldType}
+        open={typeFormOpen}
+        onOpenChange={changeTypeFormOpen}
+        onSave={saveFieldType}
+      />
+
+      <FieldUnitFormSheet
+        key={selectedFieldUnit?.id ?? initialFieldTypeId ?? "new-field-unit"}
+        fieldUnit={selectedFieldUnit}
+        fieldTypes={fieldTypes}
+        initialFieldTypeId={initialFieldTypeId}
+        open={unitFormOpen}
+        onOpenChange={changeUnitFormOpen}
+        onSave={saveFieldUnit}
+      />
+
+      <FieldStatusDialog
+        target={statusTarget}
+        open={statusOpen}
+        onOpenChange={changeStatusOpen}
+        onConfirm={confirmStatusChange}
+      />
+    </div>
+  );
+}
